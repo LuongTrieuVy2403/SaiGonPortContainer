@@ -57,12 +57,17 @@
     EXITED: 'DA_RA_CONG'
   };
 
+  var AUTO_SYNC_INTERVAL_MS = 5000;
+
   var state = {
     apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL,
     currentUser: loadStoredUser(),
     adminViewRole: 'GATE_IN',
     activeTab: 'live',
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
+    isSyncing: false,
+    autoSyncTimer: null,
+    lastSummaryHash: '',
     summary: {
       stats: { totalVehicles: 0, inPort: 0, waitingExit: 0, enteredToday: 0, exitedToday: 0 },
       activeTrips: [],
@@ -328,6 +333,17 @@
     el.cameraSelect.addEventListener('change', function () {
       restartScannerWithCamera(el.cameraSelect.value);
     });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.currentUser) {
+        loadSummary(false);
+      }
+    });
+    window.addEventListener('online', function () {
+      if (state.currentUser) {
+        loadSummary(false);
+      }
+    });
   }
 
   // ==========================================================================
@@ -413,7 +429,9 @@
   }
 
   function logoutUser() {
+    stopAutoSync();
     state.currentUser = null;
+    state.lastSummaryHash = '';
     localStorage.removeItem(STORAGE_KEYS.USER);
     clearOperationPanel();
     showLoginScreen();
@@ -445,6 +463,7 @@
     applyDepartmentUI();
     switchNavTab('live');
     loadSummary(false);
+    startAutoSync();
   }
 
   function applyDepartmentUI() {
@@ -491,38 +510,106 @@
   }
 
   // ==========================================================================
-  // DATA SYNC & RENDERING
+  // DATA SYNC, AUTO-POLLING & RENDERING
   // ==========================================================================
-  function updateSyncStatusUI() {
-    if (state.apiUrl) {
+  function startAutoSync() {
+    stopAutoSync();
+    state.autoSyncTimer = setInterval(function () {
+      if (!state.currentUser || document.hidden || navigator.onLine === false) return;
+      loadSummary(false);
+    }, AUTO_SYNC_INTERVAL_MS);
+  }
+
+  function stopAutoSync() {
+    if (state.autoSyncTimer) {
+      clearInterval(state.autoSyncTimer);
+      state.autoSyncTimer = null;
+    }
+  }
+
+  function updateSyncStatusUI(mode, timeLabel) {
+    var dot = el.syncStatusPill.querySelector('.dot');
+    if (mode === 'syncing') {
       el.syncStatusPill.className = 'sync-pill';
-      el.syncStatusText.textContent = 'Google Sheets Live';
+      if (dot) dot.className = 'dot dot-green dot-pulse';
+      el.syncStatusText.textContent = 'Đang đồng bộ...';
+    } else if (mode === 'error') {
+      el.syncStatusPill.className = 'sync-pill sync-pill-error';
+      if (dot) dot.className = 'dot dot-red';
+      el.syncStatusText.textContent = 'Chờ mạng • Tự thử lại';
+    } else if (state.apiUrl) {
+      el.syncStatusPill.className = 'sync-pill';
+      if (dot) dot.className = 'dot dot-green dot-pulse';
+      el.syncStatusText.textContent = 'Tự động • ' + (timeLabel || '5s');
     } else {
-      el.syncStatusPill.className = 'sync-pill';
+      el.syncStatusPill.className = 'sync-pill sync-pill-error';
+      if (dot) dot.className = 'dot dot-red';
       el.syncStatusText.textContent = 'Chưa có URL API';
     }
   }
 
   function loadSummary(showSpinner) {
-    if (showSpinner) showLoading('Đang đồng bộ dữ liệu từ Google Sheets...');
+    if (!state.currentUser) return;
+    if (!showSpinner && state.isSyncing) return;
+
+    state.isSyncing = true;
+    if (showSpinner) {
+      showLoading('Đang đồng bộ dữ liệu từ Google Sheets...');
+    } else {
+      updateSyncStatusUI('syncing');
+    }
 
     apiGet('getSummary')
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Không tải được dữ liệu.');
-        state.summary = {
+        var nextSummary = {
           stats: res.stats || {},
           activeTrips: res.activeTrips || [],
           recentTrips: res.recentTrips || res.activeTrips || [],
           recentVehicles: res.recentVehicles || []
         };
-        renderAllDashboardViews();
+        var hash = JSON.stringify(nextSummary);
+        var hasChanged = (hash !== state.lastSummaryHash);
+        state.summary = nextSummary;
+        state.lastSummaryHash = hash;
+
+        var now = new Date();
+        var hhmmss = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2);
+        updateSyncStatusUI('ok', hhmmss);
+
+        if (hasChanged || showSpinner) {
+          renderAllDashboardViews();
+          syncOpenOperationContextIfChanged();
+        }
       })
       .catch(function (err) {
+        updateSyncStatusUI('error');
         if (showSpinner) showToast(err.message, 'error');
       })
       .finally(function () {
+        state.isSyncing = false;
         if (showSpinner) hideLoading();
       });
+  }
+
+  function syncOpenOperationContextIfChanged() {
+    if (!state.opContext || !state.opContext.vehicle) return;
+    var openId = state.opContext.vehicle.ID_XE;
+    var prevStatus = state.opContext.activeTrip ? state.opContext.activeTrip.TrangThai : '';
+    var prevWeight = state.opContext.activeTrip ? state.opContext.activeTrip.TrongLuongHang : '';
+
+    var latestActive = (state.summary.activeTrips || []).find(function (t) { return t.ID_XE === openId; });
+    var nextStatus = latestActive ? latestActive.TrangThai : '';
+    var nextWeight = latestActive ? latestActive.TrongLuongHang : '';
+
+    // Nếu trạng thái hoặc trọng lượng Tally vừa thay đổi từ trạm khác -> tự cập nhật lại thẻ đang mở
+    if (prevStatus !== nextStatus || prevWeight !== nextWeight) {
+      var isEditingQuick = !el.opQuickEditBox.classList.contains('hidden');
+      var isTypingTally = document.activeElement === el.opTallyWeightValue;
+      if (!isEditingQuick && !isTypingTally) {
+        lookupVehicleForCurrentRole(openId, true);
+      }
+    }
   }
 
   function renderAllDashboardViews() {
@@ -542,9 +629,14 @@
     renderDashboardLists();
     renderLiveLogFeed();
     renderActiveTable();
-    renderVehiclesTable(state.summary.recentVehicles);
+    if (!el.vehicleSearchInput.value.trim()) {
+      renderVehiclesTable(state.summary.recentVehicles);
+    }
     renderLogsTable();
     renderStatsDetail();
+    if (isAdmin() && state.activeTab === 'settings') {
+      loadUsersList();
+    }
   }
 
   function renderDashboardLists() {
@@ -835,27 +927,32 @@
     el.opQuickEditBox.classList.add('hidden');
   }
 
-  function lookupVehicleForCurrentRole(rawId) {
+  function lookupVehicleForCurrentRole(rawId, silent) {
     var idXe = normalizeCode(rawId);
     if (!idXe) {
-      showToast('Vui lòng quét QR hoặc nhập mã ID_XE.', 'warning');
+      if (!silent) showToast('Vui lòng quét QR hoặc nhập mã ID_XE.', 'warning');
       return;
     }
 
     el.mainCodeInput.value = idXe;
-    clearOperationPanel();
-    showLoading('Đang kiểm tra xe ' + idXe + ' trên Google Sheets...');
+    if (!silent) {
+      clearOperationPanel();
+      showLoading('Đang kiểm tra xe ' + idXe + ' trên Google Sheets...');
+    }
 
     apiGet('getVehicle', { idXe: idXe })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Không tìm thấy xe ' + idXe);
+        if (silent) clearOperationPanel();
         state.opContext = res;
         renderOperationForRole(res);
       })
       .catch(function (err) {
-        showToast(err.message, 'error');
+        if (!silent) showToast(err.message, 'error');
       })
-      .finally(hideLoading);
+      .finally(function () {
+        if (!silent) hideLoading();
+      });
   }
 
   function renderOperationForRole(res) {
