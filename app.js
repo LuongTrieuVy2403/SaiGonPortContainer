@@ -210,9 +210,6 @@
     el.qrDisplayCargo = document.getElementById('qrDisplayCargo');
     el.qrDisplayExpiry = document.getElementById('qrDisplayExpiry');
 
-    el.quickSettingsModal = document.getElementById('quickSettingsModal');
-    el.quickInputApiUrl = document.getElementById('quickInputApiUrl');
-
     el.scannerModal = document.getElementById('scannerModal');
     el.scannerStatusText = document.getElementById('scannerStatusText');
     el.scannerCameraSelectRow = document.getElementById('scannerCameraSelectRow');
@@ -254,29 +251,6 @@
     });
 
     el.loginForm.addEventListener('submit', submitLogin);
-
-    document.getElementById('btnLoginOpenSettings').addEventListener('click', function () {
-      el.quickInputApiUrl.value = state.apiUrl || DEFAULT_API_URL;
-      el.quickSettingsModal.classList.remove('hidden');
-    });
-    document.getElementById('btnCloseQuickSettings').addEventListener('click', function () {
-      el.quickSettingsModal.classList.add('hidden');
-    });
-    document.getElementById('quickSettingsBackdrop').addEventListener('click', function () {
-      el.quickSettingsModal.classList.add('hidden');
-    });
-    document.getElementById('btnQuickTestConn').addEventListener('click', function () {
-      testConnectionUrl(el.quickInputApiUrl.value.trim());
-    });
-    document.getElementById('btnQuickSaveConn').addEventListener('click', function () {
-      var u = el.quickInputApiUrl.value.trim() || DEFAULT_API_URL;
-      state.apiUrl = u;
-      localStorage.setItem(STORAGE_KEYS.API_URL, u);
-      el.inputApiUrl.value = u;
-      updateSyncStatusUI();
-      el.quickSettingsModal.classList.add('hidden');
-      showToast('Đã lưu URL Google Apps Script.', 'success');
-    });
 
     document.getElementById('btnLogout').addEventListener('click', logoutUser);
     document.getElementById('btnRefreshAll').addEventListener('click', function () { loadSummary(true); });
@@ -456,11 +430,11 @@
     el.operatorName.textContent = user.HoTen || user.TenDangNhap;
     el.operatorAvatar.textContent = getInitials(user.HoTen || user.TenDangNhap);
     el.headerDeptLabel.textContent = deptInfo.label + (user.CongLamViec ? ' • ' + user.CongLamViec : '');
-    el.headerUserText.textContent = 'Đăng xuất (' + user.TenDangNhap + ')';
+    el.headerUserText.textContent = 'Đăng xuất';
 
     el.adminViewSwitch.classList.toggle('hidden', !isAdmin());
     el.userManagementPanel.classList.toggle('hidden', !isAdmin());
-    el.navTabSettings.classList.toggle('hidden', !isAdmin() && user.BoPhan !== 'GATE_IN');
+    el.navTabSettings.classList.toggle('hidden', !isAdmin());
 
     if (isAdmin()) {
       el.adminViewSwitch.value = state.adminViewRole;
@@ -485,6 +459,10 @@
   }
 
   function switchNavTab(tabName) {
+    if (tabName === 'settings' && !isAdmin()) {
+      showToast('Chỉ Quản trị viên mới có quyền truy cập Cài đặt.', 'warning');
+      return;
+    }
     state.activeTab = tabName;
     if (el.activePageHeading) {
       el.activePageHeading.textContent = PAGE_TITLES[tabName] || 'Trực cổng điều hành';
