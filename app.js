@@ -60,7 +60,7 @@
     EXITED: 'DA_RA_CONG'
   };
 
-  var AUTO_SYNC_INTERVAL_MS = 4000;
+  var AUTO_SYNC_INTERVAL_MS = 1000;
 
   var state = {
     apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL,
@@ -513,7 +513,6 @@
     switchNavTab('live');
     hydrateSummaryFromCache();
     loadSummary(false);
-    startAutoSync();
   }
 
   function applyDepartmentUI() {
@@ -560,19 +559,24 @@
   }
 
   // ==========================================================================
-  // DATA SYNC, AUTO-POLLING & RENDERING
+  // DATA SYNC, AUTO-POLLING (1S) & RENDERING
   // ==========================================================================
-  function startAutoSync() {
+  function scheduleNextSync() {
     stopAutoSync();
-    state.autoSyncTimer = setInterval(function () {
-      if (!state.currentUser || document.hidden || navigator.onLine === false) return;
+    if (!state.currentUser) return;
+    state.autoSyncTimer = setTimeout(function () {
+      if (!state.currentUser) return;
+      if (document.hidden || navigator.onLine === false) {
+        scheduleNextSync();
+        return;
+      }
       loadSummary(false);
     }, AUTO_SYNC_INTERVAL_MS);
   }
 
   function stopAutoSync() {
     if (state.autoSyncTimer) {
-      clearInterval(state.autoSyncTimer);
+      clearTimeout(state.autoSyncTimer);
       state.autoSyncTimer = null;
     }
   }
@@ -648,6 +652,7 @@
       .finally(function () {
         state.isSyncing = false;
         if (showSpinner) hideLoading();
+        scheduleNextSync();
       });
   }
 
@@ -1906,7 +1911,7 @@
   function apiGet(action, params) {
     var base = state.apiUrl || DEFAULT_API_URL;
     var query = new URLSearchParams(Object.assign({ action: action }, params || {}));
-    return fetchWithTimeout(base + (base.indexOf('?') === -1 ? '?' : '&') + query.toString(), { method: 'GET', redirect: 'follow' });
+    return fetchWithTimeout(base + (base.indexOf('?') === -1 ? '?' : '&') + query.toString(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
   }
 
   function apiPost(action, bodyObj) {
