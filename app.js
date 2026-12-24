@@ -42,6 +42,9 @@
     },
     ADMIN: {
       label: 'Quản trị Cảng'
+    },
+    DRIVER: {
+      label: 'Tài xế xe tải'
     }
   };
 
@@ -51,7 +54,10 @@
     vehicles: 'Danh bạ hồ sơ xe',
     logs: 'Nhật ký ra vào',
     stats: 'Thống kê vận hành',
-    settings: 'Cài đặt & Quản trị tài khoản'
+    settings: 'Cài đặt & Quản trị tài khoản',
+    driverCard: 'Thẻ điện tử ra vào cảng',
+    driverLogs: 'Nhật ký chuyến hàng của tôi',
+    driverStats: 'Thống kê vận chuyển cá nhân'
   };
 
   var STATUS_TRIP = {
@@ -82,6 +88,9 @@
       recentTrips: [],
       recentVehicles: []
     },
+    driverPortal: null,
+    lastDriverQrId: '',
+    lastDriverHash: '',
     opContext: null,
     lastRegisteredVehicle: null,
     scanner: { instance: null, isHandling: false }
@@ -108,6 +117,10 @@
     return Boolean(state.currentUser && state.currentUser.BoPhan === 'ADMIN');
   }
 
+  function isDriver() {
+    return Boolean(state.currentUser && state.currentUser.BoPhan === 'DRIVER');
+  }
+
   function cacheElements() {
     el.loginScreen = document.getElementById('loginScreen');
     el.appShell = document.getElementById('appShell');
@@ -117,6 +130,23 @@
     el.loginPassword = document.getElementById('loginPassword');
     el.loginErrorBox = document.getElementById('loginErrorBox');
     el.btnLoginSubmit = document.getElementById('btnLoginSubmit');
+
+    el.driverLoginForm = document.getElementById('driverLoginForm');
+    el.driverPlateInput = document.getElementById('driverPlateInput');
+    el.driverLoginErrorBox = document.getElementById('driverLoginErrorBox');
+    el.btnDriverLoginSubmit = document.getElementById('btnDriverLoginSubmit');
+
+    el.driverLiveStatusBanner = document.getElementById('driverLiveStatusBanner');
+    el.driverQrBox = document.getElementById('driverQrBox');
+    el.driverCardIdXe = document.getElementById('driverCardIdXe');
+    el.driverCardInfoGrid = document.getElementById('driverCardInfoGrid');
+    el.driverCardExpiryBox = document.getElementById('driverCardExpiryBox');
+    el.driverCardExpiry = document.getElementById('driverCardExpiry');
+    el.driverLogsSubtitle = document.getElementById('driverLogsSubtitle');
+    el.driverLogsTableBody = document.getElementById('driverLogsTableBody');
+    el.driverStatsGrid = document.getElementById('driverStatsGrid');
+    el.driverTripsAreaChart = document.getElementById('driverTripsAreaChart');
+    el.driverTonnageAreaChart = document.getElementById('driverTonnageAreaChart');
 
     el.operatorAvatar = document.getElementById('operatorAvatar');
     el.operatorName = document.getElementById('operatorName');
@@ -278,6 +308,44 @@
     });
 
     el.loginForm.addEventListener('submit', submitLogin);
+    el.driverLoginForm.addEventListener('submit', submitDriverLogin);
+
+    document.querySelectorAll('[data-login-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-login-mode');
+        document.querySelectorAll('[data-login-mode]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        el.loginForm.classList.toggle('hidden', mode !== 'staff');
+        el.driverLoginForm.classList.toggle('hidden', mode !== 'driver');
+        el.loginErrorBox.classList.add('hidden');
+        el.driverLoginErrorBox.classList.add('hidden');
+      });
+    });
+
+    document.getElementById('btnDriverDownloadQr').addEventListener('click', function () {
+      if (state.driverPortal && state.driverPortal.vehicle) {
+        state.lastRegisteredVehicle = state.driverPortal.vehicle;
+        el.qrCodeBox.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(el.qrCodeBox, {
+            text: state.driverPortal.vehicle.ID_XE,
+            width: 170,
+            height: 170,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        }
+        setTimeout(downloadQrPng, 60);
+      }
+    });
+    document.getElementById('btnDriverPrintQr').addEventListener('click', function () {
+      if (state.driverPortal && state.driverPortal.vehicle) {
+        state.lastRegisteredVehicle = state.driverPortal.vehicle;
+        printQrTicket();
+      }
+    });
 
     document.getElementById('btnLogout').addEventListener('click', logoutUser);
     document.getElementById('btnToggleSidebar').addEventListener('click', function () {
@@ -474,9 +542,48 @@
     el.loginErrorBox.classList.remove('hidden');
   }
 
+  function submitDriverLogin(e) {
+    e.preventDefault();
+    var plate = el.driverPlateInput.value.trim().toUpperCase();
+    if (!plate) {
+      el.driverLoginErrorBox.textContent = 'Vui lòng nhập biển số xe đầu kéo của bạn.';
+      el.driverLoginErrorBox.classList.remove('hidden');
+      return;
+    }
+
+    el.driverLoginErrorBox.classList.add('hidden');
+    el.btnDriverLoginSubmit.disabled = true;
+    showLoading('Đang tra cứu hồ sơ xe ' + plate + '...');
+
+    apiPost('driverLogin', { licensePlate: plate })
+      .then(function (res) {
+        if (!res.success || !res.user) {
+          throw new Error(res.error || 'Không đăng nhập được.');
+        }
+        state.currentUser = res.user;
+        state.driverPortal = res.portal || null;
+        state.lastDriverHash = state.driverPortal ? JSON.stringify(state.driverPortal) : '';
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.user));
+        el.driverPlateInput.value = '';
+        enterAuthenticatedShell();
+        showToast('Xin chào tài xế ' + res.user.HoTen + '!', 'success');
+      })
+      .catch(function (err) {
+        el.driverLoginErrorBox.textContent = err.message;
+        el.driverLoginErrorBox.classList.remove('hidden');
+      })
+      .finally(function () {
+        el.btnDriverLoginSubmit.disabled = false;
+        hideLoading();
+      });
+  }
+
   function logoutUser() {
     stopAutoSync();
     state.currentUser = null;
+    state.driverPortal = null;
+    state.lastDriverQrId = '';
+    state.lastDriverHash = '';
     state.lastSummaryHash = '';
     localStorage.removeItem(STORAGE_KEYS.USER);
     clearOperationPanel();
@@ -494,21 +601,44 @@
     el.operatorName.textContent = user.HoTen || user.TenDangNhap;
     el.operatorAvatar.textContent = getInitials(user.HoTen || user.TenDangNhap);
     if (el.sidebarRoleHeading) {
-      el.sidebarRoleHeading.textContent = (user.BoPhan === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : deptInfo.label.toUpperCase());
+      el.sidebarRoleHeading.textContent = isDriver()
+        ? 'CỔNG TÀI XẾ'
+        : (user.BoPhan === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : deptInfo.label.toUpperCase());
     }
     el.headerDeptLabel.textContent = deptInfo.label + (user.CongLamViec ? ' • ' + user.CongLamViec : '');
     el.headerUserText.textContent = 'Đăng xuất';
 
+    var driverMode = isDriver();
+    document.querySelectorAll('.staff-only-nav').forEach(function (btn) {
+      btn.classList.toggle('hidden', driverMode);
+    });
+    document.querySelectorAll('.driver-only-nav').forEach(function (btn) {
+      btn.classList.toggle('hidden', !driverMode);
+    });
+
     el.adminViewSwitch.classList.toggle('hidden', !isAdmin());
     el.userManagementPanel.classList.toggle('hidden', !isAdmin());
-    el.navTabSettings.classList.toggle('hidden', !isAdmin());
+    if (!driverMode) {
+      el.navTabSettings.classList.toggle('hidden', !isAdmin());
+    }
+
+    clearOperationPanel();
+
+    if (driverMode) {
+      el.btnOpenRegisterModal.classList.add('hidden');
+      switchNavTab('driverCard');
+      if (state.driverPortal) {
+        renderDriverPortalViews();
+      }
+      loadSummary(false);
+      return;
+    }
 
     if (isAdmin()) {
       el.adminViewSwitch.value = state.adminViewRole;
       loadUsersList();
     }
 
-    clearOperationPanel();
     applyDepartmentUI();
     switchNavTab('live');
     hydrateSummaryFromCache();
@@ -516,6 +646,10 @@
   }
 
   function applyDepartmentUI() {
+    if (isDriver()) {
+      el.btnOpenRegisterModal.classList.add('hidden');
+      return;
+    }
     var role = getEffectiveRole();
     var meta = DEPT_META[role] || DEPT_META.GATE_IN;
 
@@ -527,6 +661,13 @@
   }
 
   function switchNavTab(tabName) {
+    var driverTabs = ['driverCard', 'driverLogs', 'driverStats'];
+    if (isDriver() && driverTabs.indexOf(tabName) === -1) {
+      tabName = 'driverCard';
+    }
+    if (!isDriver() && driverTabs.indexOf(tabName) !== -1) {
+      tabName = 'live';
+    }
     if (tabName === 'settings' && !isAdmin()) {
       showToast('Chỉ Quản trị viên mới có quyền truy cập Cài đặt.', 'warning');
       return;
@@ -545,7 +686,10 @@
       vehicles: 'tabVehicles',
       logs: 'tabLogs',
       stats: 'tabStats',
-      settings: 'tabSettings'
+      settings: 'tabSettings',
+      driverCard: 'tabDriverCard',
+      driverLogs: 'tabDriverLogs',
+      driverStats: 'tabDriverStats'
     };
 
     Object.keys(map).forEach(function (key) {
@@ -618,6 +762,31 @@
     state.isSyncing = true;
     if (showSpinner) {
       showLoading('Đang đồng bộ dữ liệu...');
+    }
+
+    if (isDriver()) {
+      apiGet('getDriverPortal', { idXe: state.currentUser.ID_XE || '', licensePlate: state.currentUser.TenDangNhap || '' })
+        .then(function (res) {
+          if (!res.success || !res.portal) throw new Error(res.error || 'Không tải được dữ liệu tài xế.');
+          var hash = JSON.stringify(res.portal);
+          var hasChanged = (hash !== state.lastDriverHash);
+          state.driverPortal = res.portal;
+          state.lastDriverHash = hash;
+          updateSyncStatusUI('ok');
+          if (hasChanged || showSpinner) {
+            renderDriverPortalViews();
+          }
+        })
+        .catch(function () {
+          updateSyncStatusUI('error');
+          if (showSpinner) showToast('Không thể kết nối máy chủ, sẽ tự thử lại.', 'error');
+        })
+        .finally(function () {
+          state.isSyncing = false;
+          if (showSpinner) hideLoading();
+          scheduleNextSync();
+        });
+      return;
     }
 
     apiGet('getSummary')
@@ -1171,6 +1340,106 @@
       hoverLine.style.opacity = '0';
       tooltip.classList.remove('visible');
     });
+  }
+
+  // ==========================================================================
+  // DRIVER PORTAL RENDERING (THẺ ĐIỆN TỬ, NHẬT KÝ & THỐNG KÊ CÁ NHÂN)
+  // ==========================================================================
+  function renderDriverPortalViews() {
+    var p = state.driverPortal;
+    if (!p || !p.vehicle) return;
+    var v = p.vehicle;
+    var trip = p.activeTrip;
+    var st = p.stats || {};
+
+    // 1. Banner trạng thái chuyến hiện tại
+    if (p.isLocked) {
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-danger">⛔ HỒ SƠ XE ĐANG BỊ KHÓA — Vui lòng liên hệ Ban điều hành cảng.</div>';
+    } else if (p.isExpired) {
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-danger">⛔ THẺ ĐÃ HẾT HẠN VÀO CẢNG (Hạn: ' + escapeHtml(v.NgayHetHan) + ') — Vui lòng gia hạn tại Cổng Vào.</div>';
+    } else if (trip && trip.TrangThai === STATUS_TRIP.WEIGHED) {
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">✅ ĐÃ CÂN TALLY (' + escapeHtml(trip.TrongLuongHang) + ') — Xe có thể xuất trình thẻ QR qua Cổng Ra.</div>';
+    } else if (trip && trip.TrangThai === STATUS_TRIP.IN_PORT) {
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-warning">⚖️ XE ĐANG TRONG CẢNG — Đang chờ cập nhật trọng lượng Tally (Vào lúc ' + escapeHtml(trip.ThoiGianVao) + ').</div>';
+    } else {
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">🪪 THẺ HỢP LỆ — Xuất trình mã QR bên dưới tại Cổng Vào để nhận chuyến mới.</div>';
+    }
+
+    // 2. Thẻ điện tử QR (chỉ vẽ lại QR khi đổi ID_XE để tránh nháy khi polling 1s)
+    el.driverCardIdXe.textContent = v.ID_XE;
+    if (state.lastDriverQrId !== v.ID_XE) {
+      state.lastDriverQrId = v.ID_XE;
+      el.driverQrBox.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(el.driverQrBox, {
+          text: v.ID_XE,
+          width: 190,
+          height: 190,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        el.driverQrBox.textContent = v.ID_XE;
+      }
+    }
+
+    el.driverCardInfoGrid.innerHTML = buildInfoGrid([
+      ['Biển số đầu kéo', v.BienSoDauKeo],
+      ['Biển số rơ-moóc', v.BienSoRomooc || '-'],
+      ['Tài xế', v.TenTaiXe],
+      ['Đoàn xe', v.TenDoanXe || '-'],
+      ['Loại hàng', v.LoaiHang],
+      ['Ngày cấp', v.NgayVao]
+    ]);
+
+    el.driverCardExpiry.textContent = v.NgayHetHan || '-';
+    el.driverCardExpiryBox.classList.toggle('expired', Boolean(p.isExpired || p.isLocked));
+
+    // 3. Nhật ký cá nhân
+    el.driverLogsSubtitle.textContent = 'Lịch sử ra vào của xe ' + v.BienSoDauKeo + ' (' + v.ID_XE + ')';
+    var trips = p.trips || [];
+    if (trips.length === 0) {
+      el.driverLogsTableBody.innerHTML = '<tr><td colspan="7" class="muted">Xe chưa có lượt ra vào nào.</td></tr>';
+    } else {
+      el.driverLogsTableBody.innerHTML = trips.map(function (t) {
+        var badgeClass = t.TrangThai === STATUS_TRIP.EXITED ? 'badge-info' : (t.TrangThai === STATUS_TRIP.WEIGHED ? 'badge-success' : 'badge-warning');
+        return (
+          '<tr>' +
+            '<td>' + escapeHtml(t.MaChuyen) + '</td>' +
+            '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
+            '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
+            '<td>' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
+            '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
+            '<td>' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
+            '<td><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    // 4. Thống kê & Biểu đồ cá nhân
+    var curLabel = st.currentStatus === STATUS_TRIP.WEIGHED
+      ? 'Đã cân chờ ra'
+      : (st.currentStatus === STATUS_TRIP.IN_PORT ? 'Đang trong cảng' : 'Ngoài cảng');
+
+    el.driverStatsGrid.innerHTML = [
+      ['Tổng chuyến của tôi', st.totalTrips || 0, 'Tất cả lượt vào cảng'],
+      ['Chuyến đã hoàn thành', st.completedTrips || 0, 'Đã qua cổng ra (DA_RA_CONG)'],
+      ['Tổng sản lượng đã chở', (st.totalTonnage || 0) + ' Tấn', '7 ngày gần nhất: ' + (st.tonnage7d || 0) + ' Tấn'],
+      ['Trạng thái hiện tại', curLabel, v.BienSoDauKeo]
+    ].map(function (item) {
+      return '<div class="kpi-tile"><div class="kpi-head"><span>' + item[0] + '</span></div><div class="kpi-val-row"><strong>' + item[1] + '</strong></div><div class="muted" style="font-size:0.78rem;margin-top:4px;">' + item[2] + '</div></div>';
+    }).join('');
+
+    var series = p.dailySeries || [];
+    renderSvgAreaChart(el.driverTripsAreaChart, series.map(function (d) { return d.label; }), [
+      { key: 'trips', label: 'Số chuyến', color: '#0ea5e9', gradId: 'gradDriverTrips', values: series.map(function (d) { return d.trips || 0; }) }
+    ], 'chuyến');
+
+    renderSvgAreaChart(el.driverTonnageAreaChart, series.map(function (d) { return d.label; }), [
+      { key: 'tonnage', label: 'Sản lượng', color: '#10b981', gradId: 'gradDriverTonnage', values: series.map(function (d) { return d.tonnage || 0; }) }
+    ], 'Tấn');
   }
 
   // ==========================================================================

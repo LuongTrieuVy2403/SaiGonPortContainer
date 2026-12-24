@@ -289,8 +289,122 @@ button, input, select, textarea {
 }
 
 .login-heading p {
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   color: var(--text-muted);
+}
+
+.login-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.login-mode-btn {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.login-mode-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+}
+
+/* DRIVER ELECTRONIC CARD PORTAL */
+.driver-status-banner {
+  margin-bottom: 16px;
+}
+
+.driver-ecard-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.driver-ecard {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.driver-ecard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: #081427;
+  color: #ffffff;
+  border-bottom: 4px solid #0284c7;
+}
+
+.driver-ecard-header h2 {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.driver-ecard-qr-zone {
+  padding: 20px 18px 16px;
+  text-align: center;
+  background: var(--surface-alt);
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.driver-ecard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 16px 18px 10px;
+}
+
+@media (max-width: 460px) {
+  .driver-ecard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.driver-ecard-expiry {
+  margin: 4px 18px 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--success-bg);
+  border: 1.5px solid var(--success-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.driver-ecard-expiry.expired {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.driver-ecard-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 18px 18px;
 }
 
 .password-wrap {
