@@ -10,7 +10,7 @@
 
   // Nếu muốn cố định URL Web App cho cả cảng dùng chung không cần nhập tay,
   // hãy dán URL deploy từ Apps Script vào hằng số bên dưới:
-  var DEFAULT_API_URL = '';
+  var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwPQphdMU2CBJwrl16W26XzdI6SKNV1o3ByaYNYWThj-mo1fy9oLs-jxK4D9oXX64XF/exec';
 
   var STORAGE_KEYS = {
     API_URL: 'port_qr_api_url',
