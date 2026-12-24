@@ -1171,7 +1171,7 @@
     ctx.fillText('CẢNG SÀI GÒN • PHIẾU QR XE', c.width / 2, 56);
     ctx.drawImage(src, (c.width - 300) / 2, 108, 300, 300);
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 34px Arial, sans-serif';
+    ctx.font = 'bold 26px Arial, sans-serif';
     ctx.fillText(v.ID_XE, c.width / 2, 452);
     ctx.textAlign = 'left';
     ctx.font = 'bold 21px Arial, sans-serif';
