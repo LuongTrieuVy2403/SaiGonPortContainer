@@ -69,8 +69,10 @@
     isSyncing: false,
     autoSyncTimer: null,
     lastSummaryHash: '',
+    trafficChartMode: 'entered',
     summary: {
       stats: { totalVehicles: 0, inPort: 0, waitingExit: 0, enteredToday: 0, exitedToday: 0 },
+      analytics: null,
       activeTrips: [],
       recentTrips: [],
       recentVehicles: []
@@ -181,6 +183,9 @@
     el.vehiclesTableBody = document.getElementById('vehiclesTableBody');
     el.logsTableBody = document.getElementById('logsTableBody');
     el.statsDetailGrid = document.getElementById('statsDetailGrid');
+    el.trafficAreaChart = document.getElementById('trafficAreaChart');
+    el.tonnageAreaChart = document.getElementById('tonnageAreaChart');
+    el.cargoBreakdownChart = document.getElementById('cargoBreakdownChart');
 
     el.inputApiUrl = document.getElementById('inputApiUrl');
     el.userManagementPanel = document.getElementById('userManagementPanel');
@@ -271,6 +276,14 @@
       btn.addEventListener('click', function () { switchNavTab(btn.getAttribute('data-nav')); });
     });
     document.getElementById('btnViewAllActive').addEventListener('click', function () { switchNavTab('active'); });
+    document.querySelectorAll('[data-chart-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('[data-chart-mode]').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.trafficChartMode = btn.getAttribute('data-chart-mode');
+        renderStatsDetail();
+      });
+    });
 
     document.getElementById('btnMainScanCam').addEventListener('click', openQrScanner);
     document.getElementById('btnMainLookup').addEventListener('click', function () {
@@ -573,6 +586,7 @@
         if (!res.success) throw new Error(res.error || 'Không tải được dữ liệu.');
         var nextSummary = {
           stats: res.stats || {},
+          analytics: res.analytics || null,
           activeTrips: res.activeTrips || [],
           recentTrips: res.recentTrips || res.activeTrips || [],
           recentVehicles: res.recentVehicles || []
@@ -910,17 +924,213 @@
     }).join('');
   }
 
+  function buildFallbackAnalytics() {
+    var now = new Date();
+    var dailySeries = [];
+    var dailyMap = {};
+    for (var d = 6; d >= 0; d--) {
+      var dt = new Date(now.getTime() - d * 86400000);
+      var key = formatDateIso(dt);
+      var bucket = { date: key, label: key.slice(8, 10) + '/' + key.slice(5, 7), entered: 0, exited: 0, tonnage: 0 };
+      dailySeries.push(bucket);
+      dailyMap[key] = bucket;
+    }
+    var cargoMap = {};
+    (state.summary.recentTrips || []).forEach(function (t) {
+      var dIn = String(t.ThoiGianVao || '').slice(0, 10);
+      var dTally = String(t.ThoiGianTally || '').slice(0, 10);
+      var dOut = String(t.ThoiGianRa || '').slice(0, 10);
+      if (dailyMap[dIn]) dailyMap[dIn].entered++;
+      if (t.TrangThai === STATUS_TRIP.EXITED && dailyMap[dOut]) dailyMap[dOut].exited++;
+      var wStr = String(t.TrongLuongHang || '').toLowerCase().replace(',', '.');
+      var m = wStr.match(/([0-9]+(?:\.[0-9]+)?)/);
+      var tons = m ? (wStr.indexOf('kg') !== -1 ? parseFloat(m[1]) / 1000 : parseFloat(m[1])) : 0;
+      if (tons > 0 && dailyMap[dTally]) dailyMap[dTally].tonnage = Math.round((dailyMap[dTally].tonnage + tons) * 100) / 100;
+      var cName = t.LoaiHang || 'Khác';
+      if (!cargoMap[cName]) cargoMap[cName] = { name: cName, count: 0, tonnage: 0 };
+      cargoMap[cName].count++;
+      cargoMap[cName].tonnage = Math.round((cargoMap[cName].tonnage + tons) * 100) / 100;
+    });
+    var cargoStats = Object.keys(cargoMap).map(function (k) { return cargoMap[k]; }).sort(function (a, b) { return b.count - a.count; });
+    return { dailySeries: dailySeries, cargoStats: cargoStats.slice(0, 6) };
+  }
+
   function renderStatsDetail() {
-    var s = state.summary.stats;
+    var s = state.summary.stats || {};
+    var analytics = state.summary.analytics || buildFallbackAnalytics();
+    var series = analytics.dailySeries || [];
+
     el.statsDetailGrid.innerHTML = [
       ['Tổng xe đã đăng ký', s.totalVehicles || 0, 'Hồ sơ trong DANH_SACH_XE'],
       ['Đang chờ Tally', s.inPort || 0, 'Trạng thái DANG_TRONG_CANG'],
       ['Đã cân chờ ra', s.waitingExit || 0, 'Trạng thái DA_CAN_CHO_RA'],
-      ['Tổng lượt vào hôm nay', s.enteredToday || 0, 'Ghi nhận trong ngày'],
-      ['Tổng lượt ra hôm nay', s.exitedToday || 0, 'Trạng thái DA_RA_CONG']
+      ['Lượt vào / ra hôm nay', (s.enteredToday || 0) + ' / ' + (s.exitedToday || 0), 'Ghi nhận trong ngày'],
+      ['Sản lượng Tally hôm nay', (s.tonnageToday || 0) + ' Tấn', '7 ngày: ' + (s.tonnage7d || 0) + ' Tấn']
     ].map(function (item) {
       return '<div class="kpi-tile"><div class="kpi-head"><span>' + item[0] + '</span></div><div class="kpi-val-row"><strong>' + item[1] + '</strong></div><div class="muted" style="font-size:0.78rem;margin-top:4px;">' + item[2] + '</div></div>';
     }).join('');
+
+    // 1. Biểu đồ lưu lượng xe 7 ngày
+    var mode = state.trafficChartMode || 'entered';
+    var lines = [];
+    if (mode === 'entered' || mode === 'both') {
+      lines.push({
+        key: 'entered',
+        label: 'Vào cảng',
+        color: '#0ea5e9',
+        gradId: 'gradEntered',
+        values: series.map(function (d) { return d.entered || 0; })
+      });
+    }
+    if (mode === 'exited' || mode === 'both') {
+      lines.push({
+        key: 'exited',
+        label: 'Ra cổng',
+        color: '#10b981',
+        gradId: 'gradExited',
+        values: series.map(function (d) { return d.exited || 0; })
+      });
+    }
+    renderSvgAreaChart(el.trafficAreaChart, series.map(function (d) { return d.label; }), lines, 'lượt');
+
+    // 2. Biểu đồ sản lượng Tally (Tấn) 7 ngày
+    renderSvgAreaChart(el.tonnageAreaChart, series.map(function (d) { return d.label; }), [
+      {
+        key: 'tonnage',
+        label: 'Sản lượng',
+        color: '#6366f1',
+        gradId: 'gradTonnage',
+        values: series.map(function (d) { return d.tonnage || 0; })
+      }
+    ], 'Tấn');
+
+    // 3. Cơ cấu loại hàng
+    var cargos = analytics.cargoStats || [];
+    if (cargos.length === 0) {
+      el.cargoBreakdownChart.innerHTML = '<p class="muted">Chưa có dữ liệu chuyến hàng.</p>';
+    } else {
+      var maxCount = Math.max.apply(null, cargos.map(function (c) { return c.count || 1; })) || 1;
+      el.cargoBreakdownChart.innerHTML = cargos.map(function (c) {
+        var pct = Math.max(6, Math.round((c.count / maxCount) * 100));
+        return (
+          '<div class="cargo-bar-row">' +
+            '<div class="cargo-bar-meta">' +
+              '<span>' + escapeHtml(c.name) + '</span>' +
+              '<span>' + c.count + ' chuyến' + (c.tonnage > 0 ? ' • ' + c.tonnage + ' Tấn' : '') + '</span>' +
+            '</div>' +
+            '<div class="cargo-bar-track"><div class="cargo-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+  }
+
+  function formatChartTick(v) {
+    if (v >= 1000) return (v / 1000).toFixed(1).replace('.0', '') + 'K';
+    return String(Math.round(v * 10) / 10);
+  }
+
+  function renderSvgAreaChart(container, labels, seriesList, unitLabel) {
+    if (!container) return;
+    if (!labels || labels.length === 0) {
+      container.innerHTML = '<p class="muted">Chưa có dữ liệu biểu đồ.</p>';
+      return;
+    }
+
+    var w = 720;
+    var h = 220;
+    var padL = 42;
+    var padR = 16;
+    var padT = 18;
+    var padB = 30;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+
+    var allVals = [];
+    seriesList.forEach(function (s) { allVals = allVals.concat(s.values); });
+    var rawMax = Math.max.apply(null, allVals.concat([0]));
+    var yMax = rawMax <= 0 ? 4 : (rawMax <= 4 ? 4 : Math.ceil(rawMax * 1.15));
+    var yMid = yMax / 2;
+
+    var stepX = labels.length > 1 ? plotW / (labels.length - 1) : plotW / 2;
+    var xAt = function (idx) { return labels.length > 1 ? padL + idx * stepX : padL + plotW / 2; };
+    var yAt = function (val) { return padT + plotH - (val / yMax) * plotH; };
+
+    var defs = seriesList.map(function (s) {
+      return (
+        '<linearGradient id="' + s.gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + s.color + '" stop-opacity="0.28" />' +
+          '<stop offset="100%" stop-color="' + s.color + '" stop-opacity="0.01" />' +
+        '</linearGradient>'
+      );
+    }).join('');
+
+    var gridHtml =
+      '<line class="chart-grid-line" x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" />' +
+      '<line class="chart-grid-line" x1="' + padL + '" y1="' + (padT + plotH / 2) + '" x2="' + (w - padR) + '" y2="' + (padT + plotH / 2) + '" />' +
+      '<line class="chart-grid-line" x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (w - padR) + '" y2="' + (padT + plotH) + '" />' +
+      '<text class="chart-axis-text" x="4" y="' + (padT + 4) + '">' + formatChartTick(yMax) + '</text>' +
+      '<text class="chart-axis-text" x="4" y="' + (padT + plotH / 2 + 4) + '">' + formatChartTick(yMid) + '</text>' +
+      '<text class="chart-axis-text" x="4" y="' + (padT + plotH + 4) + '">0</text>';
+
+    var xLabelsHtml = labels.map(function (lbl, idx) {
+      return '<text class="chart-axis-text" text-anchor="middle" x="' + xAt(idx) + '" y="' + (h - 6) + '">' + escapeHtml(lbl) + '</text>';
+    }).join('');
+
+    var pathsHtml = seriesList.map(function (s) {
+      var pts = s.values.map(function (v, idx) { return { x: xAt(idx), y: yAt(v) }; });
+      var lineD = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+      var areaD = lineD + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + (padT + plotH) + ' L' + pts[0].x.toFixed(1) + ',' + (padT + plotH) + ' Z';
+      var dots = pts.map(function (p) {
+        return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.5" fill="' + s.color + '" />';
+      }).join('');
+      return (
+        '<path d="' + areaD + '" fill="url(#' + s.gradId + ')" />' +
+        '<path d="' + lineD + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />' +
+        dots
+      );
+    }).join('');
+
+    var hitZones = labels.map(function (lbl, idx) {
+      var x = xAt(idx);
+      var zoneW = Math.max(24, stepX);
+      return '<rect x="' + (x - zoneW / 2) + '" y="' + padT + '" width="' + zoneW + '" height="' + plotH + '" fill="transparent" data-chart-idx="' + idx + '" />';
+    }).join('');
+
+    container.innerHTML =
+      '<div class="chart-tooltip"></div>' +
+      '<svg class="area-chart-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+        '<defs>' + defs + '</defs>' +
+        gridHtml +
+        xLabelsHtml +
+        pathsHtml +
+        '<line class="chart-hover-line" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + plotH) + '" />' +
+        hitZones +
+      '</svg>';
+
+    var tooltip = container.querySelector('.chart-tooltip');
+    var hoverLine = container.querySelector('.chart-hover-line');
+
+    container.querySelectorAll('[data-chart-idx]').forEach(function (rect) {
+      rect.addEventListener('mouseenter', function () {
+        var idx = parseInt(rect.getAttribute('data-chart-idx'), 10);
+        var x = xAt(idx);
+        hoverLine.setAttribute('x1', x);
+        hoverLine.setAttribute('x2', x);
+        hoverLine.style.opacity = '1';
+
+        var parts = seriesList.map(function (s) {
+          return s.label + ': ' + s.values[idx] + ' ' + unitLabel;
+        });
+        tooltip.textContent = labels[idx] + ' • ' + parts.join(' | ');
+        tooltip.classList.add('visible');
+      });
+    });
+
+    container.addEventListener('mouseleave', function () {
+      hoverLine.style.opacity = '0';
+      tooltip.classList.remove('visible');
+    });
   }
 
   // ==========================================================================

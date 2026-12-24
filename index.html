@@ -518,10 +518,49 @@
             <div class="card-head-row">
               <div>
                 <h2>Thống kê vận hành</h2>
-                <p>Số liệu trực tiếp từ Google Sheets</p>
+                <p>Số liệu &amp; biểu đồ đo đạc trực tiếp từ Google Sheets</p>
               </div>
             </div>
             <div class="stats-detail-grid" id="statsDetailGrid"></div>
+          </div>
+
+          <!-- BIỂU ĐỒ LƯU LƯỢNG RA VÀO (AREA CHART GIỐNG MẪU) -->
+          <div class="glass-card chart-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Lưu lượng xe ra vào 7 ngày qua</h3>
+                <p>Theo dõi biến động lượt xe qua cổng theo ngày</p>
+              </div>
+              <div class="chart-segmented" id="trafficChartModeGroup">
+                <button type="button" class="chart-seg-btn active" data-chart-mode="entered">Lượt vào</button>
+                <button type="button" class="chart-seg-btn" data-chart-mode="exited">Lượt ra</button>
+                <button type="button" class="chart-seg-btn" data-chart-mode="both">Cả hai</button>
+              </div>
+            </div>
+            <div id="trafficAreaChart" class="chart-svg-wrap"></div>
+          </div>
+
+          <!-- BIỂU ĐỒ SẢN LƯỢNG & CƠ CẤU LOẠI HÀNG -->
+          <div class="bottom-grid">
+            <div class="glass-card chart-card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Sản lượng hàng Tally (Tấn) 7 ngày</h3>
+                  <p>Tổng trọng lượng đã cân xác nhận tại cầu cảng</p>
+                </div>
+              </div>
+              <div id="tonnageAreaChart" class="chart-svg-wrap"></div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Cơ cấu loại hàng &amp; Trạng thái</h3>
+                  <p>Phân bổ theo số chuyến thực tế trong nhật ký</p>
+                </div>
+              </div>
+              <div id="cargoBreakdownChart" class="cargo-bar-list"></div>
+            </div>
           </div>
         </section>
 
