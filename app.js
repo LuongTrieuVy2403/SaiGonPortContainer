@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CẢNG THÉP PHÚ MỸ - KIỂM SOÁT XE RA VÀO CỔNG QR (DASHBOARD + PHÂN QUYỀN)
+ * CẢNG THÉP PHÚ MỸ - KIỂM SOÁT XE RA VÀO CỔNG QR (LIVE GOOGLE SHEETS ONLY)
  * ============================================================================
  */
 
@@ -11,10 +11,8 @@
 
   var STORAGE_KEYS = {
     API_URL: 'port_qr_api_url',
-    DEMO_MODE: 'port_qr_demo_mode',
     USER: 'port_qr_session_user',
-    THEME: 'port_qr_theme',
-    DEMO_DB: 'port_qr_demo_db_v2'
+    THEME: 'port_qr_theme'
   };
 
   var DEPT_META = {
@@ -44,6 +42,15 @@
     }
   };
 
+  var PAGE_TITLES = {
+    live: 'Trực cổng điều hành',
+    active: 'Xe đang có mặt trong cảng',
+    vehicles: 'Danh bạ hồ sơ xe',
+    logs: 'Nhật ký ra vào',
+    stats: 'Thống kê vận hành',
+    settings: 'Cài đặt & Quản trị tài khoản'
+  };
+
   var STATUS_TRIP = {
     IN_PORT: 'DANG_TRONG_CANG',
     WEIGHED: 'DA_CAN_CHO_RA',
@@ -52,7 +59,6 @@
 
   var state = {
     apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL,
-    demoMode: localStorage.getItem(STORAGE_KEYS.DEMO_MODE) === 'true',
     currentUser: loadStoredUser(),
     adminViewRole: 'GATE_IN',
     activeTab: 'live',
@@ -81,9 +87,7 @@
 
   function getEffectiveRole() {
     if (!state.currentUser) return '';
-    if (state.currentUser.BoPhan === 'ADMIN') {
-      return state.adminViewRole || 'GATE_IN';
-    }
+    if (state.currentUser.BoPhan === 'ADMIN') return state.adminViewRole || 'GATE_IN';
     return state.currentUser.BoPhan;
   }
 
@@ -91,9 +95,6 @@
     return Boolean(state.currentUser && state.currentUser.BoPhan === 'ADMIN');
   }
 
-  // ==========================================================================
-  // CACHE DOM ELEMENTS & INIT
-  // ==========================================================================
   function cacheElements() {
     el.loginScreen = document.getElementById('loginScreen');
     el.appShell = document.getElementById('appShell');
@@ -103,9 +104,11 @@
     el.loginPassword = document.getElementById('loginPassword');
     el.loginErrorBox = document.getElementById('loginErrorBox');
     el.btnLoginSubmit = document.getElementById('btnLoginSubmit');
-    el.chkLoginDemoMode = document.getElementById('chkLoginDemoMode');
 
+    el.operatorAvatar = document.getElementById('operatorAvatar');
+    el.operatorName = document.getElementById('operatorName');
     el.headerDeptLabel = document.getElementById('headerDeptLabel');
+    el.activePageHeading = document.getElementById('activePageHeading');
     el.adminViewSwitch = document.getElementById('adminViewSwitch');
     el.liveClockTime = document.getElementById('liveClockTime');
     el.liveClockDate = document.getElementById('liveClockDate');
@@ -117,7 +120,6 @@
     el.navTabSettings = document.getElementById('navTabSettings');
     el.btnOpenRegisterModal = document.getElementById('btnOpenRegisterModal');
 
-    // KPIs
     el.kpiTotalInside = document.getElementById('kpiTotalInside');
     el.kpiCapacityPct = document.getElementById('kpiCapacityPct');
     el.kpiCapacityBar = document.getElementById('kpiCapacityBar');
@@ -126,7 +128,6 @@
     el.kpiExitedToday = document.getElementById('kpiExitedToday');
     el.kpiEnteredToday = document.getElementById('kpiEnteredToday');
 
-    // Main scan & operation panel
     el.scanPanelTitle = document.getElementById('scanPanelTitle');
     el.scanPanelSubtitle = document.getElementById('scanPanelSubtitle');
     el.mainCodeInput = document.getElementById('mainCodeInput');
@@ -139,7 +140,6 @@
     el.opTallyMeta = document.getElementById('opTallyMeta');
     el.opVehicleGrid = document.getElementById('opVehicleGrid');
 
-    // Role-specific operation controls
     el.opGateInControls = document.getElementById('opGateInControls');
     el.opQuickEditBox = document.getElementById('opQuickEditBox');
     el.qeBienSoDauKeo = document.getElementById('qeBienSoDauKeo');
@@ -164,23 +164,19 @@
     el.opGateOutControls = document.getElementById('opGateOutControls');
     el.btnOpGateOutConfirm = document.getElementById('btnOpGateOutConfirm');
 
-    // Quick list & Live log
     el.quickListTitle = document.getElementById('quickListTitle');
     el.quickListSubtitle = document.getElementById('quickListSubtitle');
     el.quickActionList = document.getElementById('quickActionList');
     el.liveLogFilter = document.getElementById('liveLogFilter');
     el.liveLogFeed = document.getElementById('liveLogFeed');
 
-    // Data tabs
     el.activeTableBody = document.getElementById('activeTableBody');
     el.vehicleSearchInput = document.getElementById('vehicleSearchInput');
     el.vehiclesTableBody = document.getElementById('vehiclesTableBody');
     el.logsTableBody = document.getElementById('logsTableBody');
     el.statsDetailGrid = document.getElementById('statsDetailGrid');
 
-    // Settings & Users
     el.inputApiUrl = document.getElementById('inputApiUrl');
-    el.chkDemoMode = document.getElementById('chkDemoMode');
     el.userManagementPanel = document.getElementById('userManagementPanel');
     el.userForm = document.getElementById('userForm');
     el.usrUsername = document.getElementById('usrUsername');
@@ -191,7 +187,6 @@
     el.usrTrangThai = document.getElementById('usrTrangThai');
     el.usersTableBody = document.getElementById('usersTableBody');
 
-    // Register modal & QR
     el.registerModal = document.getElementById('registerModal');
     el.registerForm = document.getElementById('registerForm');
     el.regBienSoDauKeo = document.getElementById('regBienSoDauKeo');
@@ -215,11 +210,9 @@
     el.qrDisplayCargo = document.getElementById('qrDisplayCargo');
     el.qrDisplayExpiry = document.getElementById('qrDisplayExpiry');
 
-    // Quick settings modal on login
     el.quickSettingsModal = document.getElementById('quickSettingsModal');
     el.quickInputApiUrl = document.getElementById('quickInputApiUrl');
 
-    // Scanner modal
     el.scannerModal = document.getElementById('scannerModal');
     el.scannerStatusText = document.getElementById('scannerStatusText');
     el.scannerCameraSelectRow = document.getElementById('scannerCameraSelectRow');
@@ -231,6 +224,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Dọn sạch dữ liệu demo cũ nếu từng lưu trên trình duyệt
+    localStorage.removeItem('port_qr_demo_mode');
+    localStorage.removeItem('port_qr_demo_db_v1');
+    localStorage.removeItem('port_qr_demo_db_v2');
+
     cacheElements();
     applyTheme(state.theme);
     setDefaultRegistrationDates();
@@ -238,9 +236,7 @@
     bindEvents();
     updateSyncStatusUI();
 
-    el.chkLoginDemoMode.checked = state.demoMode;
-    el.chkDemoMode.checked = state.demoMode;
-    el.inputApiUrl.value = state.apiUrl || '';
+    el.inputApiUrl.value = state.apiUrl || DEFAULT_API_URL;
 
     if (state.currentUser) {
       enterAuthenticatedShell();
@@ -250,20 +246,18 @@
   });
 
   function bindEvents() {
-    // Theme toggles
     document.getElementById('btnLoginToggleTheme').addEventListener('click', toggleTheme);
     document.getElementById('btnToggleTheme').addEventListener('click', toggleTheme);
 
-    // Login screen
-    el.loginForm.addEventListener('submit', submitLogin);
-    el.chkLoginDemoMode.addEventListener('change', function () {
-      state.demoMode = el.chkLoginDemoMode.checked;
-      el.chkDemoMode.checked = state.demoMode;
-      localStorage.setItem(STORAGE_KEYS.DEMO_MODE, String(state.demoMode));
-      updateSyncStatusUI();
+    document.getElementById('btnTogglePassword').addEventListener('click', function () {
+      el.loginPassword.type = el.loginPassword.type === 'password' ? 'text' : 'password';
     });
+
+    el.loginForm.addEventListener('submit', submitLogin);
     document.querySelectorAll('[data-quick-login]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        document.querySelectorAll('[data-quick-login]').forEach(function (b) { b.classList.remove('selected'); });
+        btn.classList.add('selected');
         var parts = btn.getAttribute('data-quick-login').split('|');
         el.loginUsername.value = parts[0];
         el.loginPassword.value = parts[1];
@@ -271,9 +265,8 @@
       });
     });
 
-    // Quick settings on login
     document.getElementById('btnLoginOpenSettings').addEventListener('click', function () {
-      el.quickInputApiUrl.value = state.apiUrl || '';
+      el.quickInputApiUrl.value = state.apiUrl || DEFAULT_API_URL;
       el.quickSettingsModal.classList.remove('hidden');
     });
     document.getElementById('btnCloseQuickSettings').addEventListener('click', function () {
@@ -286,7 +279,7 @@
       testConnectionUrl(el.quickInputApiUrl.value.trim());
     });
     document.getElementById('btnQuickSaveConn').addEventListener('click', function () {
-      var u = el.quickInputApiUrl.value.trim();
+      var u = el.quickInputApiUrl.value.trim() || DEFAULT_API_URL;
       state.apiUrl = u;
       localStorage.setItem(STORAGE_KEYS.API_URL, u);
       el.inputApiUrl.value = u;
@@ -295,11 +288,8 @@
       showToast('Đã lưu URL Google Apps Script.', 'success');
     });
 
-    // Topbar & Navigation
     document.getElementById('btnLogout').addEventListener('click', logoutUser);
-    document.getElementById('btnRefreshAll').addEventListener('click', function () {
-      loadSummary(true);
-    });
+    document.getElementById('btnRefreshAll').addEventListener('click', function () { loadSummary(true); });
     el.adminViewSwitch.addEventListener('change', function () {
       state.adminViewRole = el.adminViewSwitch.value;
       clearOperationPanel();
@@ -307,16 +297,11 @@
       renderDashboardLists();
     });
 
-    document.querySelectorAll('[data-nav]').forEach(function (tabBtn) {
-      tabBtn.addEventListener('click', function () {
-        switchNavTab(tabBtn.getAttribute('data-nav'));
-      });
+    document.querySelectorAll('[data-nav]').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchNavTab(btn.getAttribute('data-nav')); });
     });
-    document.getElementById('btnViewAllActive').addEventListener('click', function () {
-      switchNavTab('active');
-    });
+    document.getElementById('btnViewAllActive').addEventListener('click', function () { switchNavTab('active'); });
 
-    // Main Scan / Control
     document.getElementById('btnMainScanCam').addEventListener('click', openQrScanner);
     document.getElementById('btnMainLookup').addEventListener('click', function () {
       lookupVehicleForCurrentRole(el.mainCodeInput.value);
@@ -329,14 +314,12 @@
     });
     el.liveLogFilter.addEventListener('change', renderLiveLogFeed);
 
-    // Gate In Controls
     document.getElementById('btnOpQuickEdit').addEventListener('click', function () {
       el.opQuickEditBox.classList.toggle('hidden');
     });
     el.chkForceCheckIn.addEventListener('change', updateGateInConfirmState);
     el.btnOpGateInConfirm.addEventListener('click', submitGateInCheckIn);
 
-    // Tally Controls
     el.opTallyForm.addEventListener('submit', submitTallyWeight);
     document.getElementById('btnTallyNextScan').addEventListener('click', function () {
       el.opTallySuccessBanner.classList.add('hidden');
@@ -344,13 +327,9 @@
       openQrScanner();
     });
 
-    // Gate Out Controls
     el.btnOpGateOutConfirm.addEventListener('click', submitGateOutConfirm);
 
-    // Active & Directory tabs
-    document.getElementById('btnRefreshActiveTab').addEventListener('click', function () {
-      loadSummary(true);
-    });
+    document.getElementById('btnRefreshActiveTab').addEventListener('click', function () { loadSummary(true); });
     document.getElementById('btnSearchVehicles').addEventListener('click', searchVehiclesDirectory);
     el.vehicleSearchInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
@@ -359,7 +338,6 @@
       }
     });
 
-    // Register Modal & QR
     el.btnOpenRegisterModal.addEventListener('click', function () {
       el.qrResultCard.classList.add('hidden');
       el.registerModal.classList.remove('hidden');
@@ -374,20 +352,13 @@
     document.getElementById('btnDownloadQr').addEventListener('click', downloadQrPng);
     document.getElementById('btnPrintQr').addEventListener('click', printQrTicket);
 
-    // Settings & Users tab
     document.getElementById('btnTestConnection').addEventListener('click', function () {
       testConnectionUrl(el.inputApiUrl.value.trim());
     });
     document.getElementById('btnInitSheets').addEventListener('click', initializeSheetsApi);
     document.getElementById('btnSaveSettings').addEventListener('click', saveMainSettings);
-    document.getElementById('btnSeedDemoData').addEventListener('click', function () {
-      DemoBackend.resetSeed();
-      showToast('Đã nạp lại dữ liệu mẫu Demo.', 'success');
-      loadSummary(false);
-    });
     el.userForm.addEventListener('submit', submitSaveUser);
 
-    // Scanner Modal
     document.getElementById('btnCloseScanner').addEventListener('click', closeQrScanner);
     document.getElementById('scannerBackdrop').addEventListener('click', closeQrScanner);
     el.cameraSelect.addEventListener('change', function () {
@@ -430,7 +401,7 @@
   }
 
   // ==========================================================================
-  // AUTHENTICATION (ĐĂNG NHẬP THEO BỘ PHẬN)
+  // AUTHENTICATION
   // ==========================================================================
   function showLoginScreen() {
     el.appShell.classList.add('hidden');
@@ -450,7 +421,7 @@
 
     el.loginErrorBox.classList.add('hidden');
     el.btnLoginSubmit.disabled = true;
-    showLoading('Đang xác thực tài khoản bộ phận...');
+    showLoading('Đang xác thực tài khoản bộ phận trên Google Sheets...');
 
     apiPost('login', { username: username, password: password })
       .then(function (res) {
@@ -461,7 +432,7 @@
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.user));
         el.loginPassword.value = '';
         enterAuthenticatedShell();
-        showToast('Xin chào ' + res.user.HoTen + '!', 'success');
+        showToast('Đăng nhập thành công: ' + res.user.HoTen, 'success');
       })
       .catch(function (err) {
         showLoginError(err.message);
@@ -492,10 +463,11 @@
     el.appShell.classList.remove('hidden');
 
     var deptInfo = DEPT_META[user.BoPhan] || { label: user.BoPhan };
+    el.operatorName.textContent = user.HoTen || user.TenDangNhap;
+    el.operatorAvatar.textContent = getInitials(user.HoTen || user.TenDangNhap);
     el.headerDeptLabel.textContent = deptInfo.label + (user.CongLamViec ? ' • ' + user.CongLamViec : '');
-    el.headerUserText.textContent = user.TenDangNhap + ' • Đăng xuất';
+    el.headerUserText.textContent = 'Đăng xuất (' + user.TenDangNhap + ')';
 
-    // Phân quyền Admin vs Bộ phận
     el.adminViewSwitch.classList.toggle('hidden', !isAdmin());
     el.userManagementPanel.classList.toggle('hidden', !isAdmin());
     el.navTabSettings.classList.toggle('hidden', !isAdmin() && user.BoPhan !== 'GATE_IN');
@@ -519,14 +491,14 @@
     el.scanPanelSubtitle.textContent = meta.panelSub;
     el.quickListTitle.textContent = meta.quickTitle;
     el.quickListSubtitle.textContent = meta.quickSub;
-
-    // Nút "+ Đăng ký xe mới" chỉ hiện cho Bảo vệ Cổng Vào hoặc Admin
-    var canRegister = (role === 'GATE_IN');
-    el.btnOpenRegisterModal.classList.toggle('hidden', !canRegister);
+    el.btnOpenRegisterModal.classList.toggle('hidden', role !== 'GATE_IN');
   }
 
   function switchNavTab(tabName) {
     state.activeTab = tabName;
+    if (el.activePageHeading) {
+      el.activePageHeading.textContent = PAGE_TITLES[tabName] || 'Trực cổng điều hành';
+    }
     document.querySelectorAll('[data-nav]').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-nav') === tabName);
     });
@@ -551,26 +523,20 @@
   }
 
   // ==========================================================================
-  // DATA SYNC, SUMMARY & DASHBOARD RENDERING
+  // DATA SYNC & RENDERING
   // ==========================================================================
   function updateSyncStatusUI() {
-    if (state.demoMode) {
-      el.syncStatusPill.className = 'sync-pill sync-demo';
-      el.syncStatusPill.querySelector('.dot').className = 'dot dot-blue';
-      el.syncStatusText.textContent = 'Chế độ Demo';
-    } else if (state.apiUrl) {
+    if (state.apiUrl) {
       el.syncStatusPill.className = 'sync-pill';
-      el.syncStatusPill.querySelector('.dot').className = 'dot dot-green';
-      el.syncStatusText.textContent = 'Đã đồng bộ';
+      el.syncStatusText.textContent = 'Google Sheets Live';
     } else {
-      el.syncStatusPill.className = 'sync-pill sync-warn';
-      el.syncStatusPill.querySelector('.dot').className = 'dot dot-red';
-      el.syncStatusText.textContent = 'Chưa có API';
+      el.syncStatusPill.className = 'sync-pill';
+      el.syncStatusText.textContent = 'Chưa có URL API';
     }
   }
 
   function loadSummary(showSpinner) {
-    if (showSpinner) showLoading('Đang đồng bộ dữ liệu cổng cảng...');
+    if (showSpinner) showLoading('Đang đồng bộ dữ liệu từ Google Sheets...');
 
     apiGet('getSummary')
       .then(function (res) {
@@ -618,25 +584,21 @@
     var active = state.summary.activeTrips;
     var vehicles = state.summary.recentVehicles;
 
-    // 1. Quick chips bên dưới thanh quét QR
     var chips = [];
     if (role === 'TALLY') {
       chips = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.IN_PORT; }).slice(0, 4);
       el.quickSampleChips.innerHTML = chips.map(function (t) {
-        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(t.ID_XE) + '">' +
-          escapeHtml(t.ID_XE) + ' (' + escapeHtml(t.BienSoDauKeo) + ')</button>';
+        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(t.ID_XE) + '">' + escapeHtml(t.ID_XE) + ' (' + escapeHtml(t.BienSoDauKeo) + ')</button>';
       }).join('') || '<span class="muted">Không có xe chờ Tally</span>';
     } else if (role === 'GATE_OUT') {
       chips = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.WEIGHED; }).slice(0, 4);
       el.quickSampleChips.innerHTML = chips.map(function (t) {
-        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(t.ID_XE) + '">' +
-          escapeHtml(t.ID_XE) + ' (' + escapeHtml(t.TrongLuongHang) + ')</button>';
+        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(t.ID_XE) + '">' + escapeHtml(t.ID_XE) + ' (' + escapeHtml(t.TrongLuongHang) + ')</button>';
       }).join('') || '<span class="muted">Chưa có xe chờ ra</span>';
     } else {
       chips = vehicles.slice(0, 4);
       el.quickSampleChips.innerHTML = chips.map(function (v) {
-        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(v.ID_XE) + '">' +
-          escapeHtml(v.ID_XE) + ' (' + escapeHtml(v.BienSoDauKeo) + ')</button>';
+        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(v.ID_XE) + '">' + escapeHtml(v.ID_XE) + ' (' + escapeHtml(v.BienSoDauKeo) + ')</button>';
       }).join('') || '<span class="muted">Chưa có xe đăng ký</span>';
     }
 
@@ -646,7 +608,6 @@
       });
     });
 
-    // 2. Danh sách thao tác nhanh (giống "Cho ra nhanh")
     if (role === 'GATE_OUT') {
       var readyOut = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.WEIGHED; });
       if (readyOut.length === 0) {
@@ -663,9 +624,7 @@
                 '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Tally: <strong>' + escapeHtml(t.TrongLuongHang) + '</strong></div>' +
               '</div>' +
             '</div>' +
-            '<div class="quick-row-right">' +
-              '<button type="button" class="btn btn-outline btn-sm" data-quick-out="' + escapeHtml(t.ID_XE) + '" data-quick-trip="' + escapeHtml(t.MaChuyen) + '">Cho ra</button>' +
-            '</div>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-quick-out="' + escapeHtml(t.ID_XE) + '" data-quick-trip="' + escapeHtml(t.MaChuyen) + '">Cho ra</button>' +
           '</div>'
         );
       }).join('');
@@ -688,12 +647,10 @@
               '<span class="avatar-circle av-amber">CÂN</span>' +
               '<div>' +
                 '<div class="quick-row-title">' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.TenTaiXe) + '</div>' +
-                '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Vào lúc ' + escapeHtml(shortTime(t.ThoiGianVao)) + '</div>' +
+                '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Vào ' + escapeHtml(shortTime(t.ThoiGianVao)) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="quick-row-right">' +
-              '<button type="button" class="btn btn-outline-primary btn-sm" data-pick-id="' + escapeHtml(t.ID_XE) + '">Nhập trọng lượng</button>' +
-            '</div>' +
+            '<button type="button" class="btn btn-outline-primary btn-sm" data-pick-id="' + escapeHtml(t.ID_XE) + '">Nhập trọng lượng</button>' +
           '</div>'
         );
       }).join('');
@@ -705,7 +662,7 @@
       });
     } else {
       if (vehicles.length === 0) {
-        el.quickActionList.innerHTML = '<p class="muted">Chưa có hồ sơ xe nào. Bấm "+ Đăng ký xe mới" để tạo.</p>';
+        el.quickActionList.innerHTML = '<p class="muted">Chưa có hồ sơ xe nào. Bấm "+ Đăng ký xe & Cấp QR" để tạo.</p>';
         return;
       }
       el.quickActionList.innerHTML = vehicles.slice(0, 6).map(function (v) {
@@ -715,11 +672,11 @@
               '<span class="avatar-circle">XE</span>' +
               '<div>' +
                 '<div class="quick-row-title">' + escapeHtml(v.BienSoDauKeo) + ' • ' + escapeHtml(v.TenTaiXe) + '</div>' +
-                '<div class="quick-row-sub">' + escapeHtml(v.ID_XE) + ' • ' + escapeHtml(v.LoaiHang) + ' • Hạn: ' + escapeHtml(v.NgayHetHan) + '</div>' +
+                '<div class="quick-row-sub">' + escapeHtml(v.ID_XE) + ' • ' + escapeHtml(v.LoaiHang) + ' • Hạn ' + escapeHtml(v.NgayHetHan) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="quick-row-right">' +
-              '<button type="button" class="btn btn-outline btn-sm" data-pick-id="' + escapeHtml(v.ID_XE) + '">Kiểm tra vào</button>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-pick-id="' + escapeHtml(v.ID_XE) + '">Vào cổng</button>' +
               '<button type="button" class="btn btn-outline-primary btn-sm" data-show-qr="' + escapeHtml(v.ID_XE) + '">QR</button>' +
             '</div>' +
           '</div>'
@@ -747,34 +704,33 @@
     }
 
     if (rows.length === 0) {
-      el.liveLogFeed.innerHTML = '<p class="muted">Chưa có sự kiện phù hợp bộ lọc.</p>';
+      el.liveLogFeed.innerHTML = '<p class="muted">Chưa có sự kiện nào phù hợp.</p>';
       return;
     }
 
     el.liveLogFeed.innerHTML = rows.slice(0, 25).map(function (t) {
-      var code = 'VÀO';
-      var actionLabel = 'đã vào cảng';
+      var dotClass = '';
+      var actionLabel = 'vào cảng';
       var timeStr = shortTime(t.ThoiGianVao);
+
       if (t.TrangThai === STATUS_TRIP.WEIGHED) {
-        code = 'CÂN';
-        actionLabel = 'đã cân Tally (' + t.TrongLuongHang + ')';
+        dotClass = 'dot-tally';
+        actionLabel = 'đã Tally (' + t.TrongLuongHang + ')';
         timeStr = shortTime(t.ThoiGianTally || t.ThoiGianVao);
       } else if (t.TrangThai === STATUS_TRIP.EXITED) {
-        code = 'RA';
+        dotClass = 'dot-exit';
         actionLabel = 'đã ra cổng' + (t.TrongLuongHang ? ' (' + t.TrongLuongHang + ')' : '');
         timeStr = shortTime(t.ThoiGianRa || t.ThoiGianVao);
       }
 
       return (
-        '<div class="log-item">' +
-          '<div class="log-item-left">' +
-            '<span class="log-badge-box">' + code + '</span>' +
-            '<div class="log-item-main">' +
-              '<strong>' + escapeHtml(t.TenTaiXe) + ' <span style="font-weight:500;">' + escapeHtml(actionLabel) + '</span></strong>' +
-              '<small>' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.LoaiHang) + '</small>' +
-            '</div>' +
+        '<div class="tl-item">' +
+          '<span class="tl-dot ' + dotClass + '"></span>' +
+          '<div class="tl-main">' +
+            '<strong>' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(actionLabel) + '</strong>' +
+            '<small>' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.TenTaiXe) + ' • ' + escapeHtml(t.LoaiHang) + '</small>' +
           '</div>' +
-          '<span class="log-time">' + escapeHtml(timeStr) + '</span>' +
+          '<span class="tl-time">' + escapeHtml(timeStr) + '</span>' +
         '</div>'
       );
     }).join('');
@@ -783,7 +739,6 @@
   function renderActiveTable() {
     var list = state.summary.activeTrips || [];
     var role = getEffectiveRole();
-
     if (list.length === 0) {
       el.activeTableBody.innerHTML = '<tr><td colspan="8" class="muted">Hiện không có xe nào trong cảng.</td></tr>';
       return;
@@ -894,12 +849,12 @@
       ['Tổng lượt vào hôm nay', s.enteredToday || 0, 'Ghi nhận trong ngày'],
       ['Tổng lượt ra hôm nay', s.exitedToday || 0, 'Trạng thái DA_RA_CONG']
     ].map(function (item) {
-      return '<div class="kpi-card"><div class="kpi-label">' + item[0] + '</div><div class="kpi-num" style="margin:6px 0;">' + item[1] + '</div><div class="kpi-sub">' + item[2] + '</div></div>';
+      return '<div class="kpi-tile"><div class="kpi-head"><span>' + item[0] + '</span></div><div class="kpi-val-row"><strong>' + item[1] + '</strong></div><div class="muted" style="font-size:0.78rem;margin-top:4px;">' + item[2] + '</div></div>';
     }).join('');
   }
 
   // ==========================================================================
-  // VEHICLE LOOKUP & DEPARTMENT WORKFLOWS
+  // VEHICLE LOOKUP & ROLE WORKFLOWS
   // ==========================================================================
   function clearOperationPanel() {
     state.opContext = null;
@@ -921,13 +876,11 @@
 
     el.mainCodeInput.value = idXe;
     clearOperationPanel();
-    showLoading('Đang kiểm tra thông tin xe ' + idXe + '...');
+    showLoading('Đang kiểm tra xe ' + idXe + ' trên Google Sheets...');
 
     apiGet('getVehicle', { idXe: idXe })
       .then(function (res) {
-        if (!res.success) {
-          throw new Error(res.error || 'Không tìm thấy xe ' + idXe);
-        }
+        if (!res.success) throw new Error(res.error || 'Không tìm thấy xe ' + idXe);
         state.opContext = res;
         renderOperationForRole(res);
       })
@@ -968,7 +921,7 @@
       } else if (res.isExpired) {
         setAlertBox(el.opAlertBox, 'danger', '⛔ HẾT HẠN VÀO CẢNG (Hạn: ' + v.NgayHetHan + ')! Chặn check-in.');
       } else if (trip) {
-        setAlertBox(el.opAlertBox, 'warning', '⚠️ CẢNH BÁO: Xe đang có chuyến CHƯA CHECK-OUT (' + trip.MaChuyen + ' • ' + trip.TrangThai + '). Bảo vệ vui lòng kiểm tra!');
+        setAlertBox(el.opAlertBox, 'warning', '⚠️ CẢNH BÁO: Xe đang có chuyến CHƯA CHECK-OUT (' + trip.MaChuyen + ' • ' + trip.TrangThai + '). Vui lòng kiểm tra!');
         el.opGateInForceBox.classList.remove('hidden');
       } else {
         setAlertBox(el.opAlertBox, 'success', '✅ HỒ SƠ HỢP LỆ - Sẵn sàng cho xe vào cảng.');
@@ -1141,7 +1094,7 @@
   }
 
   // ==========================================================================
-  // REGISTRATION & QR TICKET (CỔNG VÀO / ADMIN)
+  // REGISTRATION & QR TICKET
   // ==========================================================================
   function setDefaultRegistrationDates() {
     var today = getLocalDateIso();
@@ -1239,10 +1192,10 @@
     var ctx = c.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = '#1d4ed8';
+    ctx.strokeStyle = '#0284c7';
     ctx.lineWidth = 6;
     ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
-    ctx.fillStyle = '#1d4ed8';
+    ctx.fillStyle = '#081427';
     ctx.fillRect(12, 12, c.width - 24, 72);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 22px Arial, sans-serif';
@@ -1288,7 +1241,7 @@
   }
 
   // ==========================================================================
-  // DIRECTORY SEARCH, SETTINGS & USER MANAGEMENT (ADMIN)
+  // DIRECTORY SEARCH, SETTINGS & USER MANAGEMENT
   // ==========================================================================
   function searchVehiclesDirectory() {
     var kw = el.vehicleSearchInput.value.trim();
@@ -1350,19 +1303,11 @@
   }
 
   function saveMainSettings() {
-    var url = el.inputApiUrl.value.trim();
-    var demo = el.chkDemoMode.checked;
-    if (!demo && !url) {
-      showToast('Vui lòng nhập URL hoặc bật chế độ Demo.', 'warning');
-      return;
-    }
+    var url = el.inputApiUrl.value.trim() || DEFAULT_API_URL;
     state.apiUrl = url;
-    state.demoMode = demo;
-    el.chkLoginDemoMode.checked = demo;
     localStorage.setItem(STORAGE_KEYS.API_URL, url);
-    localStorage.setItem(STORAGE_KEYS.DEMO_MODE, String(demo));
     updateSyncStatusUI();
-    showToast('Đã lưu cài đặt hệ thống.', 'success');
+    showToast('Đã lưu URL kết nối Google Sheets.', 'success');
     loadSummary(true);
   }
 
@@ -1399,7 +1344,7 @@
   }
 
   // ==========================================================================
-  // CAMERA QR SCANNER (HTML5-QRCODE)
+  // CAMERA QR SCANNER
   // ==========================================================================
   function openQrScanner() {
     if (typeof Html5Qrcode === 'undefined') {
@@ -1454,9 +1399,7 @@
   }
 
   function restartScannerWithCamera(camId) {
-    stopScannerStream().then(function () {
-      return startScannerStream(camId);
-    });
+    stopScannerStream().then(function () { return startScannerStream(camId); });
   }
 
   function stopScannerStream() {
@@ -1468,9 +1411,7 @@
   }
 
   function closeQrScanner() {
-    stopScannerStream().finally(function () {
-      el.scannerModal.classList.add('hidden');
-    });
+    stopScannerStream().finally(function () { el.scannerModal.classList.add('hidden'); });
   }
 
   function onQrScanSuccess(decodedText) {
@@ -1488,16 +1429,14 @@
   // HTTP & HELPERS
   // ==========================================================================
   function apiGet(action, params) {
-    if (state.demoMode) return DemoBackend.handleGet(action, params || {});
-    if (!state.apiUrl) return Promise.reject(new Error('Chưa cấu hình URL Google Apps Script.'));
+    var base = state.apiUrl || DEFAULT_API_URL;
     var query = new URLSearchParams(Object.assign({ action: action }, params || {}));
-    return fetchWithTimeout(state.apiUrl + (state.apiUrl.indexOf('?') === -1 ? '?' : '&') + query.toString(), { method: 'GET', redirect: 'follow' });
+    return fetchWithTimeout(base + (base.indexOf('?') === -1 ? '?' : '&') + query.toString(), { method: 'GET', redirect: 'follow' });
   }
 
   function apiPost(action, bodyObj) {
-    if (state.demoMode) return DemoBackend.handlePost(action, bodyObj || {});
-    if (!state.apiUrl) return Promise.reject(new Error('Chưa cấu hình URL Google Apps Script.'));
-    return fetchWithTimeout(state.apiUrl, {
+    var base = state.apiUrl || DEFAULT_API_URL;
+    return fetchWithTimeout(base, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1549,8 +1488,12 @@
     setTimeout(function () { toast.remove(); }, 4200);
   }
 
-  function normalizeCode(v) {
-    return String(v || '').trim().toUpperCase();
+  function normalizeCode(v) { return String(v || '').trim().toUpperCase(); }
+
+  function getInitials(name) {
+    var parts = String(name || 'NV').trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    return String(name || 'NV').slice(0, 2).toUpperCase();
   }
 
   function shortTime(dt) {
@@ -1569,188 +1512,4 @@
   function formatDateIso(d) {
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
-  function formatDateTimeLocal(d) {
-    return formatDateIso(d) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
-  }
-
-  // ==========================================================================
-  // DEMO BACKEND (HỖ TRỢ ĐĂNG NHẬP BỘ PHẬN NGOẠI TUYẾN)
-  // ==========================================================================
-  var DemoBackend = {
-    getDb: function () {
-      var raw = localStorage.getItem(STORAGE_KEYS.DEMO_DB);
-      if (raw) { try { return JSON.parse(raw); } catch (e) {} }
-      return this.resetSeed();
-    },
-    saveDb: function (db) {
-      localStorage.setItem(STORAGE_KEYS.DEMO_DB, JSON.stringify(db));
-    },
-    resetSeed: function () {
-      var today = getLocalDateIso();
-      var nextMonth = new Date(); nextMonth.setDate(nextMonth.getDate() + 30);
-      var expDate = new Date(); expDate.setDate(expDate.getDate() - 3);
-
-      var db = {
-        users: [
-          { TenDangNhap: 'congvao', MatKhau: '123456', HoTen: 'Nguyễn Văn A (Cổng Vào)', BoPhan: 'GATE_IN', CongLamViec: 'Cổng Chính Phú Mỹ', TrangThai: 'Hoạt động' },
-          { TenDangNhap: 'tally', MatKhau: '123456', HoTen: 'Trần Minh B (Tally)', BoPhan: 'TALLY', CongLamViec: 'Cầu Cảng Số 1', TrangThai: 'Hoạt động' },
-          { TenDangNhap: 'congra', MatKhau: '123456', HoTen: 'Lê Quốc C (Cổng Ra)', BoPhan: 'GATE_OUT', CongLamViec: 'Cổng Ra Phú Mỹ', TrangThai: 'Hoạt động' },
-          { TenDangNhap: 'admin', MatKhau: 'admin123', HoTen: 'Quản Trị Cảng', BoPhan: 'ADMIN', CongLamViec: 'Phòng Điều Hành', TrangThai: 'Hoạt động' }
-        ],
-        vehicles: [
-          { ID_XE: 'XE-2026-0001', BienSoDauKeo: '51C-926.47', BienSoRomooc: '51R-402.97', TenTaiXe: 'Lê Việt Huy', SoGPLX: '750120005604', TenPhuXe: 'Đinh Duy Khánh', CCCDPhuXe: '460141001924', TenDoanXe: 'Thép Phú Mỹ', LoaiHang: 'Sắt gân', NgayVao: today, NgayHetHan: formatDateIso(nextMonth), TrangThaiHoso: 'Hợp lệ' },
-          { ID_XE: 'XE-2026-0002', BienSoDauKeo: '50H-062.27', BienSoRomooc: '50R-112.34', TenTaiXe: 'Lưu Hữu Văn', SoGPLX: '010189009988', TenPhuXe: '', CCCDPhuXe: '', TenDoanXe: 'Vận tải Miền Nam', LoaiHang: 'Thép cuộn', NgayVao: today, NgayHetHan: formatDateIso(nextMonth), TrangThaiHoso: 'Hợp lệ' },
-          { ID_XE: 'XE-2026-0003', BienSoDauKeo: '51D-118.28', BienSoRomooc: '51R-009.88', TenTaiXe: 'Nguyễn Duy Khánh', SoGPLX: '220190003344', TenPhuXe: '', CCCDPhuXe: '', TenDoanXe: 'Phú Mỹ Trans', LoaiHang: 'Phôi thép', NgayVao: formatDateIso(expDate), NgayHetHan: formatDateIso(expDate), TrangThaiHoso: 'Hết hạn' }
-        ],
-        trips: [
-          { MaChuyen: 'CH-DEMO-001', ID_XE: 'XE-2026-0001', BienSoDauKeo: '51C-926.47', BienSoRomooc: '51R-402.97', TenTaiXe: 'Lê Việt Huy', LoaiHang: 'Sắt gân', ThoiGianVao: today + ' 08:15:00', ThoiGianTally: '', TrongLuongHang: '', GhiChuTally: '', ThoiGianRa: '', TrangThai: STATUS_TRIP.IN_PORT },
-          { MaChuyen: 'CH-DEMO-002', ID_XE: 'XE-2026-0002', BienSoDauKeo: '50H-062.27', BienSoRomooc: '50R-112.34', TenTaiXe: 'Lưu Hữu Văn', LoaiHang: 'Thép cuộn', ThoiGianVao: today + ' 07:40:00', ThoiGianTally: today + ' 09:05:00', TrongLuongHang: '32.38 Tấn', GhiChuTally: '+10% bạt kín', ThoiGianRa: '', TrangThai: STATUS_TRIP.WEIGHED }
-        ]
-      };
-      this.saveDb(db);
-      return db;
-    },
-    handleGet: function (action, params) {
-      var db = this.getDb();
-      var today = getLocalDateIso();
-
-      if (action === 'getSummary') {
-        var inPort = 0, waitingExit = 0, enteredToday = 0, exitedToday = 0, activeTrips = [];
-        var recentTrips = db.trips.slice().reverse();
-        recentTrips.forEach(function (t) {
-          if (String(t.ThoiGianVao).indexOf(today) === 0) enteredToday++;
-          if (t.TrangThai === STATUS_TRIP.IN_PORT) { inPort++; activeTrips.push(t); }
-          else if (t.TrangThai === STATUS_TRIP.WEIGHED) { waitingExit++; activeTrips.push(t); }
-          else if (t.TrangThai === STATUS_TRIP.EXITED && String(t.ThoiGianRa).indexOf(today) === 0) exitedToday++;
-        });
-        return Promise.resolve({
-          success: true,
-          stats: { totalVehicles: db.vehicles.length, inPort: inPort, waitingExit: waitingExit, enteredToday: enteredToday, exitedToday: exitedToday },
-          activeTrips: activeTrips,
-          recentTrips: recentTrips,
-          recentVehicles: db.vehicles.slice().reverse()
-        });
-      }
-
-      if (action === 'getVehicle') {
-        var idXe = normalizeCode(params.idXe);
-        var v = db.vehicles.find(function (x) { return x.ID_XE === idXe; });
-        if (!v) return Promise.resolve({ success: false, error: 'Không tìm thấy xe ' + idXe });
-        var trips = db.trips.filter(function (t) { return t.ID_XE === idXe; });
-        var activeTrip = null;
-        for (var i = trips.length - 1; i >= 0; i--) {
-          if (trips[i].TrangThai !== STATUS_TRIP.EXITED) { activeTrip = trips[i]; break; }
-        }
-        return Promise.resolve({
-          success: true,
-          vehicle: v,
-          isExpired: today > v.NgayHetHan || v.TrangThaiHoso === 'Hết hạn',
-          isLocked: v.TrangThaiHoso === 'Khóa',
-          activeTrip: activeTrip,
-          latestTrip: trips[trips.length - 1] || null
-        });
-      }
-
-      if (action === 'searchVehicles') {
-        var q = String(params.keyword || '').trim().toUpperCase();
-        var list = db.vehicles.filter(function (v) {
-          return !q || v.ID_XE.indexOf(q) !== -1 || v.BienSoDauKeo.indexOf(q) !== -1 || v.TenTaiXe.toUpperCase().indexOf(q) !== -1;
-        });
-        return Promise.resolve({ success: true, vehicles: list });
-      }
-
-      if (action === 'listUsers') {
-        return Promise.resolve({ success: true, users: db.users });
-      }
-
-      return Promise.resolve({ success: false, error: 'Action Demo GET chưa hỗ trợ: ' + action });
-    },
-    handlePost: function (action, payload) {
-      var db = this.getDb();
-      var today = getLocalDateIso();
-      var now = formatDateTimeLocal(new Date());
-
-      if (action === 'login') {
-        var uname = String(payload.username || '').trim().toLowerCase();
-        var pwd = String(payload.password || '').trim();
-        var u = db.users.find(function (item) { return item.TenDangNhap.toLowerCase() === uname; });
-        if (!u) return Promise.resolve({ success: false, error: 'Không tìm thấy tài khoản ' + uname });
-        if (u.MatKhau !== pwd) return Promise.resolve({ success: false, error: 'Sai mật khẩu.' });
-        if (u.TrangThai === 'Khóa') return Promise.resolve({ success: false, error: 'Tài khoản bị khóa.' });
-        return Promise.resolve({ success: true, user: { TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, BoPhan: u.BoPhan, CongLamViec: u.CongLamViec } });
-      }
-
-      if (action === 'saveUser') {
-        var uNew = payload.user || {};
-        var idx = db.users.findIndex(function (x) { return x.TenDangNhap === uNew.TenDangNhap; });
-        if (idx >= 0) {
-          uNew.MatKhau = uNew.MatKhau || db.users[idx].MatKhau;
-          db.users[idx] = uNew;
-        } else {
-          db.users.push(uNew);
-        }
-        this.saveDb(db);
-        return Promise.resolve({ success: true, message: 'Đã lưu tài khoản (Demo).' });
-      }
-
-      if (action === 'registerVehicle') {
-        var d = payload.data || {};
-        var idXe = 'XE-' + today.slice(0, 4) + '-' + ('0000' + (db.vehicles.length + 1)).slice(-4);
-        var v = {
-          ID_XE: idXe, BienSoDauKeo: d.BienSoDauKeo, BienSoRomooc: d.BienSoRomooc || '',
-          TenTaiXe: d.TenTaiXe, SoGPLX: d.SoGPLX, TenPhuXe: d.TenPhuXe || '', CCCDPhuXe: d.CCCDPhuXe || '',
-          TenDoanXe: d.TenDoanXe || '', LoaiHang: d.LoaiHang, NgayVao: d.NgayVao || today, NgayHetHan: d.NgayHetHan,
-          TrangThaiHoso: today > d.NgayHetHan ? 'Hết hạn' : 'Hợp lệ'
-        };
-        var t = {
-          MaChuyen: 'CH-DEMO-' + Date.now().toString().slice(-5), ID_XE: idXe, BienSoDauKeo: v.BienSoDauKeo,
-          BienSoRomooc: v.BienSoRomooc, TenTaiXe: v.TenTaiXe, LoaiHang: v.LoaiHang, ThoiGianVao: now,
-          ThoiGianTally: '', TrongLuongHang: '', GhiChuTally: '', ThoiGianRa: '', TrangThai: STATUS_TRIP.IN_PORT
-        };
-        db.vehicles.push(v); db.trips.push(t); this.saveDb(db);
-        return Promise.resolve({ success: true, vehicle: v, trip: t });
-      }
-
-      if (action === 'checkInVehicle') {
-        var idC = normalizeCode(payload.idXe);
-        var vf = db.vehicles.find(function (x) { return x.ID_XE === idC; });
-        if (!vf) return Promise.resolve({ success: false, error: 'Không tìm thấy xe.' });
-        var ov = payload.overrides || {};
-        if (payload.syncProfile) {
-          vf.BienSoDauKeo = ov.BienSoDauKeo || vf.BienSoDauKeo;
-          vf.BienSoRomooc = ov.BienSoRomooc !== undefined ? ov.BienSoRomooc : vf.BienSoRomooc;
-          vf.TenTaiXe = ov.TenTaiXe || vf.TenTaiXe;
-          vf.LoaiHang = ov.LoaiHang || vf.LoaiHang;
-        }
-        var nt = {
-          MaChuyen: 'CH-DEMO-' + Date.now().toString().slice(-5), ID_XE: idC,
-          BienSoDauKeo: ov.BienSoDauKeo || vf.BienSoDauKeo, BienSoRomooc: ov.BienSoRomooc !== undefined ? ov.BienSoRomooc : vf.BienSoRomooc,
-          TenTaiXe: ov.TenTaiXe || vf.TenTaiXe, LoaiHang: ov.LoaiHang || vf.LoaiHang,
-          ThoiGianVao: now, ThoiGianTally: '', TrongLuongHang: '', GhiChuTally: '', ThoiGianRa: '', TrangThai: STATUS_TRIP.IN_PORT
-        };
-        db.trips.push(nt); this.saveDb(db);
-        return Promise.resolve({ success: true, trip: nt });
-      }
-
-      if (action === 'updateTally') {
-        var tf = db.trips.slice().reverse().find(function (x) { return x.MaChuyen === payload.maChuyen && x.TrangThai === STATUS_TRIP.IN_PORT; });
-        if (!tf) return Promise.resolve({ success: false, error: 'Không tìm thấy chuyến chờ Tally.' });
-        tf.TrongLuongHang = payload.trongLuongHang; tf.ThoiGianTally = now; tf.GhiChuTally = payload.ghiChuTally || '';
-        if (payload.loaiHang) tf.LoaiHang = payload.loaiHang;
-        tf.TrangThai = STATUS_TRIP.WEIGHED;
-        this.saveDb(db);
-        return Promise.resolve({ success: true, trip: tf });
-      }
-
-      if (action === 'checkOutVehicle') {
-        var te = db.trips.slice().reverse().find(function (x) { return x.MaChuyen === payload.maChuyen && x.TrangThai === STATUS_TRIP.WEIGHED; });
-        if (!te) return Promise.resolve({ success: false, error: 'Chưa xác nhận trọng lượng Tally!' });
-        te.ThoiGianRa = now; te.TrangThai = STATUS_TRIP.EXITED;
-        this.saveDb(db);
-        return Promise.resolve({ success: true, trip: te });
-      }
-
-      return Promise.resolve({ success: false, error: 'Action Demo POST chưa hỗ trợ: ' + action });
-    }
-  };
 })();

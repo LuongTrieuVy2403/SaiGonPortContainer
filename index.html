@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1d4ed8" />
-  <title>Cảng Thép Phú Mỹ - Kiểm Soát Xe Ra Vào Cổng QR</title>
+  <meta name="theme-color" content="#081427" />
+  <title>Cảng Thép Phú Mỹ • Kiểm Soát Xe QR</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -12,29 +12,92 @@
 </head>
 <body>
   <!-- ==================================================================== -->
-  <!-- MÀN HÌNH ĐĂNG NHẬP THEO BỘ PHẬN                                      -->
+  <!-- MÀN HÌNH ĐĂNG NHẬP CHIA ĐÔI (SPLIT-SCREEN PORT BRANDING)             -->
   <!-- ==================================================================== -->
-  <div id="loginScreen" class="login-page no-print">
-    <div class="login-topbar">
-      <div class="brand-cluster">
-        <span class="brand-shield" aria-hidden="true">🛡️</span>
-        <div>
-          <strong>Cảng Thép Phú Mỹ</strong>
-          <small>Kiểm soát ra vào cổng QR</small>
+  <div id="loginScreen" class="login-split no-print">
+    <aside class="login-hero">
+      <div class="login-hero-overlay"></div>
+      <div class="login-hero-inner">
+        <div class="hero-brand">
+          <span class="hero-logo-box" aria-hidden="true">⚓</span>
+          <div>
+            <strong>CẢNG THÉP PHÚ MỸ</strong>
+            <small>MARITIME GATE &amp; TALLY CONTROL</small>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <span class="hero-tag">HỆ THỐNG ĐIỀU HÀNH CỔNG QR</span>
+          <h1>Kiểm soát xe ra vào &amp; xác nhận trọng lượng Tally theo thời gian thực.</h1>
+          <p>Đồng bộ trực tiếp với Google Sheets cho 3 vị trí nghiệp vụ độc lập: Cổng Vào, Tally Cầu Cảng và Cổng Ra.</p>
+        </div>
+
+        <div class="hero-steps">
+          <div class="hero-step-item">
+            <span class="step-num">01</span>
+            <div>
+              <strong>Bảo vệ Cổng Vào</strong>
+              <small>Đăng ký hồ sơ, cấp phiếu QR (ID_XE) &amp; check-in lượt xe</small>
+            </div>
+          </div>
+          <div class="hero-step-item">
+            <span class="step-num">02</span>
+            <div>
+              <strong>Tally Cầu Cảng</strong>
+              <small>Quét QR cập nhật trọng lượng hàng nhanh trên 4G</small>
+            </div>
+          </div>
+          <div class="hero-step-item">
+            <span class="step-num">03</span>
+            <div>
+              <strong>Bảo vệ Cổng Ra</strong>
+              <small>Đối chiếu trọng lượng Tally &amp; xác nhận xe xuất cổng</small>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="login-top-actions">
-        <button type="button" id="btnLoginToggleTheme" class="icon-square-btn" title="Đổi giao diện Sáng / Tối">🌙</button>
-        <button type="button" id="btnLoginOpenSettings" class="icon-square-btn" title="Cài đặt kết nối API">⚙️</button>
-      </div>
-    </div>
+    </aside>
 
-    <div class="login-center">
-      <div class="login-card">
-        <div class="login-header">
-          <div class="login-badge-icon">⚓</div>
-          <h1>ĐĂNG NHẬP BỘ PHẬN</h1>
-          <p>Nhân viên thuộc bộ phận nào đăng nhập bằng tài khoản của bộ phận đó.</p>
+    <section class="login-panel">
+      <div class="login-panel-top">
+        <span class="live-api-pill">
+          <span class="dot dot-green"></span>
+          <span>Google Sheets Live</span>
+        </span>
+        <div class="login-top-btns">
+          <button type="button" id="btnLoginToggleTheme" class="icon-btn" title="Đổi giao diện Sáng / Tối">🌙</button>
+          <button type="button" id="btnLoginOpenSettings" class="icon-btn" title="Cấu hình Apps Script URL">⚙️</button>
+        </div>
+      </div>
+
+      <div class="login-form-wrap">
+        <div class="login-heading">
+          <h2>Đăng nhập ca trực</h2>
+          <p>Chọn bộ phận hoặc nhập tài khoản nhân viên được cấp.</p>
+        </div>
+
+        <!-- CHỌN NHANH BỘ PHẬN -->
+        <div class="dept-selector-grid">
+          <button type="button" class="dept-tile" data-quick-login="congvao|123456">
+            <span class="dept-tile-icon">🚧</span>
+            <strong>Cổng Vào</strong>
+            <small>congvao</small>
+          </button>
+          <button type="button" class="dept-tile" data-quick-login="tally|123456">
+            <span class="dept-tile-icon">⚖️</span>
+            <strong>Tally</strong>
+            <small>tally</small>
+          </button>
+          <button type="button" class="dept-tile" data-quick-login="congra|123456">
+            <span class="dept-tile-icon">🚛</span>
+            <strong>Cổng Ra</strong>
+            <small>congra</small>
+          </button>
+          <button type="button" class="dept-tile" data-quick-login="admin|admin123">
+            <span class="dept-tile-icon">🛡️</span>
+            <strong>Quản trị</strong>
+            <small>admin</small>
+          </button>
         </div>
 
         <form id="loginForm" novalidate>
@@ -43,546 +106,525 @@
             <input type="text" id="loginUsername" placeholder="VD: congvao, tally, congra" autocomplete="username" required />
           </div>
 
-          <div class="form-field" style="margin-top: 12px;">
+          <div class="form-field" style="margin-top: 14px;">
             <label for="loginPassword">Mật khẩu</label>
-            <input type="password" id="loginPassword" placeholder="Nhập mật khẩu bộ phận" autocomplete="current-password" required />
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" placeholder="Nhập mật khẩu bộ phận" autocomplete="current-password" required />
+              <button type="button" id="btnTogglePassword" class="pwd-eye-btn" title="Hiện / ẩn mật khẩu">👁️</button>
+            </div>
           </div>
 
-          <div id="loginErrorBox" class="alert alert-danger hidden" style="margin-top: 12px;"></div>
+          <div id="loginErrorBox" class="alert alert-danger hidden" style="margin-top: 14px;"></div>
 
-          <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-lg btn-block" style="margin-top: 16px;">
-            🔐 Đăng nhập vào ca →
+          <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-xl btn-block" style="margin-top: 18px;">
+            🔐 Đăng nhập vào hệ thống →
           </button>
         </form>
-
-        <div class="quick-login-box">
-          <span class="quick-login-title">Điền nhanh tài khoản bộ phận (mặc định):</span>
-          <div class="quick-login-chips">
-            <button type="button" class="chip-btn" data-quick-login="congvao|123456">🚧 Cổng Vào (congvao)</button>
-            <button type="button" class="chip-btn" data-quick-login="tally|123456">⚖️ Tally (tally)</button>
-            <button type="button" class="chip-btn" data-quick-login="congra|123456">🚛 Cổng Ra (congra)</button>
-            <button type="button" class="chip-btn" data-quick-login="admin|admin123">⚙️ Quản trị (admin)</button>
-          </div>
-          <label class="checkbox-row" style="margin-top: 12px;">
-            <input type="checkbox" id="chkLoginDemoMode" />
-            <span>Dùng chế độ Demo ngoại tuyến (không ghi vào Google Sheets)</span>
-          </label>
-        </div>
       </div>
-    </div>
+    </section>
   </div>
 
   <!-- ==================================================================== -->
-  <!-- GIAO DIỆN CHÍNH SAU KHI ĐĂNG NHẬP (PHONG CÁCH DASHBOARD)             -->
+  <!-- ỨNG DỤNG CHÍNH: SIDEBAR NAVY + WORKSPACE HIỆN ĐẠI                    -->
   <!-- ==================================================================== -->
-  <div id="appShell" class="app-shell hidden no-print">
-    <!-- TOP BAR -->
-    <header class="dash-topbar">
-      <div class="dash-top-left">
-        <div class="brand-cluster">
-          <span class="brand-shield" aria-hidden="true">🛡️</span>
-          <div>
-            <strong>Cảng Thép Phú Mỹ</strong>
-            <small>Kiểm soát ra vào cổng</small>
-          </div>
+  <div id="appShell" class="command-shell hidden no-print">
+    <!-- SIDEBAR TRÁI -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="hero-logo-box hero-logo-sm" aria-hidden="true">⚓</span>
+        <div>
+          <strong>Cảng Thép Phú Mỹ</strong>
+          <small>Kiểm soát cổng QR</small>
         </div>
-
-        <div class="dept-pill" id="deptBadgePill">
-          <span class="dot dot-green"></span>
-          <span id="headerDeptLabel">Cổng Chính Phú Mỹ</span>
-        </div>
-
-        <!-- Chỉ hiện khi tài khoản là ADMIN -->
-        <select id="adminViewSwitch" class="admin-role-select hidden" title="Chuyển góc nhìn bộ phận (Admin)">
-          <option value="GATE_IN">Góc nhìn: Bảo vệ Cổng Vào</option>
-          <option value="TALLY">Góc nhìn: Tally Cầu Cảng</option>
-          <option value="GATE_OUT">Góc nhìn: Bảo vệ Cổng Ra</option>
-        </select>
       </div>
 
-      <div class="dash-top-center">
-        <div class="live-clock" id="liveClockTime">00:00:00</div>
-        <div class="live-date" id="liveClockDate">---</div>
+      <div class="operator-card">
+        <div class="operator-avatar" id="operatorAvatar">NV</div>
+        <div class="operator-info">
+          <strong id="operatorName">Nhân viên</strong>
+          <span class="operator-dept" id="headerDeptLabel">Bộ phận</span>
+        </div>
       </div>
 
-      <div class="dash-top-right">
-        <span class="sync-pill sync-ok" id="syncStatusPill">
-          <span class="dot dot-green"></span>
-          <span id="syncStatusText">Đã đồng bộ</span>
-        </span>
-        <button type="button" id="btnRefreshAll" class="icon-square-btn" title="Đồng bộ lại dữ liệu">↻</button>
-        <button type="button" id="btnToggleTheme" class="icon-square-btn" title="Đổi giao diện Sáng / Tối">🌙</button>
-        <button type="button" id="btnLogout" class="logout-pill-btn" title="Đăng xuất khỏi ca">
+      <nav class="sidebar-nav" aria-label="Điều hướng chính">
+        <button type="button" class="side-link active" data-nav="live">
+          <span class="side-ico">📥</span>
+          <span>Trực cổng</span>
+        </button>
+        <button type="button" class="side-link" data-nav="active">
+          <span class="side-ico">🚛</span>
+          <span>Xe trong cảng</span>
+          <span class="side-badge" id="navActiveCount">0</span>
+        </button>
+        <button type="button" class="side-link" data-nav="vehicles">
+          <span class="side-ico">📋</span>
+          <span>Danh bạ xe</span>
+        </button>
+        <button type="button" class="side-link" data-nav="logs">
+          <span class="side-ico">🕒</span>
+          <span>Nhật ký chuyến</span>
+        </button>
+        <button type="button" class="side-link" data-nav="stats">
+          <span class="side-ico">📊</span>
+          <span>Thống kê</span>
+        </button>
+        <button type="button" class="side-link" data-nav="settings" id="navTabSettings">
+          <span class="side-ico">⚙️</span>
+          <span>Cài đặt</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btnLogout" class="logout-side-btn">
           <span>🚪</span>
-          <span id="headerUserText">Đăng xuất</span>
+          <span id="headerUserText">Đăng xuất ca</span>
         </button>
       </div>
-    </header>
+    </aside>
 
-    <!-- SUB NAVIGATION TABS -->
-    <nav class="subnav-bar" aria-label="Điều hướng chức năng">
-      <div class="subnav-tabs" id="subnavTabs">
-        <button type="button" class="nav-tab active" data-nav="live">📥 Trực cổng</button>
-        <button type="button" class="nav-tab" data-nav="active">
-          🚛 Đang có mặt <span class="tab-count" id="navActiveCount">0</span>
-        </button>
-        <button type="button" class="nav-tab" data-nav="vehicles">📋 Danh bạ xe</button>
-        <button type="button" class="nav-tab" data-nav="logs">🕒 Nhật ký ra vào</button>
-        <button type="button" class="nav-tab" data-nav="stats">📊 Thống kê</button>
-        <button type="button" class="nav-tab" data-nav="settings" id="navTabSettings">⚙️ Cài đặt</button>
-      </div>
-
-      <div class="subnav-actions">
-        <button type="button" id="btnOpenRegisterModal" class="btn btn-primary btn-md hidden">
-          ➕ Đăng ký xe mới
-        </button>
-      </div>
-    </nav>
-
-    <!-- NỘI DUNG CHÍNH -->
-    <main class="dash-main">
-      <!-- ============================================================== -->
-      <!-- TAB 1: TRỰC CỔNG (DASHBOARD CHÍNH GIỐNG ẢNH MẪU)               -->
-      <!-- ============================================================== -->
-      <section id="tabLive" class="tab-view">
-        <!-- 4 THẺ KPI -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">ĐANG BÊN TRONG</span>
-              <span class="kpi-icon kpi-icon-green">🚛</span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-num" id="kpiTotalInside">0</strong>
-              <span class="kpi-sub">/ 120 tối đa (<span id="kpiCapacityPct">0</span>%)</span>
-            </div>
-            <div class="kpi-progress">
-              <div class="kpi-progress-bar" id="kpiCapacityBar" style="width: 0%"></div>
+    <!-- PHẦN BÊN PHẢI: UTILITY BAR + CONTENT -->
+    <div class="workspace-area">
+      <header class="utility-bar">
+        <div class="utility-left">
+          <div>
+            <h1 class="page-heading" id="activePageHeading">Trực cổng điều hành</h1>
+            <div class="clock-line">
+              <span id="liveClockTime">00:00:00</span> • <span id="liveClockDate">---</span>
             </div>
           </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">CHỜ TALLY CÂN HÀNG</span>
-              <span class="kpi-icon kpi-icon-blue">⚖️</span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-num" id="kpiWaitingTally">0</strong>
-              <span class="kpi-sub">xe đang tại cầu cảng</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">ĐÃ CÂN CHỜ RA</span>
-              <span class="kpi-icon kpi-icon-indigo">📤</span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-num" id="kpiWaitingExit">0</strong>
-              <span class="kpi-sub">đã có trọng lượng Tally</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">LƯỢT RA HÔM NAY</span>
-              <span class="kpi-icon kpi-icon-amber">⏱️</span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-num" id="kpiExitedToday">0</strong>
-              <span class="kpi-sub"><span id="kpiEnteredToday">0</span> lượt vào hôm nay</span>
-            </div>
-          </div>
+          <select id="adminViewSwitch" class="admin-view-select hidden" title="Chuyển góc nhìn bộ phận (Admin)">
+            <option value="GATE_IN">Góc nhìn: Bảo vệ Cổng Vào</option>
+            <option value="TALLY">Góc nhìn: Tally Cầu Cảng</option>
+            <option value="GATE_OUT">Góc nhìn: Bảo vệ Cổng Ra</option>
+          </select>
         </div>
 
-        <!-- BỐ CỤC 2 CỘT: TRÁI (QUÉT QR & XỬ LÝ NHANH) | PHẢI (NHẬT KÝ TRỰC TIẾP) -->
-        <div class="dash-split">
-          <div class="dash-col-left">
-            <!-- THẺ QUÉT QR & KIỂM SOÁT (VIỀN XANH NỔI BẬT GIỐNG MẪU) -->
-            <div class="panel-card scan-focus-card">
-              <div class="panel-header">
-                <div>
-                  <h2 id="scanPanelTitle">Quét QR &amp; Kiểm soát</h2>
-                  <p id="scanPanelSubtitle">Quét mã QR phiếu xe hoặc nhập ID_XE — nhấn Enter để kiểm tra</p>
+        <div class="utility-right">
+          <span class="sync-pill" id="syncStatusPill">
+            <span class="dot dot-green"></span>
+            <span id="syncStatusText">Google Sheets Live</span>
+          </span>
+          <button type="button" id="btnOpenRegisterModal" class="btn btn-primary btn-md hidden">
+            ➕ Đăng ký xe &amp; Cấp QR
+          </button>
+          <button type="button" id="btnRefreshAll" class="icon-btn" title="Làm mới dữ liệu">↻</button>
+          <button type="button" id="btnToggleTheme" class="icon-btn" title="Đổi nền Sáng / Tối">🌙</button>
+        </div>
+      </header>
+
+      <main class="main-canvas">
+        <!-- ============================================================ -->
+        <!-- TAB 1: TRỰC CỔNG                                             -->
+        <!-- ============================================================ -->
+        <section id="tabLive" class="tab-view">
+          <!-- 4 KPI TILES HIỆN ĐẠI -->
+          <div class="kpi-strip">
+            <div class="kpi-tile kpi-cyan">
+              <div class="kpi-head">
+                <span>ĐANG TRONG CẢNG</span>
+                <span class="kpi-emoji">🚛</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong id="kpiTotalInside">0</strong>
+                <small>/ 120 sức chứa (<span id="kpiCapacityPct">0</span>%)</small>
+              </div>
+              <div class="kpi-bar-track"><div class="kpi-bar-fill" id="kpiCapacityBar" style="width: 0%"></div></div>
+            </div>
+
+            <div class="kpi-tile kpi-amber">
+              <div class="kpi-head">
+                <span>CHỜ TALLY CÂN HÀNG</span>
+                <span class="kpi-emoji">⚖️</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong id="kpiWaitingTally">0</strong>
+                <small>xe tại cầu cảng</small>
+              </div>
+            </div>
+
+            <div class="kpi-tile kpi-emerald">
+              <div class="kpi-head">
+                <span>ĐÃ CÂN CHỜ RA</span>
+                <span class="kpi-emoji">✅</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong id="kpiWaitingExit">0</strong>
+                <small>sẵn sàng qua cổng ra</small>
+              </div>
+            </div>
+
+            <div class="kpi-tile kpi-indigo">
+              <div class="kpi-head">
+                <span>LƯỢT RA HÔM NAY</span>
+                <span class="kpi-emoji">🏁</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong id="kpiExitedToday">0</strong>
+                <small><span id="kpiEnteredToday">0</span> lượt vào hôm nay</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- KHUNG QUÉT QR TRUNG TÂM -->
+          <div class="glass-card hero-scanner-card">
+            <div class="card-head-row">
+              <div>
+                <h2 id="scanPanelTitle">Quét QR &amp; Kiểm soát</h2>
+                <p id="scanPanelSubtitle">Quét mã QR phiếu xe hoặc nhập ID_XE để xử lý nghiệp vụ</p>
+              </div>
+              <button type="button" id="btnMainScanCam" class="btn btn-primary btn-lg">
+                📷 Mở Camera Quét QR
+              </button>
+            </div>
+
+            <div class="scan-command-bar">
+              <div class="scan-field-box">
+                <span class="scan-icon" aria-hidden="true">⛶</span>
+                <input type="text" id="mainCodeInput" placeholder="Nhập hoặc bắn mã ID_XE (VD: XE-2026-0001) rồi bấm Enter..." autocomplete="off" />
+              </div>
+              <button type="button" id="btnMainLookup" class="btn btn-dark btn-lg">
+                Kiểm tra →
+              </button>
+            </div>
+
+            <div class="quick-chips-row">
+              <span class="chips-label">Gợi ý nhanh:</span>
+              <div class="chips-list" id="quickSampleChips"></div>
+            </div>
+
+            <!-- KẾT QUẢ KIỂM TRA -->
+            <div id="operationResultArea" class="op-result-area hidden">
+              <div id="opAlertBox" class="alert hidden"></div>
+
+              <div id="opTallyHighlight" class="tally-highlight-box hidden">
+                <span class="tally-hl-label">TRỌNG LƯỢNG HÀNG TALLY XÁC NHẬN</span>
+                <strong class="tally-hl-value" id="opWeightDisplay">-</strong>
+                <span class="tally-hl-meta" id="opTallyMeta">-</span>
+              </div>
+
+              <div class="vehicle-summary-grid" id="opVehicleGrid"></div>
+
+              <!-- CỔNG VÀO -->
+              <div id="opGateInControls" class="hidden">
+                <button type="button" id="btnOpQuickEdit" class="btn btn-outline btn-sm">
+                  ✏️ Sửa nhanh đầu kéo / moóc / tài xế / loại hàng
+                </button>
+                <div id="opQuickEditBox" class="quick-edit-box hidden">
+                  <div class="form-grid-2">
+                    <div class="form-field">
+                      <label for="qeBienSoDauKeo">Biển số đầu kéo</label>
+                      <input type="text" id="qeBienSoDauKeo" />
+                    </div>
+                    <div class="form-field">
+                      <label for="qeBienSoRomooc">Biển số rơ-moóc</label>
+                      <input type="text" id="qeBienSoRomooc" />
+                    </div>
+                    <div class="form-field">
+                      <label for="qeTenTaiXe">Họ tên tài xế</label>
+                      <input type="text" id="qeTenTaiXe" />
+                    </div>
+                    <div class="form-field">
+                      <label for="qeLoaiHang">Loại hàng</label>
+                      <input type="text" id="qeLoaiHang" />
+                    </div>
+                  </div>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="qeSyncProfile" />
+                    <span>Lưu thay đổi này cập nhật vào hồ sơ gốc (DANH_SACH_XE)</span>
+                  </label>
                 </div>
-                <button type="button" id="btnMainScanCam" class="btn btn-outline-primary btn-sm">
-                  📷 Mở Camera QR
+
+                <div id="opGateInForceBox" class="force-box hidden">
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="chkForceCheckIn" />
+                    <span>Tôi đã kiểm tra thực tế và xác nhận vẫn cho xe vào lượt mới</span>
+                  </label>
+                </div>
+
+                <button type="button" id="btnOpGateInConfirm" class="btn btn-success btn-xl btn-block" style="margin-top: 12px;">
+                  ✅ Xác nhận cho xe vào cảng
                 </button>
               </div>
 
-              <div class="scan-input-bar">
-                <div class="scan-input-wrap">
-                  <span class="scan-prefix-icon" aria-hidden="true">⛶</span>
-                  <input
-                    type="text"
-                    id="mainCodeInput"
-                    placeholder="Quét mã QR hoặc nhập ID_XE (VD: XE-2026-0001)..."
-                    autocomplete="off"
-                  />
-                </div>
-                <button type="button" id="btnMainLookup" class="btn btn-primary btn-lg">
-                  Kiểm tra
-                </button>
-              </div>
-
-              <div class="quick-chips-row" id="quickSampleChipsRow">
-                <span class="chips-label">Chọn nhanh:</span>
-                <div class="chips-list" id="quickSampleChips"></div>
-              </div>
-
-              <!-- KẾT QUẢ KIỂM TRA & THAO TÁC THEO BỘ PHẬN -->
-              <div id="operationResultArea" class="op-result-area hidden">
-                <div id="opAlertBox" class="alert hidden"></div>
-
-                <!-- KHỐI NỔI BẬT TRỌNG LƯỢNG TALLY (CỔNG RA) -->
-                <div id="opTallyHighlight" class="tally-highlight-box hidden">
-                  <span class="tally-hl-label">TRỌNG LƯỢNG HÀNG TALLY ĐÃ XÁC NHẬN</span>
-                  <strong class="tally-hl-value" id="opWeightDisplay">-</strong>
-                  <span class="tally-hl-meta" id="opTallyMeta">-</span>
-                </div>
-
-                <div class="vehicle-summary-grid" id="opVehicleGrid"></div>
-
-                <!-- KHU VỰC RIÊNG CHO BẢO VỆ CỔNG VÀO -->
-                <div id="opGateInControls" class="hidden">
-                  <button type="button" id="btnOpQuickEdit" class="btn btn-outline btn-sm">
-                    ✏️ Sửa nhanh đầu kéo / moóc / tài xế / loại hàng
-                  </button>
-                  <div id="opQuickEditBox" class="quick-edit-box hidden">
-                    <div class="form-grid-2">
-                      <div class="form-field">
-                        <label for="qeBienSoDauKeo">Biển số đầu kéo</label>
-                        <input type="text" id="qeBienSoDauKeo" />
-                      </div>
-                      <div class="form-field">
-                        <label for="qeBienSoRomooc">Biển số rơ-moóc</label>
-                        <input type="text" id="qeBienSoRomooc" />
-                      </div>
-                      <div class="form-field">
-                        <label for="qeTenTaiXe">Họ tên tài xế</label>
-                        <input type="text" id="qeTenTaiXe" />
-                      </div>
-                      <div class="form-field">
-                        <label for="qeLoaiHang">Loại hàng</label>
-                        <input type="text" id="qeLoaiHang" />
-                      </div>
+              <!-- TALLY -->
+              <div id="opTallyControls" class="hidden">
+                <form id="opTallyForm" novalidate>
+                  <div class="tally-weight-box">
+                    <label for="opTallyWeightValue">TRỌNG LƯỢNG HÀNG ĐÃ NHẬN <span class="req">*</span></label>
+                    <div class="weight-input-row">
+                      <input type="text" inputmode="decimal" id="opTallyWeightValue" placeholder="VD: 32.5" required />
+                      <select id="opTallyWeightUnit">
+                        <option value="Tấn" selected>Tấn</option>
+                        <option value="Kg">Kg</option>
+                      </select>
                     </div>
-                    <label class="checkbox-row">
-                      <input type="checkbox" id="qeSyncProfile" />
-                      <span>Cập nhật thay đổi vào hồ sơ gốc (DANH_SACH_XE)</span>
-                    </label>
                   </div>
-
-                  <div id="opGateInForceBox" class="force-box hidden">
-                    <label class="checkbox-row">
-                      <input type="checkbox" id="chkForceCheckIn" />
-                      <span>Tôi đã kiểm tra thực tế và xác nhận vẫn cho xe vào lượt mới</span>
-                    </label>
+                  <div class="form-grid-2">
+                    <div class="form-field">
+                      <label for="opTallyCargoEdit">Loại hàng (sửa nếu đổi)</label>
+                      <input type="text" id="opTallyCargoEdit" />
+                    </div>
+                    <div class="form-field">
+                      <label for="opTallyNotes">Ghi chú Tally</label>
+                      <input type="text" id="opTallyNotes" placeholder="VD: Hầm 2 - Đã phủ bạt" />
+                    </div>
                   </div>
-
-                  <button type="button" id="btnOpGateInConfirm" class="btn btn-success btn-lg btn-block" style="margin-top: 12px;">
-                    ✅ Xác nhận cho xe vào cảng
+                  <button type="submit" id="btnOpTallySubmit" class="btn btn-success btn-xl btn-block" style="margin-top: 12px;">
+                    📤 Gửi trọng lượng Tally
                   </button>
-                </div>
-
-                <!-- KHU VỰC RIÊNG CHO TALLY CẦU CẢNG -->
-                <div id="opTallyControls" class="hidden">
-                  <form id="opTallyForm" novalidate>
-                    <div class="tally-weight-box">
-                      <label for="opTallyWeightValue">TRỌNG LƯỢNG HÀNG ĐÃ NHẬN <span class="req">*</span></label>
-                      <div class="weight-input-row">
-                        <input type="text" inputmode="decimal" id="opTallyWeightValue" placeholder="VD: 32.5" required />
-                        <select id="opTallyWeightUnit">
-                          <option value="Tấn" selected>Tấn</option>
-                          <option value="Kg">Kg</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="form-grid-2">
-                      <div class="form-field">
-                        <label for="opTallyCargoEdit">Loại hàng (sửa nếu đổi)</label>
-                        <input type="text" id="opTallyCargoEdit" />
-                      </div>
-                      <div class="form-field">
-                        <label for="opTallyNotes">Ghi chú Tally</label>
-                        <input type="text" id="opTallyNotes" placeholder="VD: Hầm 2 - Đã phủ bạt" />
-                      </div>
-                    </div>
-                    <button type="submit" id="btnOpTallySubmit" class="btn btn-success btn-lg btn-block" style="margin-top: 12px;">
-                      📤 Gửi trọng lượng Tally
-                    </button>
-                  </form>
-                </div>
-
-                <!-- KHU VỰC RIÊNG CHO BẢO VỆ CỔNG RA -->
-                <div id="opGateOutControls" class="hidden">
-                  <button type="button" id="btnOpGateOutConfirm" class="btn btn-success btn-lg btn-block" style="margin-top: 12px;">
-                    🚧 Xác nhận cho xe ra cổng
-                  </button>
-                </div>
+                </form>
               </div>
 
-              <!-- BANNER TALLY THÀNH CÔNG (CHỐNG GỬI TRÙNG) -->
-              <div id="opTallySuccessBanner" class="alert-card-success hidden">
-                <strong>✅ ĐÃ LƯU TRỌNG LƯỢNG TALLY THÀNH CÔNG!</strong>
-                <p id="opTallySuccessDetail"></p>
-                <button type="button" id="btnTallyNextScan" class="btn btn-primary btn-md">
-                  📷 Quét xe tiếp theo
+              <!-- CỔNG RA -->
+              <div id="opGateOutControls" class="hidden">
+                <button type="button" id="btnOpGateOutConfirm" class="btn btn-success btn-xl btn-block" style="margin-top: 12px;">
+                  🚧 Xác nhận cho xe ra cổng
                 </button>
               </div>
             </div>
 
-            <!-- THẺ THAO TÁC NHANH BÊN DƯỚI (GIỐNG "Cho ra nhanh (Đang có mặt)") -->
-            <div class="panel-card">
-              <div class="panel-header">
+            <!-- BANNER TALLY THÀNH CÔNG -->
+            <div id="opTallySuccessBanner" class="alert-card-success hidden">
+              <strong>✅ ĐÃ LƯU TRỌNG LƯỢNG TALLY THÀNH CÔNG!</strong>
+              <p id="opTallySuccessDetail"></p>
+              <button type="button" id="btnTallyNextScan" class="btn btn-primary btn-md">
+                📷 Quét xe tiếp theo
+              </button>
+            </div>
+          </div>
+
+          <!-- HÀNG CHỜ XỬ LÝ & DÒNG THỜI GIAN -->
+          <div class="bottom-grid">
+            <div class="glass-card">
+              <div class="card-head-row">
                 <div>
-                  <h3 id="quickListTitle">Thao tác nhanh</h3>
-                  <p id="quickListSubtitle">Danh sách xe cần xử lý theo bộ phận</p>
+                  <h3 id="quickListTitle">Hàng chờ xử lý nhanh</h3>
+                  <p id="quickListSubtitle">Danh sách theo bộ phận đang trực</p>
                 </div>
                 <button type="button" class="link-btn" id="btnViewAllActive">Xem tất cả →</button>
               </div>
               <div id="quickActionList" class="quick-action-list">
-                <p class="muted">Đang tải danh sách...</p>
+                <p class="muted">Đang tải dữ liệu...</p>
               </div>
             </div>
-          </div>
 
-          <!-- CỘT PHẢI: NHẬT KÝ TRỰC TIẾP -->
-          <div class="dash-col-right">
-            <div class="panel-card live-log-card">
-              <div class="panel-header">
+            <div class="glass-card">
+              <div class="card-head-row">
                 <div>
                   <h3>Nhật ký trực tiếp</h3>
-                  <p>Sự kiện ra vào &amp; Tally mới nhất tại cảng</p>
+                  <p>Dòng thời gian sự kiện ra vào cảng</p>
                 </div>
-                <select id="liveLogFilter" class="compact-select" aria-label="Lọc trạng thái nhật ký">
-                  <option value="ALL">Tất cả trạng thái</option>
+                <select id="liveLogFilter" class="compact-select" aria-label="Lọc nhật ký">
+                  <option value="ALL">Tất cả</option>
                   <option value="DANG_TRONG_CANG">Đang trong cảng</option>
                   <option value="DA_CAN_CHO_RA">Đã cân chờ ra</option>
                   <option value="DA_RA_CONG">Đã ra cổng</option>
                 </select>
               </div>
-              <div id="liveLogFeed" class="live-log-feed">
+              <div id="liveLogFeed" class="timeline-feed">
                 <p class="muted">Chưa có sự kiện nào...</p>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- ============================================================== -->
-      <!-- TAB 2: ĐANG CÓ MẶT TRONG CẢNG                                  -->
-      <!-- ============================================================== -->
-      <section id="tabActive" class="tab-view hidden">
-        <div class="panel-card">
-          <div class="panel-header">
-            <div>
-              <h2>Xe đang có mặt trong cảng</h2>
-              <p>Gồm xe đang chờ Tally cân hàng và xe đã cân chờ qua cổng ra</p>
-            </div>
-            <button type="button" id="btnRefreshActiveTab" class="btn btn-outline btn-sm">↻ Làm mới</button>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID_XE</th>
-                  <th>Đầu kéo / Rơ-moóc</th>
-                  <th>Tài xế</th>
-                  <th>Loại hàng</th>
-                  <th>Giờ vào</th>
-                  <th>Trọng lượng Tally</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="activeTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================== -->
-      <!-- TAB 3: DANH BẠ XE (DANH_SACH_XE)                               -->
-      <!-- ============================================================== -->
-      <section id="tabVehicles" class="tab-view hidden">
-        <div class="panel-card">
-          <div class="panel-header">
-            <div>
-              <h2>Danh bạ xe đã đăng ký (DANH_SACH_XE)</h2>
-              <p>Tra cứu hồ sơ đăng ký lần đầu và cấp lại/in mã QR</p>
-            </div>
-            <div class="search-inline">
-              <input type="text" id="vehicleSearchInput" placeholder="Tìm ID_XE, biển số, tài xế..." />
-              <button type="button" id="btnSearchVehicles" class="btn btn-primary btn-md">Tìm</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID_XE</th>
-                  <th>Đầu kéo / Rơ-moóc</th>
-                  <th>Tài xế / GPLX</th>
-                  <th>Đoàn xe</th>
-                  <th>Loại hàng</th>
-                  <th>Hạn vào cảng</th>
-                  <th>Hồ sơ</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="vehiclesTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================== -->
-      <!-- TAB 4: NHẬT KÝ RA VÀO (NHAT_KY_RA_VAO)                         -->
-      <!-- ============================================================== -->
-      <section id="tabLogs" class="tab-view hidden">
-        <div class="panel-card">
-          <div class="panel-header">
-            <div>
-              <h2>Nhật ký chuyến hàng (NHAT_KY_RA_VAO)</h2>
-              <p>Lịch sử ra vào, thời gian Tally và trọng lượng hàng gần nhất</p>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Mã chuyến</th>
-                  <th>ID_XE</th>
-                  <th>Biển số</th>
-                  <th>Tài xế</th>
-                  <th>Loại hàng</th>
-                  <th>Giờ vào</th>
-                  <th>Giờ Tally</th>
-                  <th>Trọng lượng</th>
-                  <th>Giờ ra</th>
-                  <th>Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody id="logsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================== -->
-      <!-- TAB 5: THỐNG KÊ                                                -->
-      <!-- ============================================================== -->
-      <section id="tabStats" class="tab-view hidden">
-        <div class="panel-card">
-          <div class="panel-header">
-            <div>
-              <h2>Thống kê vận hành cổng cảng</h2>
-              <p>Tổng hợp số liệu theo thời gian thực từ Google Sheets</p>
-            </div>
-          </div>
-          <div class="stats-detail-grid" id="statsDetailGrid"></div>
-        </div>
-      </section>
-
-      <!-- ============================================================== -->
-      <!-- TAB 6: CÀI ĐẶT & QUẢN LÝ TÀI KHOẢN BỘ PHẬN                     -->
-      <!-- ============================================================== -->
-      <section id="tabSettings" class="tab-view hidden">
-        <div class="dash-split">
-          <div class="panel-card">
-            <div class="panel-header">
+        <!-- TAB 2: XE TRONG CẢNG -->
+        <section id="tabActive" class="tab-view hidden">
+          <div class="glass-card">
+            <div class="card-head-row">
               <div>
-                <h3>Kết nối Google Sheets API</h3>
-                <p>Cấu hình Web App URL hoặc chế độ Demo</p>
+                <h2>Xe đang có mặt trong cảng</h2>
+                <p>Chuyến hàng ở trạng thái DANG_TRONG_CANG và DA_CAN_CHO_RA</p>
               </div>
+              <button type="button" id="btnRefreshActiveTab" class="btn btn-outline btn-sm">↻ Làm mới</button>
             </div>
-            <div class="form-field">
-              <label for="inputApiUrl">Google Apps Script Web App URL</label>
-              <input type="url" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-            </div>
-            <div class="btn-grid-2" style="margin-top: 12px;">
-              <button type="button" id="btnTestConnection" class="btn btn-outline btn-md">🔌 Kiểm tra kết nối</button>
-              <button type="button" id="btnInitSheets" class="btn btn-outline btn-md">📊 Khởi tạo 3 Sheet chuẩn</button>
-            </div>
-            <label class="checkbox-row" style="margin-top: 14px;">
-              <input type="checkbox" id="chkDemoMode" />
-              <span>Bật chế độ Demo (lưu tạm trên trình duyệt)</span>
-            </label>
-            <div class="btn-row" style="margin-top: 14px;">
-              <button type="button" id="btnSaveSettings" class="btn btn-primary btn-md">💾 Lưu cấu hình</button>
-              <button type="button" id="btnSeedDemoData" class="btn btn-outline btn-md">Nạp mẫu Demo</button>
-            </div>
-          </div>
-
-          <div class="panel-card" id="userManagementPanel">
-            <div class="panel-header">
-              <div>
-                <h3>Tài khoản bộ phận (Sheet TAI_KHOAN)</h3>
-                <p>Chỉ Quản trị viên có thể tạo hoặc đổi mật khẩu tài khoản</p>
-              </div>
-            </div>
-            <form id="userForm" class="form-grid-2" novalidate>
-              <div class="form-field">
-                <label for="usrUsername">Tên đăng nhập *</label>
-                <input type="text" id="usrUsername" placeholder="VD: congvao2" required />
-              </div>
-              <div class="form-field">
-                <label for="usrPassword">Mật khẩu (để trống nếu giữ nguyên)</label>
-                <input type="text" id="usrPassword" placeholder="VD: 123456" />
-              </div>
-              <div class="form-field">
-                <label for="usrHoTen">Họ tên / Tên ca *</label>
-                <input type="text" id="usrHoTen" placeholder="VD: Nguyễn Văn B" required />
-              </div>
-              <div class="form-field">
-                <label for="usrBoPhan">Bộ phận *</label>
-                <select id="usrBoPhan">
-                  <option value="GATE_IN">Bảo vệ Cổng Vào</option>
-                  <option value="TALLY">Tally Cầu Cảng</option>
-                  <option value="GATE_OUT">Bảo vệ Cổng Ra</option>
-                  <option value="ADMIN">Quản trị Cảng</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="usrCong">Cổng / Khu vực làm việc</label>
-                <input type="text" id="usrCong" placeholder="VD: Cổng Chính Phú Mỹ" />
-              </div>
-              <div class="form-field">
-                <label for="usrTrangThai">Trạng thái</label>
-                <select id="usrTrangThai">
-                  <option value="Hoạt động">Hoạt động</option>
-                  <option value="Khóa">Khóa</option>
-                </select>
-              </div>
-              <div style="grid-column: 1 / -1;">
-                <button type="submit" class="btn btn-primary btn-md">💾 Lưu tài khoản</button>
-              </div>
-            </form>
-
-            <div class="table-wrap" style="margin-top: 14px;">
+            <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Tài khoản</th>
-                    <th>Họ tên</th>
-                    <th>Bộ phận</th>
-                    <th>Vị trí</th>
+                    <th>ID_XE</th>
+                    <th>Đầu kéo / Rơ-moóc</th>
+                    <th>Tài xế</th>
+                    <th>Loại hàng</th>
+                    <th>Giờ vào</th>
+                    <th>Trọng lượng Tally</th>
                     <th>Trạng thái</th>
+                    <th>Thao tác</th>
                   </tr>
                 </thead>
-                <tbody id="usersTableBody"></tbody>
+                <tbody id="activeTableBody"></tbody>
               </table>
             </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+
+        <!-- TAB 3: DANH BẠ XE -->
+        <section id="tabVehicles" class="tab-view hidden">
+          <div class="glass-card">
+            <div class="card-head-row">
+              <div>
+                <h2>Danh bạ xe (DANH_SACH_XE)</h2>
+                <p>Tra cứu hồ sơ đăng ký và cấp/in lại mã QR</p>
+              </div>
+              <div class="search-inline">
+                <input type="text" id="vehicleSearchInput" placeholder="Tìm ID_XE, biển số, tài xế..." />
+                <button type="button" id="btnSearchVehicles" class="btn btn-primary btn-md">Tìm</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID_XE</th>
+                    <th>Đầu kéo / Rơ-moóc</th>
+                    <th>Tài xế / GPLX</th>
+                    <th>Đoàn xe</th>
+                    <th>Loại hàng</th>
+                    <th>Hạn vào cảng</th>
+                    <th>Hồ sơ</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="vehiclesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: NHẬT KÝ CHUYẾN -->
+        <section id="tabLogs" class="tab-view hidden">
+          <div class="glass-card">
+            <div class="card-head-row">
+              <div>
+                <h2>Nhật ký ra vào (NHAT_KY_RA_VAO)</h2>
+                <p>Lịch sử toàn bộ chuyến hàng đã vào và ra cổng</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã chuyến</th>
+                    <th>ID_XE</th>
+                    <th>Biển số</th>
+                    <th>Tài xế</th>
+                    <th>Loại hàng</th>
+                    <th>Giờ vào</th>
+                    <th>Giờ Tally</th>
+                    <th>Trọng lượng</th>
+                    <th>Giờ ra</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: THỐNG KÊ -->
+        <section id="tabStats" class="tab-view hidden">
+          <div class="glass-card">
+            <div class="card-head-row">
+              <div>
+                <h2>Thống kê vận hành</h2>
+                <p>Số liệu trực tiếp từ Google Sheets</p>
+              </div>
+            </div>
+            <div class="stats-detail-grid" id="statsDetailGrid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: CÀI ĐẶT & TÀI KHOẢN -->
+        <section id="tabSettings" class="tab-view hidden">
+          <div class="bottom-grid">
+            <div class="glass-card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Kết nối Google Sheets API</h3>
+                  <p>Web App URL đang đồng bộ dữ liệu thực tế</p>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="inputApiUrl">Google Apps Script Web App URL</label>
+                <input type="url" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="btn-grid-2" style="margin-top: 12px;">
+                <button type="button" id="btnTestConnection" class="btn btn-outline btn-md">🔌 Kiểm tra kết nối</button>
+                <button type="button" id="btnInitSheets" class="btn btn-outline btn-md">📊 Khởi tạo 3 Sheet</button>
+              </div>
+              <div style="margin-top: 12px;">
+                <button type="button" id="btnSaveSettings" class="btn btn-primary btn-md">💾 Lưu URL kết nối</button>
+              </div>
+            </div>
+
+            <div class="glass-card" id="userManagementPanel">
+              <div class="card-head-row">
+                <div>
+                  <h3>Tài khoản bộ phận (TAI_KHOAN)</h3>
+                  <p>Quản trị viên tạo mới hoặc đổi mật khẩu theo bộ phận</p>
+                </div>
+              </div>
+              <form id="userForm" class="form-grid-2" novalidate>
+                <div class="form-field">
+                  <label for="usrUsername">Tên đăng nhập *</label>
+                  <input type="text" id="usrUsername" placeholder="VD: congvao2" required />
+                </div>
+                <div class="form-field">
+                  <label for="usrPassword">Mật khẩu (bỏ trống nếu giữ nguyên)</label>
+                  <input type="text" id="usrPassword" placeholder="VD: 123456" />
+                </div>
+                <div class="form-field">
+                  <label for="usrHoTen">Họ tên / Tên ca *</label>
+                  <input type="text" id="usrHoTen" placeholder="VD: Nguyễn Văn B" required />
+                </div>
+                <div class="form-field">
+                  <label for="usrBoPhan">Bộ phận *</label>
+                  <select id="usrBoPhan">
+                    <option value="GATE_IN">Bảo vệ Cổng Vào</option>
+                    <option value="TALLY">Tally Cầu Cảng</option>
+                    <option value="GATE_OUT">Bảo vệ Cổng Ra</option>
+                    <option value="ADMIN">Quản trị Cảng</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="usrCong">Cổng / Vị trí làm việc</label>
+                  <input type="text" id="usrCong" placeholder="VD: Cổng Chính Phú Mỹ" />
+                </div>
+                <div class="form-field">
+                  <label for="usrTrangThai">Trạng thái</label>
+                  <select id="usrTrangThai">
+                    <option value="Hoạt động">Hoạt động</option>
+                    <option value="Khóa">Khóa</option>
+                  </select>
+                </div>
+                <div style="grid-column: 1 / -1;">
+                  <button type="submit" class="btn btn-primary btn-md">💾 Lưu tài khoản</button>
+                </div>
+              </form>
+
+              <div class="table-wrap" style="margin-top: 14px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Tài khoản</th>
+                      <th>Họ tên</th>
+                      <th>Bộ phận</th>
+                      <th>Vị trí</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- ==================================================================== -->
-  <!-- MODAL ĐĂNG KÝ XE MỚI & CẤP MÃ QR (CỔNG VÀO / ADMIN)                  -->
-  <!-- ==================================================================== -->
+  <!-- MODAL ĐĂNG KÝ XE MỚI & CẤP MÃ QR -->
   <div id="registerModal" class="modal hidden no-print" role="dialog" aria-modal="true">
     <div class="modal-backdrop" id="registerBackdrop"></div>
     <div class="modal-content modal-wide">
@@ -595,19 +637,19 @@
         <div class="form-grid-2">
           <div class="form-field">
             <label for="regBienSoDauKeo">Biển số đầu kéo <span class="req">*</span></label>
-            <input type="text" id="regBienSoDauKeo" placeholder="VD: 15C-123.45" required />
+            <input type="text" id="regBienSoDauKeo" placeholder="VD: 51C-926.47" required />
           </div>
           <div class="form-field">
             <label for="regBienSoRomooc">Biển số sơ-mi rơ-moóc</label>
-            <input type="text" id="regBienSoRomooc" placeholder="VD: 15R-045.67" />
+            <input type="text" id="regBienSoRomooc" placeholder="VD: 51R-402.97" />
           </div>
           <div class="form-field">
             <label for="regTenTaiXe">Họ tên tài xế <span class="req">*</span></label>
-            <input type="text" id="regTenTaiXe" placeholder="VD: Nguyễn Văn An" required />
+            <input type="text" id="regTenTaiXe" placeholder="VD: Lê Việt Huy" required />
           </div>
           <div class="form-field">
             <label for="regSoGPLX">Số GPLX <span class="req">*</span></label>
-            <input type="text" id="regSoGPLX" placeholder="VD: 310192004567" required />
+            <input type="text" id="regSoGPLX" placeholder="VD: 750120005604" required />
           </div>
           <div class="form-field">
             <label for="regTenPhuXe">Họ tên phụ xe</label>
@@ -619,11 +661,11 @@
           </div>
           <div class="form-field">
             <label for="regTenDoanXe">Tên đoàn xe / Đơn vị</label>
-            <input type="text" id="regTenDoanXe" placeholder="VD: Vận tải Biển Đông" />
+            <input type="text" id="regTenDoanXe" placeholder="VD: Thép Phú Mỹ" />
           </div>
           <div class="form-field">
             <label for="regLoaiHang">Loại hàng nhận / chở vào <span class="req">*</span></label>
-            <input type="text" id="regLoaiHang" placeholder="VD: Thép cuộn / Sắt gân" required />
+            <input type="text" id="regLoaiHang" placeholder="VD: Sắt gân / Thép cuộn" required />
           </div>
           <div class="form-field">
             <label for="regNgayVao">Ngày vào lần đầu <span class="req">*</span></label>
@@ -639,7 +681,6 @@
         </button>
       </form>
 
-      <!-- KẾT QUẢ MÃ QR -->
       <div id="qrResultCard" class="qr-result-box hidden">
         <div class="alert alert-success">
           ✅ Đã lưu vào <strong>DANH_SACH_XE</strong> và ghi nhận lượt vào cảng đầu tiên (<strong>DANG_TRONG_CANG</strong>).
@@ -664,12 +705,12 @@
     </div>
   </div>
 
-  <!-- MODAL CÀI ĐẶT NHANH (KHI CHƯA ĐĂNG NHẬP) -->
+  <!-- MODAL CÀI ĐẶT NHANH TRƯỚC ĐĂNG NHẬP -->
   <div id="quickSettingsModal" class="modal hidden no-print" role="dialog" aria-modal="true">
     <div class="modal-backdrop" id="quickSettingsBackdrop"></div>
     <div class="modal-content">
       <div class="modal-header">
-        <h3>⚙️ Cài đặt kết nối Google Sheets</h3>
+        <h3>⚙️ Cấu hình Google Apps Script</h3>
         <button type="button" id="btnCloseQuickSettings" class="btn btn-outline btn-sm">✕ Đóng</button>
       </div>
       <div class="form-field">
@@ -727,7 +768,7 @@
   <!-- LOADING & TOAST -->
   <div id="loadingOverlay" class="loading-overlay hidden no-print" aria-live="polite">
     <div class="spinner"></div>
-    <p id="loadingMessage">Đang đồng bộ dữ liệu...</p>
+    <p id="loadingMessage">Đang kết nối Google Sheets...</p>
   </div>
   <div id="toastContainer" class="toast-container no-print" aria-live="assertive"></div>
 </body>
