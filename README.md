@@ -43,25 +43,3 @@
 
 ---
 
-## 2. Hướng dẫn triển khai Google Apps Script (`Code.gs`)
-
-1. Tạo một file **Google Sheets** mới trên Google Drive.
-2. Chọn **Tiện ích mở rộng (Extensions)** → **Apps Script**.
-3. Xóa code mẫu trong `Code.gs`, dán toàn bộ nội dung file `Code.gs` của dự án vào và bấm **Lưu (Ctrl + S)**.
-4. Ở thanh công cụ Apps Script, chọn hàm `setupSheets` và bấm **Run (Chạy)** 1 lần (cấp quyền cho script khi Google hỏi). Script sẽ tự tạo 2 sheet `DANH_SACH_XE` và `NHAT_KY_RA_VAO` đúng chuẩn.
-5. Bấm **Deploy (Triển khai)** → **New deployment (Tùy chọn triển khai mới)**:
-   - Select type: **Web app (Ứng dụng web)**
-   - Execute as: **Me (Tôi)**
-   - Who has access: **Anyone (Bất kỳ ai)**
-6. Sao chép **Web app URL** (`https://script.google.com/macros/s/.../exec`).
-
----
-
-## 3. Hướng dẫn triển khai Frontend lên Vercel
-
-1. Đưa các file `index.html`, `style.css`, `app.js`, `vercel.json` lên GitHub hoặc chạy trực tiếp `npx vercel --prod` tại thư mục dự án.
-   > **Lưu ý camera QR:** Trình duyệt điện thoại yêu cầu **HTTPS** để mở camera quét QR. Deploy lên Vercel sẽ tự động có HTTPS.
-2. Mở trang web trên Vercel, bấm biểu tượng **⚙️ (Cài đặt)** ở góc trên bên phải:
-   - Dán **Web app URL** vừa copy từ Google Apps Script vào ô cấu hình.
-   - Bấm **Kiểm tra kết nối** → **Lưu cài đặt**.
-   - *(Mẹo triển khai nhanh cho toàn cảng)*: Bạn có thể dán trực tiếp URL này vào biến `DEFAULT_API_URL` ở đầu file `app.js` trước khi push lên Vercel để các máy cổng & điện thoại Tally mở lên là chạy ngay không cần nhập URL.
