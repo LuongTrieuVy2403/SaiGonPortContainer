@@ -143,6 +143,7 @@
           ➕ Đăng ký xe &amp; Cấp QR
         </button>
         <button type="button" id="btnRefreshAll" class="icon-btn" title="Làm mới dữ liệu">↻</button>
+        <button type="button" id="btnToggleSound" class="icon-btn" title="Bật / tắt âm thanh khi quét QR">🔊</button>
         <button type="button" id="btnToggleTheme" class="icon-btn" title="Đổi nền Sáng / Tối">🌙</button>
       </div>
     </header>
@@ -798,48 +799,74 @@
     </div>
   </div>
 
-  <!-- KHU VỰC IN PHIẾU QR -->
+  <!-- KHU VỰC IN PHIẾU QR HIỆN ĐẠI (SAIGON PORT GATE PASS) -->
   <section id="printArea" class="print-only" aria-hidden="true">
-    <div class="print-ticket">
-      <div class="print-header">
-        <h1>CẢNG SÀI GÒN - PHIẾU KIỂM SOÁT QR</h1>
-        <p>Vui lòng giữ phiếu này để quét tại Cầu Cảng (Tally) &amp; Cổng Ra</p>
+    <div class="print-pass">
+      <div class="print-pass-header">
+        <div class="print-logo-pill">
+          <img src="csg-logo.png" alt="Cảng Sài Gòn" class="print-logo-img" />
+        </div>
+        <div class="print-header-text">
+          <span class="print-pass-eyebrow">SAIGON PORT • GATE PASS</span>
+          <h1>PHIẾU KIỂM SOÁT RA VÀO CẢNG</h1>
+        </div>
       </div>
-      <div class="print-body">
-        <div id="printQrTarget" class="print-qr-box"></div>
-        <div class="print-code" id="printIdXe">XE-2026-0001</div>
-        <table class="print-table">
-          <tr>
-            <th>Biển số đầu kéo:</th>
-            <td id="printTractor"></td>
-          </tr>
-          <tr>
-            <th>Biển số rơ-moóc:</th>
-            <td id="printTrailer"></td>
-          </tr>
-          <tr>
-            <th>Tài xế:</th>
-            <td id="printDriver"></td>
-          </tr>
-          <tr>
-            <th>Đoàn xe:</th>
-            <td id="printFleet"></td>
-          </tr>
-          <tr>
-            <th>Loại hàng:</th>
-            <td id="printCargo"></td>
-          </tr>
-          <tr>
-            <th>Ngày cấp:</th>
-            <td id="printStartDate"></td>
-          </tr>
-          <tr>
-            <th>Hạn vào cảng:</th>
-            <td id="printExpiryDate"></td>
-          </tr>
-        </table>
+
+      <div class="print-pass-qr-zone">
+        <div class="print-qr-frame">
+          <div id="printQrTarget" class="print-qr-box"></div>
+        </div>
+        <div class="print-code-pill" id="printIdXe">CSG-261225-0001-TSKGE9</div>
+        <p class="print-qr-sub">Quét mã QR tại Cổng Vào, Cầu Cảng (Tally) và Cổng Ra</p>
       </div>
-      <div class="print-footer">Hệ thống Kiểm Soát Cổng Cảng QR • Mã QR chỉ định danh ID_XE</div>
+
+      <div class="print-divider">
+        <span class="print-notch print-notch-l"></span>
+        <span class="print-notch print-notch-r"></span>
+      </div>
+
+      <div class="print-info-grid">
+        <div class="print-info-cell">
+          <span>BIỂN SỐ ĐẦU KÉO</span>
+          <strong id="printTractor">-</strong>
+        </div>
+        <div class="print-info-cell">
+          <span>BIỂN SỐ RƠ-MOÓC</span>
+          <strong id="printTrailer">-</strong>
+        </div>
+        <div class="print-info-cell">
+          <span>TÀI XẾ</span>
+          <strong id="printDriver">-</strong>
+        </div>
+        <div class="print-info-cell">
+          <span>ĐOÀN XE / ĐƠN VỊ</span>
+          <strong id="printFleet">-</strong>
+        </div>
+        <div class="print-info-cell">
+          <span>LOẠI HÀNG</span>
+          <strong id="printCargo">-</strong>
+        </div>
+        <div class="print-info-cell">
+          <span>NGÀY CẤP PHIẾU</span>
+          <strong id="printStartDate">-</strong>
+        </div>
+      </div>
+
+      <div class="print-expiry-banner">
+        <span>HẠN VÀO CẢNG CHO PHÉP</span>
+        <strong id="printExpiryDate">-</strong>
+      </div>
+
+      <div class="print-pass-footer">
+        <div class="print-steps-bar">
+          <span>01. CỔNG VÀO</span>
+          <span>→</span>
+          <span>02. TALLY CẦU CẢNG</span>
+          <span>→</span>
+          <span>03. CỔNG RA</span>
+        </div>
+        <p>Hệ thống Kiểm Soát Cổng Cảng QR • Mã QR chỉ chứa mã định danh ID_XE</p>
+      </div>
     </div>
   </section>
 

@@ -14,7 +14,8 @@
     USER: 'port_qr_session_user',
     THEME: 'port_qr_theme',
     SUMMARY_CACHE: 'port_qr_summary_cache_v1',
-    SIDEBAR_COLLAPSED: 'port_qr_sidebar_collapsed'
+    SIDEBAR_COLLAPSED: 'port_qr_sidebar_collapsed',
+    SOUND_ENABLED: 'port_qr_sound_enabled'
   };
 
   var DEPT_META = {
@@ -68,6 +69,8 @@
     activeTab: 'live',
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
     sidebarCollapsed: localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED) === 'true',
+    soundEnabled: localStorage.getItem(STORAGE_KEYS.SOUND_ENABLED) !== 'false',
+    audioCtx: null,
     isSyncing: false,
     autoSyncTimer: null,
     lastSummaryHash: '',
@@ -243,6 +246,7 @@
 
     cacheElements();
     applyTheme(state.theme);
+    applySoundUI(state.soundEnabled);
     applySidebarCollapsed(state.sidebarCollapsed);
     setDefaultRegistrationDates();
     startClock();
@@ -261,6 +265,13 @@
   function bindEvents() {
     document.getElementById('btnLoginToggleTheme').addEventListener('click', toggleTheme);
     document.getElementById('btnToggleTheme').addEventListener('click', toggleTheme);
+    document.getElementById('btnToggleSound').addEventListener('click', function () {
+      applySoundUI(!state.soundEnabled);
+      if (state.soundEnabled) {
+        unlockAudioContext();
+        playBeep('scan');
+      }
+    });
 
     document.getElementById('btnTogglePassword').addEventListener('click', function () {
       el.loginPassword.type = el.loginPassword.type === 'password' ? 'text' : 'password';
@@ -1226,10 +1237,13 @@
 
       el.opGateInForceBox.classList.add('hidden');
       if (res.isLocked) {
+        playBeep('alert');
         setAlertBox(el.opAlertBox, 'danger', '⛔ HỒ SƠ XE ĐANG BỊ KHÓA! Không cho phép vào cảng.');
       } else if (res.isExpired) {
+        playBeep('alert');
         setAlertBox(el.opAlertBox, 'danger', '⛔ HẾT HẠN VÀO CẢNG (Hạn: ' + v.NgayHetHan + ')! Chặn check-in.');
       } else if (trip) {
+        playBeep('alert');
         setAlertBox(el.opAlertBox, 'warning', '⚠️ CẢNH BÁO: Xe đang có chuyến CHƯA CHECK-OUT (' + trip.MaChuyen + ' • ' + trip.TrangThai + '). Vui lòng kiểm tra!');
         el.opGateInForceBox.classList.remove('hidden');
       } else {
@@ -1284,6 +1298,7 @@
       ]);
 
       if (trip.TrangThai === STATUS_TRIP.IN_PORT) {
+        playBeep('alert');
         setAlertBox(el.opAlertBox, 'danger', '⛔ CHƯA XÁC NHẬN TRỌNG LƯỢNG TALLY! Xe chưa được Tally cân hàng, chặn ra cổng.');
         el.btnOpGateOutConfirm.disabled = true;
       } else if (trip.TrangThai === STATUS_TRIP.WEIGHED) {
@@ -1325,6 +1340,7 @@
     })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-in thất bại.');
+        playBeep('success');
         showToast('✅ Đã cho xe ' + ctx.vehicle.ID_XE + ' vào cảng!', 'success');
         clearOperationPanel();
         el.mainCodeInput.value = '';
@@ -1362,6 +1378,7 @@
     })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Lưu Tally thất bại.');
+        playBeep('success');
         clearOperationPanel();
         el.opTallySuccessBanner.classList.remove('hidden');
         el.opTallySuccessDetail.textContent =
@@ -1390,6 +1407,7 @@
     apiPost('checkOutVehicle', { idXe: idXe, maChuyen: maChuyen })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-out thất bại.');
+        playBeep('success');
         showToast('🚧 Xe ' + res.trip.ID_XE + ' đã ra cổng lúc ' + res.trip.ThoiGianRa, 'success');
         clearOperationPanel();
         el.mainCodeInput.value = '';
@@ -1489,6 +1507,20 @@
     }
   }
 
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
   function downloadQrPng() {
     var v = state.lastRegisteredVehicle;
     if (!v) return;
@@ -1496,32 +1528,103 @@
     if (!src) return;
 
     var c = document.createElement('canvas');
-    c.width = 560;
-    c.height = 700;
+    c.width = 600;
+    c.height = 820;
     var ctx = c.getContext('2d');
+
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
+
+    // Viền ngoài bo góc hiện đại
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, 14, 14, c.width - 28, c.height - 28, 22);
+    ctx.stroke();
+
+    // Header Navy
+    ctx.save();
+    drawRoundedRect(ctx, 14, 14, c.width - 28, 92, 22);
+    ctx.clip();
     ctx.fillStyle = '#081427';
-    ctx.fillRect(12, 12, c.width - 24, 72);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px Arial, sans-serif';
+    ctx.fillRect(14, 14, c.width - 28, 92);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(14, 98, c.width - 28, 8);
+    ctx.restore();
+
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 14px Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('CẢNG SÀI GÒN • PHIẾU QR XE', c.width / 2, 56);
-    ctx.drawImage(src, (c.width - 300) / 2, 108, 300, 300);
+    ctx.fillText('SAIGON PORT • GATE PASS', c.width / 2, 46);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 23px Arial, sans-serif';
+    ctx.fillText('CẢNG SÀI GÒN • PHIẾU KIỂM SOÁT QR', c.width / 2, 78);
+
+    // Khung QR
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(16, 106, c.width - 32, 344);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, (c.width - 280) / 2, 124, 280, 280, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.drawImage(src, (c.width - 244) / 2, 142, 244, 244);
+
+    // Pill ID_XE
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 26px Arial, sans-serif';
-    ctx.fillText(v.ID_XE, c.width / 2, 452);
-    ctx.textAlign = 'left';
+    drawRoundedRect(ctx, 100, 418, c.width - 200, 44, 22);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 21px Arial, sans-serif';
-    ctx.fillText('Đầu kéo: ' + (v.BienSoDauKeo || '-'), 48, 502);
-    ctx.fillText('Rơ-moóc: ' + (v.BienSoRomooc || '-'), 48, 536);
-    ctx.fillText('Tài xế: ' + (v.TenTaiXe || '-'), 48, 570);
-    ctx.fillText('Loại hàng: ' + (v.LoaiHang || '-'), 48, 604);
+    ctx.fillText(v.ID_XE, c.width / 2, 447);
+
+    // 2 cột thông tin hiện đại
+    var cards = [
+      ['BIỂN SỐ ĐẦU KÉO', v.BienSoDauKeo || '-'],
+      ['BIỂN SỐ RƠ-MOÓC', v.BienSoRomooc || '-'],
+      ['TÀI XẾ', v.TenTaiXe || '-'],
+      ['ĐOÀN XE', v.TenDoanXe || '-'],
+      ['LOẠI HÀNG', v.LoaiHang || '-'],
+      ['NGÀY CẤP', v.NgayVao || '-']
+    ];
+    ctx.textAlign = 'left';
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % 2;
+      var row = Math.floor(i / 2);
+      var bx = 36 + col * 270;
+      var by = 482 + row * 72;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, bx, by, 258, 60, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillText(cards[i][0], bx + 14, by + 22);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.fillText(String(cards[i][1]).slice(0, 22), bx + 14, by + 46);
+    }
+
+    // Banner hạn vào cảng
+    ctx.fillStyle = '#fef2f2';
+    ctx.strokeStyle = '#fecaca';
+    drawRoundedRect(ctx, 36, 706, c.width - 72, 52, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#991b1b';
+    ctx.font = 'bold 14px Arial, sans-serif';
+    ctx.fillText('HẠN VÀO CẢNG CHO PHÉP', 54, 738);
+    ctx.textAlign = 'right';
     ctx.fillStyle = '#dc2626';
-    ctx.fillText('Hạn vào cảng: ' + (v.NgayHetHan || '-'), 48, 638);
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillText(v.NgayHetHan || '-', c.width - 54, 738);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '12px Arial, sans-serif';
+    ctx.fillText('01. Cổng Vào  →  02. Tally Cầu Cảng  →  03. Cổng Ra', c.width / 2, 786);
 
     var a = document.createElement('a');
     a.download = 'QR-' + v.ID_XE + '.png';
@@ -1653,9 +1756,68 @@
   }
 
   // ==========================================================================
+  // ÂM THANH NHẬN BIẾT QUÉT QR (WEB AUDIO API - KHÔNG CẦN FILE MP3 NGOÀI)
+  // ==========================================================================
+  function applySoundUI(enabled) {
+    state.soundEnabled = Boolean(enabled);
+    localStorage.setItem(STORAGE_KEYS.SOUND_ENABLED, String(state.soundEnabled));
+    var btn = document.getElementById('btnToggleSound');
+    if (btn) {
+      btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+      btn.title = state.soundEnabled ? 'Đang bật âm thanh quét QR' : 'Đang tắt âm thanh quét QR';
+    }
+  }
+
+  function unlockAudioContext() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!state.audioCtx) {
+        state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume().catch(function () {});
+      }
+      return state.audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playBeep(type) {
+    if (!state.soundEnabled) return;
+    try {
+      var ctx = unlockAudioContext();
+      if (!ctx) return;
+
+      var now = ctx.currentTime;
+      var tones = type === 'alert'
+        ? [{ f: 340, t: 0, d: 0.12, g: 0.22 }, { f: 250, t: 0.14, d: 0.18, g: 0.22 }]
+        : (type === 'success'
+          ? [{ f: 880, t: 0, d: 0.08, g: 0.18 }, { f: 1320, t: 0.09, d: 0.14, g: 0.2 }]
+          : [{ f: 1350, t: 0, d: 0.07, g: 0.22 }, { f: 1850, t: 0.08, d: 0.11, g: 0.24 }]);
+
+      tones.forEach(function (tone) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type === 'alert' ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(tone.f, now + tone.t);
+        gain.gain.setValueAtTime(0.001, now + tone.t);
+        gain.gain.exponentialRampToValueAtTime(tone.g, now + tone.t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + tone.t + tone.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + tone.t);
+        osc.stop(now + tone.t + tone.d + 0.01);
+      });
+    } catch (ignoreAudio) {}
+  }
+
+  // ==========================================================================
   // CAMERA QR SCANNER
   // ==========================================================================
   function openQrScanner() {
+    unlockAudioContext();
     if (typeof Html5Qrcode === 'undefined') {
       showToast('Thư viện camera chưa sẵn sàng. Hãy nhập ID_XE thủ công.', 'error');
       return;
@@ -1726,6 +1888,10 @@
   function onQrScanSuccess(decodedText) {
     if (state.scanner.isHandling) return;
     state.scanner.isHandling = true;
+    playBeep('scan');
+    if (navigator.vibrate) {
+      try { navigator.vibrate(70); } catch (ignoreVib) {}
+    }
     var code = normalizeCode(decodedText);
     stopScannerStream().finally(function () {
       el.scannerModal.classList.add('hidden');
