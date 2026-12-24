@@ -53,9 +53,9 @@
   };
 
   var STATUS_TRIP = {
-    IN_PORT: 'DANG_TRONG_CANG',
-    WEIGHED: 'DA_CAN_CHO_RA',
-    EXITED: 'DA_RA_CONG'
+    IN_PORT: 'Đang trong cảng',
+    WEIGHED: 'Đã Cân',
+    EXITED: 'Đã ra cổng'
   };
 
   var AUTO_SYNC_INTERVAL_MS = 4000;
@@ -539,7 +539,7 @@
         state.lastSummaryHash = raw;
         renderAllDashboardViews();
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function updateSyncStatusUI(mode) {
@@ -583,7 +583,7 @@
         state.lastSummaryHash = hash;
         try {
           localStorage.setItem(STORAGE_KEYS.SUMMARY_CACHE, hash);
-        } catch (e) {}
+        } catch (e) { }
 
         updateSyncStatusUI('ok');
 
@@ -687,14 +687,14 @@
       el.quickActionList.innerHTML = readyOut.slice(0, 6).map(function (t) {
         return (
           '<div class="quick-row">' +
-            '<div class="quick-row-left">' +
-              '<span class="avatar-circle av-green">RA</span>' +
-              '<div>' +
-                '<div class="quick-row-title">' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.TenTaiXe) + '</div>' +
-                '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Tally: <strong>' + escapeHtml(t.TrongLuongHang) + '</strong></div>' +
-              '</div>' +
-            '</div>' +
-            '<button type="button" class="btn btn-outline btn-sm" data-quick-out="' + escapeHtml(t.ID_XE) + '" data-quick-trip="' + escapeHtml(t.MaChuyen) + '">Cho ra</button>' +
+          '<div class="quick-row-left">' +
+          '<span class="avatar-circle av-green">RA</span>' +
+          '<div>' +
+          '<div class="quick-row-title">' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.TenTaiXe) + '</div>' +
+          '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Tally: <strong>' + escapeHtml(t.TrongLuongHang) + '</strong></div>' +
+          '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-quick-out="' + escapeHtml(t.ID_XE) + '" data-quick-trip="' + escapeHtml(t.MaChuyen) + '">Cho ra</button>' +
           '</div>'
         );
       }).join('');
@@ -713,14 +713,14 @@
       el.quickActionList.innerHTML = waitTally.slice(0, 6).map(function (t) {
         return (
           '<div class="quick-row">' +
-            '<div class="quick-row-left">' +
-              '<span class="avatar-circle av-amber">CÂN</span>' +
-              '<div>' +
-                '<div class="quick-row-title">' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.TenTaiXe) + '</div>' +
-                '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Vào ' + escapeHtml(shortTime(t.ThoiGianVao)) + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<button type="button" class="btn btn-outline-primary btn-sm" data-pick-id="' + escapeHtml(t.ID_XE) + '">Nhập trọng lượng</button>' +
+          '<div class="quick-row-left">' +
+          '<span class="avatar-circle av-amber">CÂN</span>' +
+          '<div>' +
+          '<div class="quick-row-title">' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.TenTaiXe) + '</div>' +
+          '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Vào ' + escapeHtml(shortTime(t.ThoiGianVao)) + '</div>' +
+          '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline-primary btn-sm" data-pick-id="' + escapeHtml(t.ID_XE) + '">Nhập trọng lượng</button>' +
           '</div>'
         );
       }).join('');
@@ -738,17 +738,17 @@
       el.quickActionList.innerHTML = vehicles.slice(0, 6).map(function (v) {
         return (
           '<div class="quick-row">' +
-            '<div class="quick-row-left">' +
-              '<span class="avatar-circle">XE</span>' +
-              '<div>' +
-                '<div class="quick-row-title">' + escapeHtml(v.BienSoDauKeo) + ' • ' + escapeHtml(v.TenTaiXe) + '</div>' +
-                '<div class="quick-row-sub">' + escapeHtml(v.ID_XE) + ' • ' + escapeHtml(v.LoaiHang) + ' • Hạn ' + escapeHtml(v.NgayHetHan) + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn btn-outline btn-sm" data-pick-id="' + escapeHtml(v.ID_XE) + '">Vào cổng</button>' +
-              '<button type="button" class="btn btn-outline-primary btn-sm" data-show-qr="' + escapeHtml(v.ID_XE) + '">QR</button>' +
-            '</div>' +
+          '<div class="quick-row-left">' +
+          '<span class="avatar-circle">XE</span>' +
+          '<div>' +
+          '<div class="quick-row-title">' + escapeHtml(v.BienSoDauKeo) + ' • ' + escapeHtml(v.TenTaiXe) + '</div>' +
+          '<div class="quick-row-sub">' + escapeHtml(v.ID_XE) + ' • ' + escapeHtml(v.LoaiHang) + ' • Hạn ' + escapeHtml(v.NgayHetHan) + '</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="btn-row">' +
+          '<button type="button" class="btn btn-outline btn-sm" data-pick-id="' + escapeHtml(v.ID_XE) + '">Vào cổng</button>' +
+          '<button type="button" class="btn btn-outline-primary btn-sm" data-show-qr="' + escapeHtml(v.ID_XE) + '">QR</button>' +
+          '</div>' +
           '</div>'
         );
       }).join('');
@@ -795,12 +795,12 @@
 
       return (
         '<div class="tl-item">' +
-          '<span class="tl-dot ' + dotClass + '"></span>' +
-          '<div class="tl-main">' +
-            '<strong>' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(actionLabel) + '</strong>' +
-            '<small>' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.TenTaiXe) + ' • ' + escapeHtml(t.LoaiHang) + '</small>' +
-          '</div>' +
-          '<span class="tl-time">' + escapeHtml(timeStr) + '</span>' +
+        '<span class="tl-dot ' + dotClass + '"></span>' +
+        '<div class="tl-main">' +
+        '<strong>' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(actionLabel) + '</strong>' +
+        '<small>' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.TenTaiXe) + ' • ' + escapeHtml(t.LoaiHang) + '</small>' +
+        '</div>' +
+        '<span class="tl-time">' + escapeHtml(timeStr) + '</span>' +
         '</div>'
       );
     }).join('');
@@ -821,14 +821,14 @@
       var actionLabel = role === 'TALLY' ? 'Cân Tally' : (role === 'GATE_OUT' ? 'Kiểm tra ra' : 'Xem');
       return (
         '<tr>' +
-          '<td><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
-          '<td>' + escapeHtml(t.BienSoDauKeo) + (t.BienSoRomooc ? ' / ' + escapeHtml(t.BienSoRomooc) : '') + '</td>' +
-          '<td>' + escapeHtml(t.TenTaiXe) + '</td>' +
-          '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
-          '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
-          '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
-          '<td>' + badge + '</td>' +
-          '<td><button type="button" class="btn btn-outline-primary btn-sm" data-pick-tab-id="' + escapeHtml(t.ID_XE) + '">' + actionLabel + '</button></td>' +
+        '<td><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
+        '<td>' + escapeHtml(t.BienSoDauKeo) + (t.BienSoRomooc ? ' / ' + escapeHtml(t.BienSoRomooc) : '') + '</td>' +
+        '<td>' + escapeHtml(t.TenTaiXe) + '</td>' +
+        '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
+        '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
+        '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
+        '<td>' + badge + '</td>' +
+        '<td><button type="button" class="btn btn-outline-primary btn-sm" data-pick-tab-id="' + escapeHtml(t.ID_XE) + '">' + actionLabel + '</button></td>' +
         '</tr>'
       );
     }).join('');
@@ -855,18 +855,18 @@
         : '<span class="badge badge-danger">' + escapeHtml(v.TrangThaiHoso) + '</span>';
       return (
         '<tr>' +
-          '<td><strong>' + escapeHtml(v.ID_XE) + '</strong></td>' +
-          '<td>' + escapeHtml(v.BienSoDauKeo) + (v.BienSoRomooc ? ' / ' + escapeHtml(v.BienSoRomooc) : '') + '</td>' +
-          '<td>' + escapeHtml(v.TenTaiXe) + '<br/><small class="muted">' + escapeHtml(v.SoGPLX) + '</small></td>' +
-          '<td>' + escapeHtml(v.TenDoanXe || '-') + '</td>' +
-          '<td>' + escapeHtml(v.LoaiHang) + '</td>' +
-          '<td>' + escapeHtml(v.NgayHetHan) + '</td>' +
-          '<td>' + badge + '</td>' +
-          '<td>' +
-            (canShowQr
-              ? '<button type="button" class="btn btn-outline-primary btn-sm" data-dir-qr="' + escapeHtml(v.ID_XE) + '">Mã QR</button>'
-              : '<button type="button" class="btn btn-outline btn-sm" data-dir-pick="' + escapeHtml(v.ID_XE) + '">Tra cứu</button>') +
-          '</td>' +
+        '<td><strong>' + escapeHtml(v.ID_XE) + '</strong></td>' +
+        '<td>' + escapeHtml(v.BienSoDauKeo) + (v.BienSoRomooc ? ' / ' + escapeHtml(v.BienSoRomooc) : '') + '</td>' +
+        '<td>' + escapeHtml(v.TenTaiXe) + '<br/><small class="muted">' + escapeHtml(v.SoGPLX) + '</small></td>' +
+        '<td>' + escapeHtml(v.TenDoanXe || '-') + '</td>' +
+        '<td>' + escapeHtml(v.LoaiHang) + '</td>' +
+        '<td>' + escapeHtml(v.NgayHetHan) + '</td>' +
+        '<td>' + badge + '</td>' +
+        '<td>' +
+        (canShowQr
+          ? '<button type="button" class="btn btn-outline-primary btn-sm" data-dir-qr="' + escapeHtml(v.ID_XE) + '">Mã QR</button>'
+          : '<button type="button" class="btn btn-outline btn-sm" data-dir-pick="' + escapeHtml(v.ID_XE) + '">Tra cứu</button>') +
+        '</td>' +
         '</tr>'
       );
     }).join('');
@@ -895,16 +895,16 @@
       var badgeClass = t.TrangThai === STATUS_TRIP.EXITED ? 'badge-info' : (t.TrangThai === STATUS_TRIP.WEIGHED ? 'badge-success' : 'badge-warning');
       return (
         '<tr>' +
-          '<td>' + escapeHtml(t.MaChuyen) + '</td>' +
-          '<td><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
-          '<td>' + escapeHtml(t.BienSoDauKeo) + '</td>' +
-          '<td>' + escapeHtml(t.TenTaiXe) + '</td>' +
-          '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
-          '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
-          '<td>' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
-          '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
-          '<td>' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
-          '<td><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
+        '<td>' + escapeHtml(t.MaChuyen) + '</td>' +
+        '<td><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
+        '<td>' + escapeHtml(t.BienSoDauKeo) + '</td>' +
+        '<td>' + escapeHtml(t.TenTaiXe) + '</td>' +
+        '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
+        '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
+        '<td>' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
+        '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
+        '<td>' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
+        '<td><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
         '</tr>'
       );
     }).join('');
@@ -1341,16 +1341,16 @@
           var meta = DEPT_META[u.BoPhan] || { label: u.BoPhan };
           return (
             '<tr>' +
-              '<td><strong>' + escapeHtml(u.TenDangNhap) + '</strong></td>' +
-              '<td>' + escapeHtml(u.HoTen) + '</td>' +
-              '<td><span class="badge badge-info">' + escapeHtml(meta.label) + '</span></td>' +
-              '<td>' + escapeHtml(u.CongLamViec || '-') + '</td>' +
-              '<td>' + escapeHtml(u.TrangThai) + '</td>' +
+            '<td><strong>' + escapeHtml(u.TenDangNhap) + '</strong></td>' +
+            '<td>' + escapeHtml(u.HoTen) + '</td>' +
+            '<td><span class="badge badge-info">' + escapeHtml(meta.label) + '</span></td>' +
+            '<td>' + escapeHtml(u.CongLamViec || '-') + '</td>' +
+            '<td>' + escapeHtml(u.TrangThai) + '</td>' +
             '</tr>'
           );
         }).join('');
       })
-      .catch(function () {});
+      .catch(function () { });
   }
 
   function submitSaveUser(e) {
@@ -1467,7 +1467,7 @@
       cam,
       { fps: 12, qrbox: { width: 240, height: 240 }, aspectRatio: 1.0 },
       onQrScanSuccess,
-      function () {}
+      function () { }
     ).then(function () {
       el.scannerStatusText.textContent = 'Đưa mã QR vào khung vuông để quét...';
     });
@@ -1480,8 +1480,8 @@
   function stopScannerStream() {
     if (!state.scanner.instance) return Promise.resolve();
     try {
-      if (state.scanner.instance.isScanning) return state.scanner.instance.stop().catch(function () {});
-    } catch (e) {}
+      if (state.scanner.instance.isScanning) return state.scanner.instance.stop().catch(function () { });
+    } catch (e) { }
     return Promise.resolve();
   }
 
