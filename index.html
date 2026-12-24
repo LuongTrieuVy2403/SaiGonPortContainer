@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Cổng Cảng QR - Kiểm Soát Xe Ra Vào</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Thư viện tạo QR nhẹ (qrcode.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <!-- Thư viện quét QR qua camera (html5-qrcode) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- HEADER CỐ ĐỊNH TỐI ƯU THAO TÁC NHANH -->
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <button type="button" id="btnSwitchRole" class="brand-btn" title="Đổi vai trò làm việc">
+        <span class="brand-icon" aria-hidden="true">⚓</span>
+        <span class="brand-text">
+          <strong>CỔNG CẢNG QR</strong>
+          <small id="currentRoleLabel">Chưa chọn vai trò</small>
+        </span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <span id="connectionBadge" class="conn-badge conn-warn" title="Trạng thái kết nối dữ liệu">
+        Chưa cấu hình API
+      </span>
+      <button type="button" id="btnToggleTheme" class="icon-btn" aria-label="Đổi nền sáng tối tương phản cao" title="Đổi nền sáng / tối ngoài trời">
+        ☀️
+      </button>
+      <button type="button" id="btnOpenSettings" class="icon-btn" aria-label="Cài đặt API" title="Cài đặt kết nối Google Sheets">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- BANNER CẢNH BÁO CHƯA KẾT NỐI API -->
+  <div id="apiSetupBanner" class="setup-banner no-print hidden">
+    <div class="setup-banner-content">
+      <strong>⚠️ Chưa kết nối Google Apps Script API:</strong>
+      <span>Nhập URL Web App để lưu dữ liệu thật vào Google Sheets, hoặc bật chế độ Demo để thử nghiệm ngay.</span>
+    </div>
+    <div class="setup-banner-actions">
+      <button type="button" id="btnBannerConfig" class="btn btn-sm btn-primary">Cài đặt API</button>
+      <button type="button" id="btnBannerDemo" class="btn btn-sm btn-secondary">Dùng thử Demo</button>
+    </div>
+  </div>
+
+  <main class="container no-print">
+    <!-- MÀN HÌNH 0: CHỌN VAI TRÒ NHANH -->
+    <section id="roleScreen" class="screen">
+      <div class="hero-box">
+        <h1>CHỌN VỊ TRÍ LÀM VIỆC</h1>
+        <p>Hệ thống kiểm soát xe ra vào nhận hàng bằng mã QR</p>
+      </div>
+
+      <div class="role-grid">
+        <button type="button" class="role-card role-gate-in" data-role="GATE_IN">
+          <div class="role-emoji">🚧</div>
+          <div class="role-info">
+            <h2>1. BẢO VỆ CỔNG VÀO</h2>
+            <p>Đăng ký xe mới, cấp/in mã QR và quét QR cho xe vào các lượt tiếp theo.</p>
+          </div>
+          <span class="role-arrow">VÀO CA →</span>
+        </button>
+
+        <button type="button" class="role-card role-tally" data-role="TALLY">
+          <div class="role-emoji">⚖️</div>
+          <div class="role-info">
+            <h2>2. TALLY CẦU CẢNG</h2>
+            <p>Giao diện tối giản 4G: Quét mã QR và cập nhật trọng lượng hàng đã nhận.</p>
+          </div>
+          <span class="role-arrow">VÀO CA →</span>
+        </button>
+
+        <button type="button" class="role-card role-gate-out" data-role="GATE_OUT">
+          <div class="role-emoji">🚛</div>
+          <div class="role-info">
+            <h2>3. BẢO VỆ CỔNG RA</h2>
+            <p>Quét QR đối chiếu trọng lượng Tally và xác nhận cho xe ra cổng.</p>
+          </div>
+          <span class="role-arrow">VÀO CA →</span>
+        </button>
+      </div>
+
+      <!-- THỐNG KÊ NHANH TRONG CẢNG -->
+      <section class="stats-panel" id="homeStatsPanel">
+        <div class="stats-header">
+          <h3>TÌNH HÌNH XE TẠI CẢNG</h3>
+          <button type="button" id="btnRefreshHomeStats" class="btn btn-sm btn-outline">↻ Làm mới</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-num" id="statInPort">-</span>
+            <span class="stat-label">Đang trong cảng (Chờ Tally)</span>
+          </div>
+          <div class="stat-box stat-success">
+            <span class="stat-num" id="statWaitingExit">-</span>
+            <span class="stat-label">Đã cân Tally (Chờ ra)</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statExitedToday">-</span>
+            <span class="stat-label">Đã ra cổng hôm nay</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statTotalVehicles">-</span>
+            <span class="stat-label">Tổng xe đã đăng ký</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- THANH ĐIỀU HƯỚNG VAI TRÒ + XE ĐANG TRONG CẢNG -->
+    <div id="workspaceToolbar" class="workspace-toolbar hidden">
+      <div class="role-pills">
+        <button type="button" class="pill-btn" data-switch-role="GATE_IN">🚧 Cổng vào</button>
+        <button type="button" class="pill-btn" data-switch-role="TALLY">⚖️ Tally</button>
+        <button type="button" class="pill-btn" data-switch-role="GATE_OUT">🚛 Cổng ra</button>
+      </div>
+      <button type="button" id="btnToggleActiveDrawer" class="btn btn-sm btn-outline">
+        📋 Xe đang trong cảng (<span id="activeCountBadge">0</span>)
+      </button>
+    </div>
+
+    <!-- DANH SÁCH XE ĐANG TRONG CẢNG (MỞ RỘNG KHI CẦN TRA CỨU NHANH) -->
+    <section id="activeTripsDrawer" class="card drawer-card hidden">
+      <div class="card-header">
+        <h3>📋 Danh sách xe đang trong cảng</h3>
+        <div class="btn-row">
+          <button type="button" id="btnRefreshActiveTrips" class="btn btn-sm btn-outline">↻ Cập nhật</button>
+          <button type="button" id="btnCloseActiveDrawer" class="btn btn-sm btn-secondary">Đóng</button>
+        </div>
+      </div>
+      <div id="activeTripsList" class="active-trips-list">
+        <p class="muted">Đang tải dữ liệu...</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VAI TRÒ 1: BẢO VỆ CỔNG VÀO                                        -->
+    <!-- ================================================================ -->
+    <section id="gateInScreen" class="screen hidden">
+      <div class="subtabs">
+        <button type="button" class="subtab-btn active" data-gatein-tab="scan">
+          📷 Quét QR Xe Vào (Lượt tiếp)
+        </button>
+        <button type="button" class="subtab-btn" data-gatein-tab="register">
+          ➕ Đăng ký mới &amp; Cấp QR
+        </button>
+      </div>
+
+      <!-- TAB 1A: QUÉT QR XE VÀO LƯỢT TIẾP THEO -->
+      <div id="gateInScanTab" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>QUÉT MÃ QR XE VÀO CẢNG</h2>
+            <span class="badge badge-info">Cổng vào</span>
+          </div>
+
+          <div class="scan-controls">
+            <button type="button" id="btnGateInOpenCam" class="btn btn-xl btn-primary btn-block">
+              📷 MỞ CAMERA QUÉT MÃ QR
+            </button>
+
+            <div class="manual-lookup">
+              <label for="gateInManualId">Hoặc nhập / bắn mã ID_XE thủ công:</label>
+              <div class="input-group">
+                <input type="text" id="gateInManualId" placeholder="VD: XE-2026-0001" autocomplete="off" />
+                <button type="button" id="btnGateInLookup" class="btn btn-lg btn-secondary">TRA CỨU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KẾT QUẢ TRA CỨU XE CỔNG VÀO -->
+        <div id="gateInResultCard" class="card hidden">
+          <div id="gateInAlertBox" class="alert hidden"></div>
+
+          <div class="vehicle-summary-grid" id="gateInVehicleInfo"></div>
+
+          <!-- SỬA NHANH THÔNG TIN CHUYẾN -->
+          <div class="quick-edit-wrapper">
+            <button type="button" id="btnToggleQuickEdit" class="btn btn-md btn-outline">
+              ✏️ Sửa nhanh đầu kéo / rơ-moóc / tài xế / loại hàng
+            </button>
+
+            <div id="gateInQuickEditBox" class="quick-edit-box hidden">
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="qeBienSoDauKeo">Biển số đầu kéo</label>
+                  <input type="text" id="qeBienSoDauKeo" />
+                </div>
+                <div class="form-field">
+                  <label for="qeBienSoRomooc">Biển số rơ-moóc</label>
+                  <input type="text" id="qeBienSoRomooc" />
+                </div>
+                <div class="form-field">
+                  <label for="qeTenTaiXe">Họ tên tài xế</label>
+                  <input type="text" id="qeTenTaiXe" />
+                </div>
+                <div class="form-field">
+                  <label for="qeLoaiHang">Loại hàng</label>
+                  <input type="text" id="qeLoaiHang" />
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="qeSyncProfile" />
+                <span>Lưu thay đổi này cập nhật luôn vào hồ sơ gốc (DANH_SACH_XE)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="gateInForceBox" class="force-box hidden">
+            <label class="checkbox-row checkbox-danger">
+              <input type="checkbox" id="chkForceCheckIn" />
+              <span>Tôi đã kiểm tra thực tế và xác nhận vẫn cho xe vào lượt mới (xe chưa check-out lượt trước)</span>
+            </label>
+          </div>
+
+          <div class="action-footer">
+            <button type="button" id="btnGateInConfirm" class="btn btn-xl btn-success btn-block">
+              ✅ XÁC NHẬN CHO XE VÀO CẢNG
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1B: ĐĂNG KÝ MỚI & CẤP MÃ QR -->
+      <div id="gateInRegisterTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>ĐĂNG KÝ XE LẦN ĐẦU &amp; CẤP QR</h2>
+            <span class="badge badge-info">Tự động check-in lượt 1</span>
+          </div>
+
+          <form id="registerForm" novalidate>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="regBienSoDauKeo">Biển số đầu kéo <span class="req">*</span></label>
+                <input type="text" id="regBienSoDauKeo" placeholder="VD: 15C-123.45" required />
+              </div>
+
+              <div class="form-field">
+                <label for="regBienSoRomooc">Biển số sơ-mi rơ-moóc</label>
+                <input type="text" id="regBienSoRomooc" placeholder="VD: 15R-045.67" />
+              </div>
+
+              <div class="form-field">
+                <label for="regTenTaiXe">Họ tên tài xế <span class="req">*</span></label>
+                <input type="text" id="regTenTaiXe" placeholder="VD: Nguyễn Văn An" required />
+              </div>
+
+              <div class="form-field">
+                <label for="regSoGPLX">Số GPLX <span class="req">*</span></label>
+                <input type="text" id="regSoGPLX" placeholder="VD: 310192004567" required />
+              </div>
+
+              <div class="form-field">
+                <label for="regTenPhuXe">Họ tên phụ xe</label>
+                <input type="text" id="regTenPhuXe" placeholder="Không bắt buộc" />
+              </div>
+
+              <div class="form-field">
+                <label for="regCCCDPhuXe">CCCD phụ xe</label>
+                <input type="text" id="regCCCDPhuXe" placeholder="Không bắt buộc" />
+              </div>
+
+              <div class="form-field">
+                <label for="regTenDoanXe">Tên đoàn xe / Đơn vị vận tải</label>
+                <input type="text" id="regTenDoanXe" placeholder="VD: Vận tải Biển Đông" />
+              </div>
+
+              <div class="form-field">
+                <label for="regLoaiHang">Loại hàng nhận / chở vào <span class="req">*</span></label>
+                <input type="text" id="regLoaiHang" placeholder="VD: Thép cuộn / Phân bón / Than" required />
+              </div>
+
+              <div class="form-field">
+                <label for="regNgayVao">Ngày vào lần đầu <span class="req">*</span></label>
+                <input type="date" id="regNgayVao" required />
+              </div>
+
+              <div class="form-field">
+                <label for="regNgayHetHan">Ngày hết hạn vào cảng <span class="req">*</span></label>
+                <input type="date" id="regNgayHetHan" required />
+              </div>
+            </div>
+
+            <div class="action-footer">
+              <button type="submit" id="btnRegisterSubmit" class="btn btn-xl btn-primary btn-block">
+                💾 LƯU HỒ SƠ &amp; TẠO MÃ QR
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- KẾT QUẢ MÃ QR VỪA TẠO -->
+        <div id="qrResultCard" class="card qr-result-card hidden">
+          <div class="alert alert-success">
+            ✅ Đã lưu hồ sơ vào <strong>DANH_SACH_XE</strong> và ghi nhận lượt vào cảng đầu tiên (<strong>DANG_TRONG_CANG</strong>).
+          </div>
+
+          <div class="qr-ticket-preview">
+            <div id="qrCodeBox" class="qr-canvas-box" aria-label="Mã QR định danh xe"></div>
+            <div class="qr-ticket-meta">
+              <div class="qr-id-badge" id="qrDisplayId">XE-2026-0001</div>
+              <p><strong>Đầu kéo:</strong> <span id="qrDisplayTractor">-</span></p>
+              <p><strong>Rơ-moóc:</strong> <span id="qrDisplayTrailer">-</span></p>
+              <p><strong>Tài xế:</strong> <span id="qrDisplayDriver">-</span></p>
+              <p><strong>Loại hàng:</strong> <span id="qrDisplayCargo">-</span></p>
+              <p><strong>Hạn vào cảng:</strong> <span id="qrDisplayExpiry">-</span></p>
+              <p class="qr-note">* Mã QR chỉ chứa ID_XE để quét nhanh ngoài trời và đồng bộ Tally.</p>
+            </div>
+          </div>
+
+          <div class="btn-grid-2">
+            <button type="button" id="btnDownloadQr" class="btn btn-lg btn-success">
+              ⬇️ TẢI ẢNH QR (PNG)
+            </button>
+            <button type="button" id="btnPrintQr" class="btn btn-lg btn-secondary">
+              🖨️ IN PHIẾU QR
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VAI TRÒ 2: TALLY CẦU CẢNG (GIAO DIỆN TỐI GIẢN 4G)                 -->
+    <!-- ================================================================ -->
+    <section id="tallyScreen" class="screen hidden">
+      <div class="card tally-card">
+        <div class="card-header">
+          <h2>⚖️ TALLY CẦU CẢNG</h2>
+          <span class="badge badge-warning">Tối ưu 4G</span>
+        </div>
+
+        <button type="button" id="btnTallyOpenCam" class="btn btn-xl btn-primary btn-block">
+          📷 QUÉT MÃ QR XE NHẬN HÀNG
+        </button>
+
+        <div class="manual-lookup">
+          <label for="tallyManualId">Hoặc nhập nhanh ID_XE:</label>
+          <div class="input-group">
+            <input type="text" id="tallyManualId" placeholder="VD: XE-2026-0001" autocomplete="off" />
+            <button type="button" id="btnTallyLookup" class="btn btn-lg btn-secondary">TÌM XE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- THÔNG BÁO THÀNH CÔNG CHỐNG GỬI TRÙNG -->
+      <div id="tallySuccessBanner" class="card alert-card-success hidden">
+        <div class="big-status-icon">✅</div>
+        <h3>ĐÃ LƯU THÀNH CÔNG!</h3>
+        <p id="tallySuccessDetail"></p>
+        <button type="button" id="btnTallyNextScan" class="btn btn-xl btn-primary btn-block">
+          📷 QUÉT XE TIẾP THEO
+        </button>
+      </div>
+
+      <!-- FORM NHẬP TRỌNG LƯỢNG TALLY -->
+      <div id="tallyFormCard" class="card hidden">
+        <div id="tallyAlertBox" class="alert hidden"></div>
+
+        <div class="tally-vehicle-banner" id="tallyVehicleSummary"></div>
+
+        <form id="tallyForm" novalidate>
+          <div class="form-field tally-weight-field">
+            <label for="tallyWeightValue">TRỌNG LƯỢNG HÀNG ĐÃ NHẬN <span class="req">*</span></label>
+            <div class="weight-input-row">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="tallyWeightValue"
+                placeholder="VD: 32.5 hoặc 32500"
+                required
+              />
+              <select id="tallyWeightUnit" aria-label="Đơn vị trọng lượng">
+                <option value="Tấn" selected>Tấn</option>
+                <option value="Kg">Kg</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="tallyCargoEdit">Loại hàng (sửa nếu thay đổi)</label>
+              <input type="text" id="tallyCargoEdit" />
+            </div>
+            <div class="form-field">
+              <label for="tallyNotes">Ghi chú Tally (số hầm, mã cân...)</label>
+              <input type="text" id="tallyNotes" placeholder="VD: Hầm 2 - Đã phủ bạt" />
+            </div>
+          </div>
+
+          <button type="submit" id="btnTallySubmit" class="btn btn-xl btn-success btn-block">
+            📤 GỬI TRỌNG LƯỢNG TALLY
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VAI TRÒ 3: BẢO VỆ CỔNG RA                                         -->
+    <!-- ================================================================ -->
+    <section id="gateOutScreen" class="screen hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>🚛 BẢO VỆ CỔNG RA</h2>
+          <span class="badge badge-info">Đối chiếu &amp; Cho ra</span>
+        </div>
+
+        <button type="button" id="btnGateOutOpenCam" class="btn btn-xl btn-primary btn-block">
+          📷 QUÉT MÃ QR KIỂM TRA RA CỔNG
+        </button>
+
+        <div class="manual-lookup">
+          <label for="gateOutManualId">Hoặc nhập / bắn mã ID_XE:</label>
+          <div class="input-group">
+            <input type="text" id="gateOutManualId" placeholder="VD: XE-2026-0001" autocomplete="off" />
+            <button type="button" id="btnGateOutLookup" class="btn btn-lg btn-secondary">KIỂM TRA</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gateOutResultCard" class="card hidden">
+        <div id="gateOutAlertBox" class="alert hidden"></div>
+
+        <!-- KHỐI TRỌNG LƯỢNG TALLY NỔI BẬT -->
+        <div id="gateOutTallyHighlight" class="tally-highlight-box hidden">
+          <span class="tally-hl-label">TRỌNG LƯỢNG HÀNG TALLY XÁC NHẬN</span>
+          <strong class="tally-hl-value" id="gateOutWeightDisplay">-</strong>
+          <span class="tally-hl-meta" id="gateOutTallyMeta">-</span>
+        </div>
+
+        <div class="vehicle-summary-grid" id="gateOutVehicleInfo"></div>
+
+        <div class="action-footer">
+          <button type="button" id="btnGateOutConfirm" class="btn btn-xl btn-success btn-block">
+            🚧 XÁC NHẬN CHO XE RA CỔNG
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CAMERA QUÉT QR (DÙNG CHUNG CHO CẢ 3 VAI TRÒ) -->
+  <div id="scannerModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="scannerModalTitle">
+    <div class="modal-backdrop" id="scannerBackdrop"></div>
+    <div class="modal-content modal-scanner">
+      <div class="modal-header">
+        <h3 id="scannerModalTitle">📷 Quét mã QR trên phiếu xe</h3>
+        <button type="button" id="btnCloseScanner" class="btn btn-sm btn-danger">✕ Đóng</button>
+      </div>
+      <div class="scanner-body">
+        <div id="qrReader"></div>
+        <p id="scannerStatusText" class="scanner-status">Đang khởi động camera sau...</p>
+        <div id="scannerCameraSelectRow" class="scanner-cam-row hidden">
+          <label for="cameraSelect">Chọn camera:</label>
+          <select id="cameraSelect"></select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT API & CHẾ ĐỘ DEMO -->
+  <div id="settingsModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-backdrop" id="settingsBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">⚙️ Kết nối Google Sheets &amp; Cài đặt</h3>
+        <button type="button" id="btnCloseSettings" class="btn btn-sm btn-secondary">✕ Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="inputApiUrl">Google Apps Script Web App URL</label>
+          <input
+            type="url"
+            id="inputApiUrl"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+          />
+          <small class="help-text">
+            Dán URL sau khi Deploy file <code>Code.gs</code> dưới dạng Web App (Who has access: Anyone).
+          </small>
+        </div>
+
+        <div class="btn-grid-2">
+          <button type="button" id="btnTestConnection" class="btn btn-md btn-outline">
+            🔌 Kiểm tra kết nối
+          </button>
+          <button type="button" id="btnInitSheets" class="btn btn-md btn-outline">
+            📊 Khởi tạo 2 Sheet chuẩn
+          </button>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="demo-box">
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkDemoMode" />
+            <span><strong>Bật chế độ Demo (Lưu tạm trên trình duyệt)</strong></span>
+          </label>
+          <small class="help-text">
+            Dùng để kiểm thử toàn bộ luồng Đăng ký → Tally → Cổng ra ngay lập tức khi chưa gắn Google Sheets thật.
+          </small>
+          <div class="demo-actions">
+            <button type="button" id="btnSeedDemoData" class="btn btn-sm btn-outline">Nạp lại dữ liệu mẫu Demo</button>
+          </div>
+        </div>
+
+        <div class="action-footer">
+          <button type="button" id="btnSaveSettings" class="btn btn-lg btn-primary btn-block">
+            💾 LƯU CÀI ĐẶT
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHU VỰC IN PHIẾU QR (CHỈ HIỂN THỊ KHI BẤM IN) -->
+  <section id="printArea" class="print-only" aria-hidden="true">
+    <div class="print-ticket">
+      <div class="print-header">
+        <h1>PHIẾU KIỂM SOÁT XE RA VÀO CẢNG</h1>
+        <p>Vui lòng giữ phiếu này để quét tại Cầu Cảng (Tally) &amp; Cổng Ra</p>
+      </div>
+      <div class="print-body">
+        <div id="printQrTarget" class="print-qr-box"></div>
+        <div class="print-code" id="printIdXe">XE-2026-0001</div>
+        <table class="print-table">
+          <tr><th>Biển số đầu kéo:</th><td id="printTractor"></td></tr>
+          <tr><th>Biển số rơ-moóc:</th><td id="printTrailer"></td></tr>
+          <tr><th>Tài xế:</th><td id="printDriver"></td></tr>
+          <tr><th>Đoàn xe:</th><td id="printFleet"></td></tr>
+          <tr><th>Loại hàng:</th><td id="printCargo"></td></tr>
+          <tr><th>Ngày cấp:</th><td id="printStartDate"></td></tr>
+          <tr><th>Hạn vào cảng:</th><td id="printExpiryDate"></td></tr>
+        </table>
+      </div>
+      <div class="print-footer">
+        Hệ thống Kiểm Soát Cổng Cảng QR • Mã QR chỉ định danh ID_XE
+      </div>
+    </div>
+  </section>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" class="loading-overlay hidden no-print" aria-live="polite">
+    <div class="spinner"></div>
+    <p id="loadingMessage">Đang đồng bộ dữ liệu với Google Sheets...</p>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="assertive"></div>
+</body>
+</html>
