@@ -68,11 +68,18 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background: var(--bg);
   color: var(--text);
   font-size: 14.5px;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 .hidden {
@@ -127,36 +134,37 @@ html, body {
   gap: 12px;
 }
 
-.hero-logo-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #0ea5e9, #2563eb);
-  color: #ffffff;
+.brand-logo-card {
   display: inline-flex;
   align-items: center;
+  background: #ffffff;
+  padding: 10px 16px;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.csg-logo-img {
+  height: 46px;
+  width: auto;
+  display: block;
+}
+
+.sidebar-logo-card {
+  width: 100%;
+  background: #ffffff;
+  padding: 8px 12px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
-  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
-.hero-logo-sm {
-  width: 38px;
-  height: 38px;
-  font-size: 1.15rem;
-}
-
-.hero-brand strong {
+.csg-logo-sidebar {
+  width: 100%;
+  max-width: 204px;
+  height: auto;
   display: block;
-  font-size: 1.08rem;
-  letter-spacing: 0.6px;
-}
-
-.hero-brand small {
-  display: block;
-  font-size: 0.72rem;
-  color: #7dd3fc;
-  letter-spacing: 1px;
 }
 
 .hero-tag {
@@ -175,7 +183,7 @@ html, body {
 .hero-copy h1 {
   margin: 0 0 12px;
   font-size: 1.9rem;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.2;
 }
 
@@ -203,7 +211,7 @@ html, body {
 
 .step-num {
   font-size: 0.85rem;
-  font-weight: 900;
+  font-weight: 800;
   color: #38bdf8;
   background: rgba(14, 165, 233, 0.18);
   padding: 6px 9px;
@@ -273,59 +281,14 @@ html, body {
 }
 
 .login-heading h2 {
-  margin: 0 0 4px;
-  font-size: 1.6rem;
-  font-weight: 900;
+  margin: 0 0 6px;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.2px;
 }
 
 .login-heading p {
-  margin: 0 0 18px;
-  color: var(--text-muted);
-}
-
-.dept-selector-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-@media (max-width: 460px) {
-  .dept-selector-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.dept-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 10px 6px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-alt);
-  color: var(--text);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.dept-tile:hover, .dept-tile.selected {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  transform: translateY(-1px);
-}
-
-.dept-tile-icon {
-  font-size: 1.25rem;
-}
-
-.dept-tile strong {
-  font-size: 0.78rem;
-}
-
-.dept-tile small {
-  font-size: 0.7rem;
+  margin: 0 0 22px;
   color: var(--text-muted);
 }
 
@@ -420,7 +383,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 0.85rem;
   flex-shrink: 0;
 }
@@ -540,7 +503,7 @@ html, body {
 .page-heading {
   margin: 0;
   font-size: 1.2rem;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .clock-line {
@@ -655,7 +618,7 @@ html, body {
 
 .kpi-val-row strong {
   font-size: 1.85rem;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .kpi-val-row small {
@@ -701,7 +664,7 @@ html, body {
 .card-head-row h2, .card-head-row h3 {
   margin: 0 0 2px;
   font-size: 1.1rem;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .card-head-row p {
@@ -917,7 +880,7 @@ html, body {
 }
 
 .tally-hl-label { display: block; font-size: 0.76rem; font-weight: 800; }
-.tally-hl-value { display: block; font-size: 2rem; font-weight: 900; margin: 4px 0; }
+.tally-hl-value { display: block; font-size: 2rem; font-weight: 800; margin: 4px 0; }
 .tally-hl-meta { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; }
 
 .tally-weight-box {
@@ -1065,7 +1028,7 @@ input:focus, select:focus {
 .qr-result-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .qr-ticket-preview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: #ffffff; color: #0f172a; margin-bottom: 12px; }
 .qr-canvas-box { padding: 8px; border: 2px solid #0f172a; border-radius: 8px; background: #ffffff; }
-.qr-id-badge { display: inline-block; padding: 4px 10px; background: var(--primary); color: #ffffff; font-weight: 900; border-radius: 6px; margin-bottom: 6px; }
+.qr-id-badge { display: inline-block; padding: 4px 10px; background: var(--primary); color: #ffffff; font-weight: 800; border-radius: 6px; margin-bottom: 6px; }
 .qr-ticket-meta p { margin: 3px 0; font-size: 0.9rem; }
 .qr-note { font-size: 0.78rem !important; color: #64748b; font-style: italic; }
 
@@ -1104,7 +1067,7 @@ input:focus, select:focus {
   .print-header p { font-size: 11px; margin: 0; }
   .print-body { text-align: center; }
   .print-qr-box { display: inline-block; padding: 8px; border: 2px solid #000000; margin-bottom: 8px; }
-  .print-code { font-size: 20px; font-weight: 900; margin-bottom: 10px; }
+  .print-code { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
   .print-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
   .print-table th, .print-table td { padding: 5px 4px; border-bottom: 1px dashed #999; }
   .print-footer { margin-top: 10px; text-align: center; font-size: 10px; color: #333; }

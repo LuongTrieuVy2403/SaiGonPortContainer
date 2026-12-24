@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#081427" />
-  <title>Cảng Thép Phú Mỹ • Kiểm Soát Xe QR</title>
+  <title>Cảng Sài Gòn • Kiểm Soát Xe QR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -19,10 +22,8 @@
       <div class="login-hero-overlay"></div>
       <div class="login-hero-inner">
         <div class="hero-brand">
-          <span class="hero-logo-box" aria-hidden="true">⚓</span>
-          <div>
-            <strong>CẢNG THÉP PHÚ MỸ</strong>
-            <small>MARITIME GATE &amp; TALLY CONTROL</small>
+          <div class="brand-logo-card">
+            <img src="csg-logo.png" alt="Cảng Sài Gòn - Saigon Port" class="csg-logo-img" />
           </div>
         </div>
 
@@ -73,37 +74,13 @@
       <div class="login-form-wrap">
         <div class="login-heading">
           <h2>Đăng nhập ca trực</h2>
-          <p>Chọn bộ phận hoặc nhập tài khoản nhân viên được cấp.</p>
-        </div>
-
-        <!-- CHỌN NHANH BỘ PHẬN -->
-        <div class="dept-selector-grid">
-          <button type="button" class="dept-tile" data-quick-login="congvao|123456">
-            <span class="dept-tile-icon">🚧</span>
-            <strong>Cổng Vào</strong>
-            <small>congvao</small>
-          </button>
-          <button type="button" class="dept-tile" data-quick-login="tally|123456">
-            <span class="dept-tile-icon">⚖️</span>
-            <strong>Tally</strong>
-            <small>tally</small>
-          </button>
-          <button type="button" class="dept-tile" data-quick-login="congra|123456">
-            <span class="dept-tile-icon">🚛</span>
-            <strong>Cổng Ra</strong>
-            <small>congra</small>
-          </button>
-          <button type="button" class="dept-tile" data-quick-login="admin|admin123">
-            <span class="dept-tile-icon">🛡️</span>
-            <strong>Quản trị</strong>
-            <small>admin</small>
-          </button>
+          <p>Nhập tài khoản nhân viên bộ phận được cấp để đăng nhập vào ca.</p>
         </div>
 
         <form id="loginForm" novalidate>
           <div class="form-field">
             <label for="loginUsername">Tên đăng nhập</label>
-            <input type="text" id="loginUsername" placeholder="VD: congvao, tally, congra" autocomplete="username" required />
+            <input type="text" id="loginUsername" placeholder="Nhập tên đăng nhập bộ phận" autocomplete="username" required />
           </div>
 
           <div class="form-field" style="margin-top: 14px;">
@@ -131,10 +108,8 @@
     <!-- SIDEBAR TRÁI -->
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <span class="hero-logo-box hero-logo-sm" aria-hidden="true">⚓</span>
-        <div>
-          <strong>Cảng Thép Phú Mỹ</strong>
-          <small>Kiểm soát cổng QR</small>
+        <div class="sidebar-logo-card">
+          <img src="csg-logo.png" alt="Cảng Sài Gòn" class="csg-logo-sidebar" />
         </div>
       </div>
 
@@ -745,7 +720,7 @@
   <section id="printArea" class="print-only" aria-hidden="true">
     <div class="print-ticket">
       <div class="print-header">
-        <h1>CẢNG THÉP PHÚ MỸ - PHIẾU KIỂM SOÁT QR</h1>
+        <h1>CẢNG SÀI GÒN - PHIẾU KIỂM SOÁT QR</h1>
         <p>Vui lòng giữ phiếu này để quét tại Cầu Cảng (Tally) &amp; Cổng Ra</p>
       </div>
       <div class="print-body">

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CẢNG THÉP PHÚ MỸ - KIỂM SOÁT XE RA VÀO CỔNG QR (LIVE GOOGLE SHEETS ONLY)
+ * CẢNG SÀI GÒN - KIỂM SOÁT XE RA VÀO CỔNG QR (LIVE GOOGLE SHEETS ONLY)
  * ============================================================================
  */
 
@@ -254,16 +254,6 @@
     });
 
     el.loginForm.addEventListener('submit', submitLogin);
-    document.querySelectorAll('[data-quick-login]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('[data-quick-login]').forEach(function (b) { b.classList.remove('selected'); });
-        btn.classList.add('selected');
-        var parts = btn.getAttribute('data-quick-login').split('|');
-        el.loginUsername.value = parts[0];
-        el.loginPassword.value = parts[1];
-        el.loginErrorBox.classList.add('hidden');
-      });
-    });
 
     document.getElementById('btnLoginOpenSettings').addEventListener('click', function () {
       el.quickInputApiUrl.value = state.apiUrl || DEFAULT_API_URL;
@@ -1200,7 +1190,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 22px Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('CẢNG THÉP PHÚ MỸ • PHIẾU QR XE', c.width / 2, 56);
+    ctx.fillText('CẢNG SÀI GÒN • PHIẾU QR XE', c.width / 2, 56);
     ctx.drawImage(src, (c.width - 300) / 2, 108, 300, 300);
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 34px Arial, sans-serif';
