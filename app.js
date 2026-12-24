@@ -151,6 +151,7 @@
     el.loadingOverlay = document.getElementById('loadingOverlay');
     el.loadingMessage = document.getElementById('loadingMessage');
     el.toastContainer = document.getElementById('toastContainer');
+    el.homeStatusHint = document.getElementById('homeStatusHint');
   }
 
   // ==========================================================================
@@ -179,6 +180,7 @@
     document.getElementById('btnSwitchRole').addEventListener('click', showRoleScreen);
     document.getElementById('btnToggleTheme').addEventListener('click', toggleTheme);
     document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+    el.connectionBadge.addEventListener('click', openSettingsModal);
 
     // Setup Banner
     document.getElementById('btnBannerConfig').addEventListener('click', openSettingsModal);
@@ -304,7 +306,7 @@
     state.theme = t;
     document.documentElement.setAttribute('data-theme', t);
     localStorage.setItem(STORAGE_KEYS.THEME, t);
-    document.getElementById('btnToggleTheme').textContent = t === 'dark' ? '🌙' : '☀️';
+    document.getElementById('btnToggleTheme').textContent = t === 'dark' ? '☀️ LIGHT' : '🌙 DARK';
   }
 
   function toggleTheme() {
@@ -314,7 +316,7 @@
   function showRoleScreen() {
     state.currentRole = '';
     localStorage.removeItem(STORAGE_KEYS.ROLE);
-    el.currentRoleLabel.textContent = 'Chưa chọn vai trò';
+    el.currentRoleLabel.textContent = 'KIỂM SOÁT RA VÀO';
     el.roleScreen.classList.remove('hidden');
     el.workspaceToolbar.classList.add('hidden');
     el.activeTripsDrawer.classList.add('hidden');
@@ -361,17 +363,20 @@
 
   function updateConnectionUI() {
     if (state.demoMode) {
-      el.connectionBadge.textContent = 'Chế độ Demo';
-      el.connectionBadge.className = 'conn-badge conn-demo';
+      el.connectionBadge.textContent = 'CHẾ ĐỘ DEMO';
+      el.connectionBadge.className = 'pill-chip conn-demo';
       el.apiSetupBanner.classList.add('hidden');
+      if (el.homeStatusHint) el.homeStatusHint.textContent = 'Đang chạy Chế độ Demo (dữ liệu mẫu trên trình duyệt)';
     } else if (state.apiUrl && state.apiUrl.trim()) {
-      el.connectionBadge.textContent = 'Google Sheets Live';
-      el.connectionBadge.className = 'conn-badge conn-ok';
+      el.connectionBadge.textContent = 'GOOGLE SHEETS LIVE';
+      el.connectionBadge.className = 'pill-chip conn-ok';
       el.apiSetupBanner.classList.add('hidden');
+      if (el.homeStatusHint) el.homeStatusHint.textContent = 'Đã kết nối Google Sheets • Sẵn sàng quét QR';
     } else {
-      el.connectionBadge.textContent = 'Chưa cấu hình API';
-      el.connectionBadge.className = 'conn-badge conn-warn';
+      el.connectionBadge.textContent = 'CHƯA CẤU HÌNH API';
+      el.connectionBadge.className = 'pill-chip conn-warn';
       el.apiSetupBanner.classList.remove('hidden');
+      if (el.homeStatusHint) el.homeStatusHint.textContent = 'Vui lòng nhập URL Google Apps Script hoặc bật Demo để bắt đầu';
     }
   }
 
