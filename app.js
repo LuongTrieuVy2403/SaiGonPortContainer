@@ -12,7 +12,8 @@
   var STORAGE_KEYS = {
     API_URL: 'port_qr_api_url',
     USER: 'port_qr_session_user',
-    THEME: 'port_qr_theme'
+    THEME: 'port_qr_theme',
+    SUMMARY_CACHE: 'port_qr_summary_cache_v1'
   };
 
   var DEPT_META = {
@@ -57,7 +58,7 @@
     EXITED: 'DA_RA_CONG'
   };
 
-  var AUTO_SYNC_INTERVAL_MS = 5000;
+  var AUTO_SYNC_INTERVAL_MS = 4000;
 
   var state = {
     apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL,
@@ -462,6 +463,7 @@
     clearOperationPanel();
     applyDepartmentUI();
     switchNavTab('live');
+    hydrateSummaryFromCache();
     loadSummary(false);
     startAutoSync();
   }
@@ -527,24 +529,33 @@
     }
   }
 
-  function updateSyncStatusUI(mode, timeLabel) {
+  function hydrateSummaryFromCache() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEYS.SUMMARY_CACHE);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.stats) {
+        state.summary = parsed;
+        state.lastSummaryHash = raw;
+        renderAllDashboardViews();
+      }
+    } catch (e) {}
+  }
+
+  function updateSyncStatusUI(mode) {
     var dot = el.syncStatusPill.querySelector('.dot');
-    if (mode === 'syncing') {
-      el.syncStatusPill.className = 'sync-pill';
-      if (dot) dot.className = 'dot dot-green dot-pulse';
-      el.syncStatusText.textContent = 'Đang đồng bộ...';
-    } else if (mode === 'error') {
+    if (mode === 'error') {
       el.syncStatusPill.className = 'sync-pill sync-pill-error';
       if (dot) dot.className = 'dot dot-red';
-      el.syncStatusText.textContent = 'Chờ mạng • Tự thử lại';
+      el.syncStatusText.textContent = 'Mất kết nối';
     } else if (state.apiUrl) {
       el.syncStatusPill.className = 'sync-pill';
       if (dot) dot.className = 'dot dot-green dot-pulse';
-      el.syncStatusText.textContent = 'Tự động • ' + (timeLabel || '5s');
+      el.syncStatusText.textContent = 'Trực tuyến';
     } else {
       el.syncStatusPill.className = 'sync-pill sync-pill-error';
       if (dot) dot.className = 'dot dot-red';
-      el.syncStatusText.textContent = 'Chưa có URL API';
+      el.syncStatusText.textContent = 'Chưa có URL';
     }
   }
 
@@ -554,9 +565,7 @@
 
     state.isSyncing = true;
     if (showSpinner) {
-      showLoading('Đang đồng bộ dữ liệu từ Google Sheets...');
-    } else {
-      updateSyncStatusUI('syncing');
+      showLoading('Đang đồng bộ dữ liệu...');
     }
 
     apiGet('getSummary')
@@ -572,19 +581,20 @@
         var hasChanged = (hash !== state.lastSummaryHash);
         state.summary = nextSummary;
         state.lastSummaryHash = hash;
+        try {
+          localStorage.setItem(STORAGE_KEYS.SUMMARY_CACHE, hash);
+        } catch (e) {}
 
-        var now = new Date();
-        var hhmmss = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2);
-        updateSyncStatusUI('ok', hhmmss);
+        updateSyncStatusUI('ok');
 
         if (hasChanged || showSpinner) {
           renderAllDashboardViews();
           syncOpenOperationContextIfChanged();
         }
       })
-      .catch(function (err) {
+      .catch(function () {
         updateSyncStatusUI('error');
-        if (showSpinner) showToast(err.message, 'error');
+        if (showSpinner) showToast('Không thể kết nối máy chủ, sẽ tự thử lại.', 'error');
       })
       .finally(function () {
         state.isSyncing = false;
