@@ -166,8 +166,6 @@
     el.btnOpenRegisterModal = document.getElementById('btnOpenRegisterModal');
 
     el.kpiTotalInside = document.getElementById('kpiTotalInside');
-    el.kpiCapacityPct = document.getElementById('kpiCapacityPct');
-    el.kpiCapacityBar = document.getElementById('kpiCapacityBar');
     el.kpiWaitingTally = document.getElementById('kpiWaitingTally');
     el.kpiWaitingExit = document.getElementById('kpiWaitingExit');
     el.kpiExitedToday = document.getElementById('kpiExitedToday');
@@ -848,11 +846,8 @@
   function renderAllDashboardViews() {
     var s = state.summary.stats;
     var inside = (Number(s.inPort) || 0) + (Number(s.waitingExit) || 0);
-    var pct = Math.min(100, Math.round((inside / 120) * 100));
 
     el.kpiTotalInside.textContent = inside;
-    el.kpiCapacityPct.textContent = pct;
-    el.kpiCapacityBar.style.width = pct + '%';
     el.kpiWaitingTally.textContent = s.inPort || 0;
     el.kpiWaitingExit.textContent = s.waitingExit || 0;
     el.kpiExitedToday.textContent = s.exitedToday || 0;
