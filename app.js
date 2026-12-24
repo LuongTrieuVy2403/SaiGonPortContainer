@@ -1384,14 +1384,16 @@
       }
     }
 
-    el.driverCardInfoGrid.innerHTML = buildInfoGrid([
-      ['Biển số đầu kéo', v.BienSoDauKeo],
-      ['Biển số rơ-moóc', v.BienSoRomooc || '-'],
-      ['Tài xế', v.TenTaiXe],
-      ['Đoàn xe', v.TenDoanXe || '-'],
-      ['Loại hàng', v.LoaiHang],
-      ['Ngày cấp', v.NgayVao]
-    ]);
+    el.driverCardInfoGrid.innerHTML = [
+      ['BIỂN SỐ ĐẦU KÉO', v.BienSoDauKeo],
+      ['BIỂN SỐ RƠ-MOÓC', v.BienSoRomooc || '-'],
+      ['TÀI XẾ', v.TenTaiXe],
+      ['ĐOÀN XE / ĐƠN VỊ', v.TenDoanXe || '-'],
+      ['LOẠI HÀNG', v.LoaiHang],
+      ['NGÀY CẤP PHIẾU', v.NgayVao]
+    ].map(function (item) {
+      return '<div class="print-info-cell"><span>' + escapeHtml(item[0]) + '</span><strong>' + escapeHtml(item[1] || '-') + '</strong></div>';
+    }).join('');
 
     el.driverCardExpiry.textContent = v.NgayHetHan || '-';
     el.driverCardExpiryBox.classList.toggle('expired', Boolean(p.isExpired || p.isLocked));
