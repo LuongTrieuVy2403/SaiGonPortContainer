@@ -111,92 +111,118 @@
   </div>
 
   <!-- ==================================================================== -->
-  <!-- ỨNG DỤNG CHÍNH: SIDEBAR NAVY + WORKSPACE HIỆN ĐẠI                    -->
+  <!-- ỨNG DỤNG CHÍNH: HEADER LOGO + SIDEBAR THU MỞ + WORKSPACE             -->
   <!-- ==================================================================== -->
   <div id="appShell" class="command-shell hidden no-print">
-    <!-- SIDEBAR TRÁI -->
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <div class="sidebar-logo-card">
-          <img src="csg-logo.png" alt="Cảng Sài Gòn" class="csg-logo-sidebar" />
+    <!-- HEADER CHÍNH CHỨA LOGO CẢNG SÀI GÒN -->
+    <header class="utility-bar">
+      <div class="utility-left">
+        <div class="header-logo-wrap">
+          <img src="csg-logo.png" alt="Cảng Sài Gòn" class="header-logo-img" />
         </div>
-      </div>
-
-      <div class="operator-card">
-        <div class="operator-avatar" id="operatorAvatar">NV</div>
-        <div class="operator-info">
-          <strong id="operatorName">Nhân viên</strong>
-          <span class="operator-dept" id="headerDeptLabel">Bộ phận</span>
-        </div>
-      </div>
-
-      <nav class="sidebar-nav" aria-label="Điều hướng chính">
-        <button type="button" class="side-link active" data-nav="live">
-          <span class="side-ico">📥</span>
-          <span>Trực cổng</span>
-        </button>
-        <button type="button" class="side-link" data-nav="active">
-          <span class="side-ico">🚛</span>
-          <span>Xe trong cảng</span>
-          <span class="side-badge" id="navActiveCount">0</span>
-        </button>
-        <button type="button" class="side-link" data-nav="vehicles">
-          <span class="side-ico">📋</span>
-          <span>Danh bạ xe</span>
-        </button>
-        <button type="button" class="side-link" data-nav="logs">
-          <span class="side-ico">🕒</span>
-          <span>Nhật ký chuyến</span>
-        </button>
-        <button type="button" class="side-link" data-nav="stats">
-          <span class="side-ico">📊</span>
-          <span>Thống kê</span>
-        </button>
-        <button type="button" class="side-link" data-nav="settings" id="navTabSettings">
-          <span class="side-ico">⚙️</span>
-          <span>Cài đặt</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <button type="button" id="btnLogout" class="logout-side-btn">
-          <span>🚪</span>
-          <span id="headerUserText">Đăng xuất ca</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- PHẦN BÊN PHẢI: UTILITY BAR + CONTENT -->
-    <div class="workspace-area">
-      <header class="utility-bar">
-        <div class="utility-left">
-          <div>
-            <h1 class="page-heading" id="activePageHeading">Trực cổng điều hành</h1>
-            <div class="clock-line">
-              <span id="liveClockTime">00:00:00</span> • <span id="liveClockDate">---</span>
-            </div>
+        <div class="header-divider"></div>
+        <div>
+          <h1 class="page-heading" id="activePageHeading">Trực cổng điều hành</h1>
+          <div class="clock-line">
+            <span id="liveClockTime">00:00:00</span> • <span id="liveClockDate">---</span>
           </div>
-          <select id="adminViewSwitch" class="admin-view-select hidden" title="Chuyển góc nhìn bộ phận (Admin)">
-            <option value="GATE_IN">Góc nhìn: Bảo vệ Cổng Vào</option>
-            <option value="TALLY">Góc nhìn: Tally Cầu Cảng</option>
-            <option value="GATE_OUT">Góc nhìn: Bảo vệ Cổng Ra</option>
-          </select>
         </div>
+        <select id="adminViewSwitch" class="admin-view-select hidden" title="Chuyển góc nhìn bộ phận (Admin)">
+          <option value="GATE_IN">Góc nhìn: Bảo vệ Cổng Vào</option>
+          <option value="TALLY">Góc nhìn: Tally Cầu Cảng</option>
+          <option value="GATE_OUT">Góc nhìn: Bảo vệ Cổng Ra</option>
+        </select>
+      </div>
 
-        <div class="utility-right">
-          <span class="sync-pill" id="syncStatusPill">
-            <span class="dot dot-green"></span>
-            <span id="syncStatusText">Google Sheets Live</span>
-          </span>
-          <button type="button" id="btnOpenRegisterModal" class="btn btn-primary btn-md hidden">
-            ➕ Đăng ký xe &amp; Cấp QR
+      <div class="utility-right">
+        <span class="sync-pill" id="syncStatusPill">
+          <span class="dot dot-green dot-pulse"></span>
+          <span id="syncStatusText">Trực tuyến</span>
+        </span>
+        <button type="button" id="btnOpenRegisterModal" class="btn btn-primary btn-md hidden">
+          ➕ Đăng ký xe &amp; Cấp QR
+        </button>
+        <button type="button" id="btnRefreshAll" class="icon-btn" title="Làm mới dữ liệu">↻</button>
+        <button type="button" id="btnToggleTheme" class="icon-btn" title="Đổi nền Sáng / Tối">🌙</button>
+      </div>
+    </header>
+
+    <div class="shell-body">
+      <!-- SIDEBAR TRÁI CÓ THỂ THU VÀO / MỞ RA -->
+      <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-top-row">
+          <button type="button" id="btnToggleSidebar" class="sidebar-toggle-btn" title="Thu gọn / Mở rộng thanh bên" aria-label="Thu gọn hoặc mở rộng menu">
+            <svg id="sidebarChevronIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
           </button>
-          <button type="button" id="btnRefreshAll" class="icon-btn" title="Làm mới dữ liệu">↻</button>
-          <button type="button" id="btnToggleTheme" class="icon-btn" title="Đổi nền Sáng / Tối">🌙</button>
+          <span class="sidebar-role-title" id="sidebarRoleHeading">BỘ PHẬN</span>
         </div>
-      </header>
 
-      <main class="main-canvas">
+        <div class="operator-card">
+          <div class="operator-avatar" id="operatorAvatar">NV</div>
+          <div class="operator-info">
+            <strong id="operatorName">Nhân viên</strong>
+            <span class="operator-dept" id="headerDeptLabel">Bộ phận</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Điều hướng chính">
+          <button type="button" class="side-link active" data-nav="live" title="Trực cổng">
+            <span class="side-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            </span>
+            <span class="side-label">Trực cổng</span>
+          </button>
+
+          <button type="button" class="side-link" data-nav="active" title="Xe trong cảng">
+            <span class="side-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </span>
+            <span class="side-label">Xe trong cảng</span>
+            <span class="side-badge" id="navActiveCount">0</span>
+          </button>
+
+          <button type="button" class="side-link" data-nav="vehicles" title="Danh bạ xe">
+            <span class="side-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="side-label">Danh bạ xe</span>
+          </button>
+
+          <button type="button" class="side-link" data-nav="logs" title="Nhật ký chuyến">
+            <span class="side-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span class="side-label">Nhật ký chuyến</span>
+          </button>
+
+          <button type="button" class="side-link" data-nav="stats" title="Thống kê">
+            <span class="side-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <span class="side-label">Thống kê</span>
+          </button>
+
+          <button type="button" class="side-link" data-nav="settings" id="navTabSettings" title="Cài đặt">
+            <span class="side-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span class="side-label">Cài đặt</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="btnLogout" class="logout-side-btn" title="Đăng xuất">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span class="logout-label" id="headerUserText">Đăng xuất</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- KHU VỰC NỘI DUNG BÊN PHẢI -->
+      <div class="workspace-area">
+        <main class="main-canvas">
         <!-- ============================================================ -->
         <!-- TAB 1: TRỰC CỔNG                                             -->
         <!-- ============================================================ -->
@@ -651,6 +677,7 @@
         </section>
       </main>
     </div>
+  </div>
   </div>
 
   <!-- MODAL ĐĂNG KÝ XE MỚI & CẤP MÃ QR -->

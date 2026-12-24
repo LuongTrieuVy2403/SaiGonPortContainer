@@ -13,7 +13,8 @@
     API_URL: 'port_qr_api_url',
     USER: 'port_qr_session_user',
     THEME: 'port_qr_theme',
-    SUMMARY_CACHE: 'port_qr_summary_cache_v1'
+    SUMMARY_CACHE: 'port_qr_summary_cache_v1',
+    SIDEBAR_COLLAPSED: 'port_qr_sidebar_collapsed'
   };
 
   var DEPT_META = {
@@ -66,6 +67,7 @@
     adminViewRole: 'GATE_IN',
     activeTab: 'live',
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
+    sidebarCollapsed: localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED) === 'true',
     isSyncing: false,
     autoSyncTimer: null,
     lastSummaryHash: '',
@@ -115,6 +117,8 @@
 
     el.operatorAvatar = document.getElementById('operatorAvatar');
     el.operatorName = document.getElementById('operatorName');
+    el.sidebarRoleHeading = document.getElementById('sidebarRoleHeading');
+    el.sidebarChevronIcon = document.getElementById('sidebarChevronIcon');
     el.headerDeptLabel = document.getElementById('headerDeptLabel');
     el.activePageHeading = document.getElementById('activePageHeading');
     el.adminViewSwitch = document.getElementById('adminViewSwitch');
@@ -239,6 +243,7 @@
 
     cacheElements();
     applyTheme(state.theme);
+    applySidebarCollapsed(state.sidebarCollapsed);
     setDefaultRegistrationDates();
     startClock();
     bindEvents();
@@ -264,6 +269,9 @@
     el.loginForm.addEventListener('submit', submitLogin);
 
     document.getElementById('btnLogout').addEventListener('click', logoutUser);
+    document.getElementById('btnToggleSidebar').addEventListener('click', function () {
+      applySidebarCollapsed(!state.sidebarCollapsed);
+    });
     document.getElementById('btnRefreshAll').addEventListener('click', function () { loadSummary(true); });
     el.adminViewSwitch.addEventListener('change', function () {
       state.adminViewRole = el.adminViewSwitch.value;
@@ -363,6 +371,19 @@
   // ==========================================================================
   // THEME & CLOCK
   // ==========================================================================
+  function applySidebarCollapsed(collapsed) {
+    state.sidebarCollapsed = Boolean(collapsed);
+    localStorage.setItem(STORAGE_KEYS.SIDEBAR_COLLAPSED, String(state.sidebarCollapsed));
+    if (el.appShell) {
+      el.appShell.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
+    }
+    if (el.sidebarChevronIcon) {
+      el.sidebarChevronIcon.innerHTML = state.sidebarCollapsed
+        ? '<polyline points="9 18 15 12 9 6"></polyline>'
+        : '<polyline points="15 18 9 12 15 6"></polyline>';
+    }
+  }
+
   function applyTheme(theme) {
     var t = theme === 'dark' ? 'dark' : 'light';
     state.theme = t;
@@ -461,6 +482,9 @@
     var deptInfo = DEPT_META[user.BoPhan] || { label: user.BoPhan };
     el.operatorName.textContent = user.HoTen || user.TenDangNhap;
     el.operatorAvatar.textContent = getInitials(user.HoTen || user.TenDangNhap);
+    if (el.sidebarRoleHeading) {
+      el.sidebarRoleHeading.textContent = (user.BoPhan === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : deptInfo.label.toUpperCase());
+    }
     el.headerDeptLabel.textContent = deptInfo.label + (user.CongLamViec ? ' • ' + user.CongLamViec : '');
     el.headerUserText.textContent = 'Đăng xuất';
 
