@@ -31,13 +31,10 @@
         </div>
 
         <div class="hero-copy">
-          <span class="hero-tag">SaiGonport</span>
-          <h1>KẾT NỐI CON NGƯỜI, KẾT NỐI THẾ GIỚI, ĐƯA VIỆT NAM THỊNH VƯỢNG TỪ BIỂN</h1>
-          <p>Khẳng định niềm tin của Cảng Sài Gòn vào vai trò chiến lược của biển – cánh cửa đưa Việt Nam ra thế giới và
-            đưa thế giới đến với Việt Nam. Với trọng tâm là khai thác cảng biển và Logistics, hoạt động của Cảng Sài Gòn
-            không chỉ tạo ra lợi ích kinh tế mà còn kết nối con người, kết nối các nền văn minh, mở ra những cơ hội hợp
-            tác và phát triển toàn cầu; nhờ đó, hiện thực hoá cam kết xây dựng tương lai thịnh vượng và bền vững cho
-            khách hàng cùng cộng đồng.</p>
+          <span class="hero-tag">HỆ THỐNG ĐIỀU HÀNH CỔNG QR</span>
+          <h1>Kiểm soát xe ra vào &amp; xác nhận trọng lượng Tally theo thời gian thực.</h1>
+          <p>Đồng bộ trực tiếp với Google Sheets cho 3 vị trí nghiệp vụ độc lập: Cổng Vào, Tally Cầu Cảng và Cổng Ra.
+          </p>
         </div>
 
         <div class="hero-steps">
@@ -70,10 +67,11 @@
       <div class="login-panel-top">
         <span class="live-api-pill">
           <span class="dot dot-green"></span>
-          <span>Trực tuyến</span>
+          <span>Google Sheets Live</span>
         </span>
         <div class="login-top-btns">
           <button type="button" id="btnLoginToggleTheme" class="icon-btn" title="Đổi giao diện Sáng / Tối">🌙</button>
+          <button type="button" id="btnLoginOpenSettings" class="icon-btn" title="Cấu hình Apps Script URL">⚙️</button>
         </div>
       </div>
 
@@ -160,7 +158,7 @@
       <div class="sidebar-footer">
         <button type="button" id="btnLogout" class="logout-side-btn">
           <span>🚪</span>
-          <span id="headerUserText">Đăng xuất</span>
+          <span id="headerUserText">Đăng xuất ca</span>
         </button>
       </div>
     </aside>
@@ -184,8 +182,8 @@
 
         <div class="utility-right">
           <span class="sync-pill" id="syncStatusPill">
-            <span class="dot dot-green dot-pulse"></span>
-            <span id="syncStatusText">Trực tuyến</span>
+            <span class="dot dot-green"></span>
+            <span id="syncStatusText">Google Sheets Live</span>
           </span>
           <button type="button" id="btnOpenRegisterModal" class="btn btn-primary btn-md hidden">
             ➕ Đăng ký xe &amp; Cấp QR
@@ -266,8 +264,7 @@
               <div class="scan-field-box">
                 <span class="scan-icon" aria-hidden="true">⛶</span>
                 <input type="text" id="mainCodeInput"
-                  placeholder="Nhập hoặc bắn mã ID_XE (VD: CSG-261224-0001-K7M9P4) rồi bấm Enter..."
-                  autocomplete="off" />
+                  placeholder="Nhập hoặc bắn mã ID_XE (VD: XE-2026-0001) rồi bấm Enter..." autocomplete="off" />
               </div>
               <button type="button" id="btnMainLookup" class="btn btn-dark btn-lg">
                 Kiểm tra →
@@ -424,7 +421,7 @@
             <div class="card-head-row">
               <div>
                 <h2>Xe đang có mặt trong cảng</h2>
-                <p>Chuyến hàng ở trạng thái ĐANG TRONG CẢNG và ĐÃ CÂN</p>
+                <p>Chuyến hàng ở trạng thái DANG_TRONG_CANG và DA_CAN_CHO_RA</p>
               </div>
               <button type="button" id="btnRefreshActiveTab" class="btn btn-outline btn-sm">↻ Làm mới</button>
             </div>
@@ -674,12 +671,12 @@
       <div id="qrResultCard" class="qr-result-box hidden">
         <div class="alert alert-success">
           ✅ Đã lưu vào <strong>DANH_SACH_XE</strong> và ghi nhận lượt vào cảng đầu tiên
-          (<strong>ĐANG TRONG CẢNG</strong>).
+          (<strong>DANG_TRONG_CANG</strong>).
         </div>
         <div class="qr-ticket-preview">
           <div id="qrCodeBox" class="qr-canvas-box"></div>
           <div class="qr-ticket-meta">
-            <div class="qr-id-badge" id="qrDisplayId">CSG-261224-0001-K7M9P4</div>
+            <div class="qr-id-badge" id="qrDisplayId">XE-2026-0001</div>
             <p><strong>Đầu kéo:</strong> <span id="qrDisplayTractor">-</span></p>
             <p><strong>Rơ-moóc:</strong> <span id="qrDisplayTrailer">-</span></p>
             <p><strong>Tài xế:</strong> <span id="qrDisplayDriver">-</span></p>
@@ -692,6 +689,25 @@
           <button type="button" id="btnDownloadQr" class="btn btn-success btn-md">⬇️ Tải ảnh QR (PNG)</button>
           <button type="button" id="btnPrintQr" class="btn btn-outline btn-md">🖨️ In phiếu QR</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT NHANH TRƯỚC ĐĂNG NHẬP -->
+  <div id="quickSettingsModal" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="quickSettingsBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>⚙️ Cấu hình Google Apps Script</h3>
+        <button type="button" id="btnCloseQuickSettings" class="btn btn-outline btn-sm">✕ Đóng</button>
+      </div>
+      <div class="form-field">
+        <label for="quickInputApiUrl">Google Apps Script Web App URL</label>
+        <input type="url" id="quickInputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="btn-row" style="margin-top: 12px;">
+        <button type="button" id="btnQuickTestConn" class="btn btn-outline btn-md">🔌 Kiểm tra kết nối</button>
+        <button type="button" id="btnQuickSaveConn" class="btn btn-primary btn-md">💾 Lưu URL</button>
       </div>
     </div>
   </div>
@@ -722,7 +738,7 @@
       </div>
       <div class="print-body">
         <div id="printQrTarget" class="print-qr-box"></div>
-        <div class="print-code" id="printIdXe">CSG-261224-0001-K7M9P4</div>
+        <div class="print-code" id="printIdXe">XE-2026-0001</div>
         <table class="print-table">
           <tr>
             <th>Biển số đầu kéo:</th>

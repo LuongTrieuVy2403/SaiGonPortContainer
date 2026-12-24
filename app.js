@@ -53,9 +53,9 @@
   };
 
   var STATUS_TRIP = {
-    IN_PORT: 'Đang trong cảng',
-    WEIGHED: 'Đã Cân',
-    EXITED: 'Đã ra cổng'
+    IN_PORT: 'DANG_TRONG_CANG',
+    WEIGHED: 'DA_CAN_CHO_RA',
+    EXITED: 'DA_RA_CONG'
   };
 
   var AUTO_SYNC_INTERVAL_MS = 4000;
