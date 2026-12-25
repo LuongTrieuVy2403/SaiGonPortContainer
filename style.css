@@ -69,7 +69,7 @@ html, body {
   padding: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -621,6 +621,7 @@ button, input, select, textarea {
 
 .shell-body {
   flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 256px 1fr;
   transition: grid-template-columns 0.2s ease;
@@ -628,6 +629,30 @@ button, input, select, textarea {
 
 .command-shell.sidebar-collapsed .shell-body {
   grid-template-columns: 74px 1fr;
+}
+
+@media (min-width: 901px) {
+  .command-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .utility-bar {
+    flex-shrink: 0;
+  }
+  .shell-body {
+    overflow: hidden;
+  }
+  .sidebar {
+    position: static !important;
+    height: 100% !important;
+    overflow-y: auto;
+  }
+  .workspace-area {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
 }
 
 @media (max-width: 900px) {
@@ -648,9 +673,6 @@ button, input, select, textarea {
   flex-direction: column;
   padding: 14px 12px;
   gap: 14px;
-  position: sticky;
-  top: 59px;
-  height: calc(100vh - 59px);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -1027,12 +1049,25 @@ button, input, select, textarea {
 .icon-btn {
   min-width: 40px;
   min-height: 40px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  display: block;
 }
 
 .main-canvas {

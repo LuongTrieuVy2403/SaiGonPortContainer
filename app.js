@@ -389,7 +389,6 @@
     document.getElementById('btnToggleSidebar').addEventListener('click', function () {
       applySidebarCollapsed(!state.sidebarCollapsed);
     });
-    document.getElementById('btnRefreshAll').addEventListener('click', function () { loadSummary(true); });
     el.adminViewSwitch.addEventListener('change', function () {
       state.adminViewRole = el.adminViewSwitch.value;
       clearOperationPanel();
@@ -506,14 +505,21 @@
     }
   }
 
+  var SVG_ICONS = {
+    moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+    sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+    soundOn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
+    soundOff: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>'
+  };
+
   function applyTheme(theme) {
     var t = theme === 'dark' ? 'dark' : 'light';
     state.theme = t;
     document.documentElement.setAttribute('data-theme', t);
     localStorage.setItem(STORAGE_KEYS.THEME, t);
-    var icon = t === 'dark' ? '☀️' : '🌙';
-    document.getElementById('btnLoginToggleTheme').textContent = icon;
-    document.getElementById('btnToggleTheme').textContent = icon;
+    var iconHtml = t === 'dark' ? SVG_ICONS.sun : SVG_ICONS.moon;
+    document.getElementById('btnLoginToggleTheme').innerHTML = iconHtml;
+    document.getElementById('btnToggleTheme').innerHTML = iconHtml;
   }
 
   function toggleTheme() {
@@ -2266,7 +2272,7 @@
     localStorage.setItem(STORAGE_KEYS.SOUND_ENABLED, String(state.soundEnabled));
     var btn = document.getElementById('btnToggleSound');
     if (btn) {
-      btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+      btn.innerHTML = state.soundEnabled ? SVG_ICONS.soundOn : SVG_ICONS.soundOff;
       btn.title = state.soundEnabled ? 'Đang bật âm thanh quét QR' : 'Đang tắt âm thanh quét QR';
     }
   }
