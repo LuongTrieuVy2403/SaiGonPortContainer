@@ -316,6 +316,10 @@ button, input, select, textarea {
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   transition: all 0.15s ease;
 }
 
@@ -562,10 +566,15 @@ button, input, select, textarea {
 
 .pwd-eye-btn {
   position: absolute;
-  right: 8px;
+  right: 6px;
+  width: 34px;
+  height: 34px;
   background: transparent;
   border: none;
-  font-size: 1.1rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -1122,6 +1131,24 @@ button, input, select, textarea {
   margin-bottom: 8px;
 }
 
+.kpi-emoji {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpi-cyan .kpi-emoji { color: #0ea5e9; }
+.kpi-amber .kpi-emoji { color: #f59e0b; }
+.kpi-emerald .kpi-emoji { color: #10b981; }
+.kpi-indigo .kpi-emoji { color: #6366f1; }
+
 .kpi-val-row {
   display: flex;
   align-items: baseline;
@@ -1665,7 +1692,21 @@ input:focus, select:focus, textarea:focus {
 .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
 .badge-info { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
 
-.alert { padding: 12px 14px; border-radius: 10px; border: 1.5px solid; font-weight: 700; font-size: 0.9rem; margin-bottom: 12px; }
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+.alert .ui-ico, .toast .ui-ico {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
 .alert-success { background: var(--success-bg); border-color: var(--success-border); }
 .alert-warning { background: var(--warning-bg); border-color: var(--warning-border); }
 .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); }
@@ -1687,8 +1728,9 @@ input:focus, select:focus, textarea:focus {
 .modal-backdrop { position: absolute; inset: 0; background: rgba(8, 20, 39, 0.7); backdrop-filter: blur(4px); }
 .modal-content { position: relative; z-index: 1; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
 .modal-wide { max-width: 780px; }
-.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .modal-header h3 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+.modal-title-row { display: inline-flex; align-items: center; gap: 8px; }
 
 #qrReader { width: 100%; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #000; }
 .scanner-status { text-align: center; font-weight: 700; margin: 10px 0 0; }
@@ -1698,12 +1740,48 @@ input:focus, select:focus, textarea:focus {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .toast-container { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; width: calc(100% - 24px); max-width: 440px; pointer-events: none; }
-.toast { padding: 12px 16px; border-radius: 12px; font-weight: 700; color: #ffffff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
 .toast-success { background: #059669; }
 .toast-error { background: #dc2626; }
 .toast-warning { background: #d97706; }
 .toast-info { background: #0284c7; }
 .muted { color: var(--text-muted); }
+
+.credit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 0 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.credit-kay-link {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 800;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.credit-kay-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* ============================================================================
    5. MOBILE-FIRST OPTIMIZATION (<= 720PX & <= 600PX)

@@ -99,8 +99,24 @@
         </div>
 
         <div class="login-mode-tabs">
-          <button type="button" class="login-mode-btn active" data-login-mode="staff">👷 Nhân viên Cảng</button>
-          <button type="button" class="login-mode-btn" data-login-mode="driver">🚛 Tài xế (Biển số xe)</button>
+          <button type="button" class="login-mode-btn active" data-login-mode="staff">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>Nhân viên Cảng</span>
+          </button>
+          <button type="button" class="login-mode-btn" data-login-mode="driver">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1" y="3" width="15" height="13" rx="2" />
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+            <span>Tài xế (Biển số xe)</span>
+          </button>
         </div>
 
         <form id="loginForm" novalidate>
@@ -115,14 +131,26 @@
             <div class="password-wrap">
               <input type="password" id="loginPassword" placeholder="Nhập mật khẩu bộ phận"
                 autocomplete="current-password" required />
-              <button type="button" id="btnTogglePassword" class="pwd-eye-btn" title="Hiện / ẩn mật khẩu">👁️</button>
+              <button type="button" id="btnTogglePassword" class="pwd-eye-btn" title="Hiện / ẩn mật khẩu"
+                aria-label="Hiện hoặc ẩn mật khẩu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
             </div>
           </div>
 
           <div id="loginErrorBox" class="alert alert-danger hidden" style="margin-top: 14px;"></div>
 
           <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-xl btn-block" style="margin-top: 18px;">
-            🔐 Đăng nhập vào hệ thống →
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Đăng nhập vào hệ thống →</span>
           </button>
         </form>
 
@@ -140,10 +168,23 @@
 
           <button type="submit" id="btnDriverLoginSubmit" class="btn btn-primary btn-xl btn-block"
             style="margin-top: 18px;">
-            🪪 Mở thẻ điện tử &amp; Nhật ký →
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <rect x="7" y="8" width="4" height="4" />
+              <path d="M15 8h2" />
+              <path d="M15 12h2" />
+              <path d="M7 16h10" />
+            </svg>
+            <span>Mở thẻ điện tử &amp; Nhật ký →</span>
           </button>
         </form>
       </div>
+
+      <footer class="credit-footer">
+        <span>CODE BY</span>
+        <a href="https://guns.lol/imkayyyy" target="_blank" rel="noopener noreferrer" class="credit-kay-link">KAY</a>
+      </footer>
     </section>
   </div>
 
@@ -176,7 +217,12 @@
           <span id="syncStatusText">Trực tuyến</span>
         </span>
         <button type="button" id="btnOpenRegisterModal" class="btn btn-primary btn-md hidden">
-          ➕ Đăng ký xe &amp; Cấp QR
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Đăng ký xe &amp; Cấp QR</span>
         </button>
         <button type="button" id="btnToggleSound" class="icon-btn" title="Bật / tắt âm thanh khi quét QR"
           aria-label="Bật hoặc tắt âm thanh khi quét QR">
@@ -363,7 +409,15 @@
               <div class="kpi-tile kpi-cyan">
                 <div class="kpi-head">
                   <span>ĐANG TRONG CẢNG</span>
-                  <span class="kpi-emoji">🚛</span>
+                  <span class="kpi-emoji" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="1" y="3" width="15" height="13" rx="2" />
+                      <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                      <circle cx="5.5" cy="18.5" r="2.5" />
+                      <circle cx="18.5" cy="18.5" r="2.5" />
+                    </svg>
+                  </span>
                 </div>
                 <div class="kpi-val-row">
                   <strong id="kpiTotalInside">0</strong>
@@ -374,7 +428,16 @@
               <div class="kpi-tile kpi-amber">
                 <div class="kpi-head">
                   <span>CHỜ TALLY CÂN HÀNG</span>
-                  <span class="kpi-emoji">⚖️</span>
+                  <span class="kpi-emoji" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="3" x2="12" y2="21" />
+                      <path d="M5 7h14" />
+                      <path d="M5 7l-2 7h4l-2-7z" />
+                      <path d="M19 7l-2 7h4l-2-7z" />
+                      <line x1="8" y1="21" x2="16" y2="21" />
+                    </svg>
+                  </span>
                 </div>
                 <div class="kpi-val-row">
                   <strong id="kpiWaitingTally">0</strong>
@@ -385,7 +448,13 @@
               <div class="kpi-tile kpi-emerald">
                 <div class="kpi-head">
                   <span>ĐÃ CÂN CHỜ RA</span>
-                  <span class="kpi-emoji">✅</span>
+                  <span class="kpi-emoji" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                  </span>
                 </div>
                 <div class="kpi-val-row">
                   <strong id="kpiWaitingExit">0</strong>
@@ -396,7 +465,13 @@
               <div class="kpi-tile kpi-indigo">
                 <div class="kpi-head">
                   <span>LƯỢT RA HÔM NAY</span>
-                  <span class="kpi-emoji">🏁</span>
+                  <span class="kpi-emoji" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                      <line x1="4" y1="22" x2="4" y2="15" />
+                    </svg>
+                  </span>
                 </div>
                 <div class="kpi-val-row">
                   <strong id="kpiExitedToday">0</strong>
@@ -413,13 +488,28 @@
                   <p id="scanPanelSubtitle">Quét mã QR phiếu xe hoặc nhập ID_XE để xử lý nghiệp vụ</p>
                 </div>
                 <button type="button" id="btnMainScanCam" class="btn btn-primary btn-lg">
-                  📷 Mở Camera Quét QR
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span>Mở Camera Quét QR</span>
                 </button>
               </div>
 
               <div class="scan-command-bar">
                 <div class="scan-field-box">
-                  <span class="scan-icon" aria-hidden="true">⛶</span>
+                  <span class="scan-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                      <rect x="7" y="7" width="4" height="4" />
+                      <rect x="13" y="13" width="4" height="4" />
+                    </svg>
+                  </span>
                   <input type="text" id="mainCodeInput"
                     placeholder="Nhập hoặc bắn mã ID_XE (VD: XE-2026-0001) rồi bấm Enter..." autocomplete="off" />
                 </div>
@@ -448,7 +538,12 @@
                 <!-- BẢO VỆ (VÀO / RA / CHỈNH SỬA HỒ SƠ XE) -->
                 <div id="opSecurityControls" class="hidden">
                   <button type="button" id="btnOpQuickEdit" class="btn btn-outline btn-sm">
-                    ✏️ Chỉnh sửa thông tin xe
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                    <span>Chỉnh sửa thông tin xe</span>
                   </button>
                   <div id="opQuickEditBox" class="quick-edit-box hidden">
                     <div class="form-grid-2">
@@ -546,7 +641,13 @@
                     </label>
                     <button type="button" id="btnOpSaveVehicleEdit" class="btn btn-primary btn-md btn-block"
                       style="margin-top: 10px;">
-                      💾 Lưu chỉnh sửa hồ sơ xe
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                      </svg>
+                      <span>Lưu chỉnh sửa hồ sơ xe</span>
                     </button>
                   </div>
 
@@ -560,7 +661,13 @@
 
                     <button type="button" id="btnOpGateOutConfirm" class="btn btn-success btn-xl btn-block"
                       style="margin-top: 12px;">
-                      🚧 Xác nhận cho xe ra cổng
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>Xác nhận cho xe ra cổng</span>
                     </button>
                   </div>
 
@@ -574,7 +681,11 @@
 
                     <button type="button" id="btnOpGateInConfirm" class="btn btn-success btn-xl btn-block"
                       style="margin-top: 12px;">
-                      ✅ Xác nhận cho xe vào cảng
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span>Xác nhận cho xe vào cảng</span>
                     </button>
                   </div>
                 </div>
@@ -605,7 +716,12 @@
                     </div>
                     <button type="submit" id="btnOpTallySubmit" class="btn btn-success btn-xl btn-block"
                       style="margin-top: 12px;">
-                      📤 Gửi trọng lượng Tally
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="22" y1="2" x2="11" y2="13" />
+                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                      </svg>
+                      <span>Gửi trọng lượng Tally</span>
                     </button>
                   </form>
                 </div>
@@ -613,10 +729,15 @@
 
               <!-- BANNER TALLY THÀNH CÔNG -->
               <div id="opTallySuccessBanner" class="alert-card-success hidden">
-                <strong>✅ ĐÃ LƯU TRỌNG LƯỢNG TALLY THÀNH CÔNG!</strong>
+                <strong>ĐÃ LƯU TRỌNG LƯỢNG TALLY THÀNH CÔNG!</strong>
                 <p id="opTallySuccessDetail"></p>
                 <button type="button" id="btnTallyNextScan" class="btn btn-primary btn-md">
-                  📷 Quét xe tiếp theo
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span>Quét xe tiếp theo</span>
                 </button>
               </div>
             </div>
@@ -664,7 +785,14 @@
                   <h2>Xe đang có mặt trong cảng</h2>
                   <p>Chuyến hàng ở trạng thái DANG_TRONG_CANG và DA_CAN_CHO_RA</p>
                 </div>
-                <button type="button" id="btnRefreshActiveTab" class="btn btn-outline btn-sm">↻ Làm mới</button>
+                <button type="button" id="btnRefreshActiveTab" class="btn btn-outline btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10" />
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                  </svg>
+                  <span>Làm mới</span>
+                </button>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
@@ -817,12 +945,34 @@
                   <input type="url" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
                 </div>
                 <div class="btn-grid-2" style="margin-top: 12px;">
-                  <button type="button" id="btnTestConnection" class="btn btn-outline btn-md">🔌 Kiểm tra kết
-                    nối</button>
-                  <button type="button" id="btnInitSheets" class="btn btn-outline btn-md">📊 Khởi tạo 3 Sheet</button>
+                  <button type="button" id="btnTestConnection" class="btn btn-outline btn-md">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                    <span>Kiểm tra kết nối</span>
+                  </button>
+                  <button type="button" id="btnInitSheets" class="btn btn-outline btn-md">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <line x1="3" y1="9" x2="21" y2="9" />
+                      <line x1="9" y1="21" x2="9" y2="9" />
+                    </svg>
+                    <span>Khởi tạo 3 Sheet</span>
+                  </button>
                 </div>
                 <div style="margin-top: 12px;">
-                  <button type="button" id="btnSaveSettings" class="btn btn-primary btn-md">💾 Lưu URL kết nối</button>
+                  <button type="button" id="btnSaveSettings" class="btn btn-primary btn-md">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                      <polyline points="17 21 17 13 7 13 7 21" />
+                      <polyline points="7 3 7 8 15 8" />
+                    </svg>
+                    <span>Lưu URL kết nối</span>
+                  </button>
                 </div>
               </div>
 
@@ -866,7 +1016,15 @@
                     </select>
                   </div>
                   <div style="grid-column: 1 / -1;">
-                    <button type="submit" class="btn btn-primary btn-md">💾 Lưu tài khoản</button>
+                    <button type="submit" class="btn btn-primary btn-md">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                      </svg>
+                      <span>Lưu tài khoản</span>
+                    </button>
                   </div>
                 </form>
 
@@ -940,8 +1098,24 @@
               </div>
 
               <div class="driver-ecard-actions">
-                <button type="button" id="btnDriverDownloadQr" class="btn btn-primary btn-md">⬇️ Tải ảnh Thẻ QR</button>
-                <button type="button" id="btnDriverPrintQr" class="btn btn-outline btn-md">🖨️ In thẻ</button>
+                <button type="button" id="btnDriverDownloadQr" class="btn btn-primary btn-md">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Tải ảnh Thẻ QR</span>
+                </button>
+                <button type="button" id="btnDriverPrintQr" class="btn btn-outline btn-md">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  <span>In thẻ</span>
+                </button>
               </div>
             </div>
 
@@ -1016,6 +1190,11 @@
               </div>
             </div>
           </section>
+
+          <footer class="credit-footer">
+            <span>CODE BY</span>
+            <a href="https://guns.lol/imkayyyy" target="_blank" rel="noopener noreferrer" class="credit-kay-link">KAY</a>
+          </footer>
         </main>
       </div>
     </div>
@@ -1026,8 +1205,22 @@
     <div class="modal-backdrop" id="registerBackdrop"></div>
     <div class="modal-content modal-wide">
       <div class="modal-header">
-        <h3>➕ Đăng ký xe mới &amp; Cấp mã QR</h3>
-        <button type="button" id="btnCloseRegisterModal" class="btn btn-outline btn-sm">✕ Đóng</button>
+        <h3 class="modal-title-row">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Đăng ký xe mới &amp; Cấp mã QR</span>
+        </h3>
+        <button type="button" id="btnCloseRegisterModal" class="btn btn-outline btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span>Đóng</span>
+        </button>
       </div>
 
       <form id="registerForm" novalidate>
@@ -1117,14 +1310,24 @@
           </div>
         </div>
         <button type="submit" id="btnRegisterSubmit" class="btn btn-primary btn-lg btn-block" style="margin-top: 16px;">
-          💾 Lưu hồ sơ &amp; Tạo mã QR
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          <span>Lưu hồ sơ &amp; Tạo mã QR</span>
         </button>
       </form>
 
       <div id="qrResultCard" class="qr-result-box hidden">
         <div class="alert alert-success">
-          ✅ Đã lưu vào <strong>DANH_SACH_XE</strong> và ghi nhận lượt vào cảng đầu tiên
-          (<strong>DANG_TRONG_CANG</strong>).
+          <svg class="ui-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <span>Đã lưu vào <strong>DANH_SACH_XE</strong> và ghi nhận lượt vào cảng đầu tiên (<strong>DANG_TRONG_CANG</strong>).</span>
         </div>
         <div class="qr-ticket-preview">
           <div id="qrCodeBox" class="qr-canvas-box"></div>
@@ -1140,8 +1343,24 @@
           </div>
         </div>
         <div class="btn-grid-2">
-          <button type="button" id="btnDownloadQr" class="btn btn-success btn-md">⬇️ Tải ảnh QR (PNG)</button>
-          <button type="button" id="btnPrintQr" class="btn btn-outline btn-md">🖨️ In phiếu QR</button>
+          <button type="button" id="btnDownloadQr" class="btn btn-success btn-md">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Tải ảnh QR (PNG)</span>
+          </button>
+          <button type="button" id="btnPrintQr" class="btn btn-outline btn-md">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span>In phiếu QR</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1152,16 +1371,46 @@
     <div class="modal-backdrop" id="quickSettingsBackdrop"></div>
     <div class="modal-content">
       <div class="modal-header">
-        <h3>⚙️ Cấu hình Google Apps Script</h3>
-        <button type="button" id="btnCloseQuickSettings" class="btn btn-outline btn-sm">✕ Đóng</button>
+        <h3 class="modal-title-row">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Cấu hình Google Apps Script</span>
+        </h3>
+        <button type="button" id="btnCloseQuickSettings" class="btn btn-outline btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span>Đóng</span>
+        </button>
       </div>
       <div class="form-field">
         <label for="quickInputApiUrl">Google Apps Script Web App URL</label>
         <input type="url" id="quickInputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div class="btn-row" style="margin-top: 12px;">
-        <button type="button" id="btnQuickTestConn" class="btn btn-outline btn-md">🔌 Kiểm tra kết nối</button>
-        <button type="button" id="btnQuickSaveConn" class="btn btn-primary btn-md">💾 Lưu URL</button>
+        <button type="button" id="btnQuickTestConn" class="btn btn-outline btn-md">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span>Kiểm tra kết nối</span>
+        </button>
+        <button type="button" id="btnQuickSaveConn" class="btn btn-primary btn-md">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          <span>Lưu URL</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1171,8 +1420,22 @@
     <div class="modal-backdrop" id="scannerBackdrop"></div>
     <div class="modal-content">
       <div class="modal-header">
-        <h3>📷 Quét mã QR trên phiếu xe</h3>
-        <button type="button" id="btnCloseScanner" class="btn btn-danger btn-sm">✕ Đóng</button>
+        <h3 class="modal-title-row">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>Quét mã QR trên phiếu xe</span>
+        </h3>
+        <button type="button" id="btnCloseScanner" class="btn btn-danger btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span>Đóng</span>
+        </button>
       </div>
       <div id="qrReader"></div>
       <p id="scannerStatusText" class="scanner-status">Đang khởi động camera sau...</p>

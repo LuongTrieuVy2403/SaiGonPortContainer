@@ -342,7 +342,9 @@
     });
 
     document.getElementById('btnTogglePassword').addEventListener('click', function () {
-      el.loginPassword.type = el.loginPassword.type === 'password' ? 'text' : 'password';
+      var isPwd = el.loginPassword.type === 'password';
+      el.loginPassword.type = isPwd ? 'text' : 'password';
+      this.innerHTML = isPwd ? SVG_ICONS.eyeOff : SVG_ICONS.eye;
     });
 
     el.loginForm.addEventListener('submit', submitLogin);
@@ -509,7 +511,13 @@
     moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
     sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
     soundOn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
-    soundOff: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>'
+    soundOff: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>',
+    eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+    eyeOff: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>',
+    success: '<svg class="ui-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+    warning: '<svg class="ui-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+    danger: '<svg class="ui-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+    info: '<svg class="ui-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
   };
 
   function applyTheme(theme) {
@@ -1428,15 +1436,15 @@
 
     // 1. Banner trạng thái chuyến hiện tại
     if (p.isLocked) {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-danger">⛔ HỒ SƠ XE ĐANG BỊ KHÓA — Vui lòng liên hệ Ban điều hành cảng.</div>';
+      setAlertBox(el.driverLiveStatusBanner, 'danger', 'HỒ SƠ XE ĐANG BỊ KHÓA — Vui lòng liên hệ Ban điều hành cảng.');
     } else if (p.isExpired) {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-danger">⛔ THẺ ĐÃ HẾT HẠN VÀO CẢNG (Hạn: ' + escapeHtml(v.NgayHetHan) + ') — Vui lòng gia hạn tại quầy Bảo vệ.</div>';
+      setAlertBox(el.driverLiveStatusBanner, 'danger', 'THẺ ĐÃ HẾT HẠN VÀO CẢNG (Hạn: ' + (v.NgayHetHan || '-') + ') — Vui lòng gia hạn tại quầy Bảo vệ.');
     } else if (trip && trip.TrangThai === STATUS_TRIP.WEIGHED) {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">✅ ĐÃ CÂN TALLY (' + escapeHtml(trip.TrongLuongHang) + ') — Xe có thể xuất trình thẻ QR cho Bảo vệ để ra cổng.</div>';
+      setAlertBox(el.driverLiveStatusBanner, 'success', 'ĐÃ CÂN TALLY (' + (trip.TrongLuongHang || '-') + ') — Xe có thể xuất trình thẻ QR cho Bảo vệ để ra cổng.');
     } else if (trip && trip.TrangThai === STATUS_TRIP.IN_PORT) {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-warning">⚖️ XE ĐANG TRONG CẢNG — Đang chờ cập nhật trọng lượng Tally (Vào lúc ' + escapeHtml(trip.ThoiGianVao) + ').</div>';
+      setAlertBox(el.driverLiveStatusBanner, 'warning', 'XE ĐANG TRONG CẢNG — Đang chờ cập nhật trọng lượng Tally (Vào lúc ' + (trip.ThoiGianVao || '-') + ').');
     } else {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">🪪 THẺ HỢP LỆ — Xuất trình mã QR bên dưới cho Bảo vệ để nhận chuyến mới.</div>';
+      setAlertBox(el.driverLiveStatusBanner, 'success', 'THẺ HỢP LỆ — Xuất trình mã QR bên dưới cho Bảo vệ để nhận chuyến mới.');
     }
 
     // 2. Thẻ điện tử QR (chỉ vẽ lại QR khi đổi ID_XE để tránh nháy khi polling 1s)
@@ -1671,15 +1679,15 @@
 
     if (role === 'TALLY') {
       if (!trip) {
-        setAlertBox(el.opAlertBox, 'danger', '⛔ Xe chưa check-in vào cảng (không có chuyến DANG_TRONG_CANG).');
+        setAlertBox(el.opAlertBox, 'danger', 'Xe chưa check-in vào cảng (không có chuyến DANG_TRONG_CANG).');
         return;
       }
       if (trip.TrangThai === STATUS_TRIP.WEIGHED) {
-        setAlertBox(el.opAlertBox, 'warning', '⚠️ Chuyến này đã được Tally cập nhật trước đó: ' + trip.TrongLuongHang + ' lúc ' + trip.ThoiGianTally + '.');
+        setAlertBox(el.opAlertBox, 'warning', 'Chuyến này đã được Tally cập nhật trước đó: ' + trip.TrongLuongHang + ' lúc ' + trip.ThoiGianTally + '.');
         return;
       }
 
-      setAlertBox(el.opAlertBox, 'success', '✅ Tìm thấy chuyến đang chờ Tally (' + trip.MaChuyen + '). Nhập trọng lượng hàng bên dưới.');
+      setAlertBox(el.opAlertBox, 'success', 'Tìm thấy chuyến đang chờ Tally (' + trip.MaChuyen + '). Nhập trọng lượng hàng bên dưới.');
       el.opTallyControls.classList.remove('hidden');
       el.btnOpTallySubmit.disabled = false;
       el.opTallyWeightValue.value = '';
@@ -1702,14 +1710,14 @@
     el.opTallyHighlight.classList.add('hidden');
 
     if (trip && trip.TrangThai === STATUS_TRIP.WEIGHED) {
-      setAlertBox(el.opAlertBox, 'success', '✅ ĐÃ CÂN TALLY CHỜ RA — Đối chiếu trọng lượng và xác nhận cho xe ra cổng.');
+      setAlertBox(el.opAlertBox, 'success', 'ĐÃ CÂN TALLY CHỜ RA — Đối chiếu trọng lượng và xác nhận cho xe ra cổng.');
       el.opTallyHighlight.classList.remove('hidden');
       el.opWeightDisplay.textContent = trip.TrongLuongHang || '-';
       el.opTallyMeta.textContent = 'Thời gian Tally: ' + (trip.ThoiGianTally || '-') + (trip.GhiChuTally ? ' • ' + trip.GhiChuTally : '');
       el.opSecurityOutSection.classList.remove('hidden');
     } else if (trip && trip.TrangThai === STATUS_TRIP.IN_PORT) {
       playBeep('alert');
-      setAlertBox(el.opAlertBox, 'warning', '⚠️ XE ĐANG TRONG CẢNG (' + trip.MaChuyen + ') — Chưa cân Tally. Nếu xe không lấy hàng ra về luôn, tích xác nhận bên dưới để cho ra cổng.');
+      setAlertBox(el.opAlertBox, 'warning', 'XE ĐANG TRONG CẢNG (' + trip.MaChuyen + ') — Chưa cân Tally. Nếu xe không lấy hàng ra về luôn, tích xác nhận bên dưới để cho ra cổng.');
       el.opSecurityOutSection.classList.remove('hidden');
       el.opGateOutForceBox.classList.remove('hidden');
       if (!res.isLocked && !res.isExpired) {
@@ -1720,12 +1728,12 @@
       el.opSecurityInSection.classList.remove('hidden');
       if (res.isLocked) {
         playBeep('alert');
-        setAlertBox(el.opAlertBox, 'danger', '⛔ HỒ SƠ XE ĐANG BỊ KHÓA! Không cho phép vào cảng.');
+        setAlertBox(el.opAlertBox, 'danger', 'HỒ SƠ XE ĐANG BỊ KHÓA! Không cho phép vào cảng.');
       } else if (res.isExpired) {
         playBeep('alert');
-        setAlertBox(el.opAlertBox, 'danger', '⛔ HẾT HẠN VÀO CẢNG (Hạn: ' + v.NgayHetHan + ')! Có thể sửa ngày hết hạn rồi lưu hồ sơ để gia hạn.');
+        setAlertBox(el.opAlertBox, 'danger', 'HẾT HẠN VÀO CẢNG (Hạn: ' + v.NgayHetHan + ')! Có thể sửa ngày hết hạn rồi lưu hồ sơ để gia hạn.');
       } else {
-        setAlertBox(el.opAlertBox, 'success', '✅ HỒ SƠ HỢP LỆ — Xe đang ngoài cảng, sẵn sàng cho vào cảng.');
+        setAlertBox(el.opAlertBox, 'success', 'HỒ SƠ HỢP LỆ — Xe đang ngoài cảng, sẵn sàng cho vào cảng.');
       }
     }
     updateGateInConfirmState();
@@ -1778,7 +1786,7 @@
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Cập nhật hồ sơ xe thất bại.');
         playBeep('success');
-        showToast('✅ Đã lưu chỉnh sửa hồ sơ xe ' + ctx.vehicle.ID_XE, 'success');
+        showToast('Đã lưu chỉnh sửa hồ sơ xe ' + ctx.vehicle.ID_XE, 'success');
         el.opQuickEditBox.classList.add('hidden');
         loadSummary(false);
         return apiGet('getVehicle', { idXe: ctx.vehicle.ID_XE });
@@ -1815,7 +1823,7 @@
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-in thất bại.');
         playBeep('success');
-        showToast('✅ Đã cho xe ' + ctx.vehicle.ID_XE + ' vào cảng!', 'success');
+        showToast('Đã cho xe ' + ctx.vehicle.ID_XE + ' vào cảng!', 'success');
         clearOperationPanel();
         el.mainCodeInput.value = '';
         loadSummary(false);
@@ -1888,7 +1896,7 @@
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-out thất bại.');
         playBeep('success');
-        showToast('🚧 Xe ' + res.trip.ID_XE + ' đã ra cổng lúc ' + res.trip.ThoiGianRa, 'success');
+        showToast('Xe ' + res.trip.ID_XE + ' đã ra cổng lúc ' + res.trip.ThoiGianRa, 'success');
         clearOperationPanel();
         el.mainCodeInput.value = '';
         loadSummary(false);
@@ -2451,8 +2459,9 @@
   }
 
   function setAlertBox(box, type, msg) {
+    var icon = SVG_ICONS[type] || SVG_ICONS.info;
     box.className = 'alert alert-' + type;
-    box.textContent = msg;
+    box.innerHTML = icon + '<span>' + escapeHtml(msg) + '</span>';
     box.classList.remove('hidden');
   }
 
@@ -2466,9 +2475,12 @@
   }
 
   function showToast(msg, type) {
+    var t = type || 'info';
+    var toastType = t === 'error' ? 'danger' : t;
+    var icon = SVG_ICONS[toastType] || SVG_ICONS.info;
     var toast = document.createElement('div');
-    toast.className = 'toast toast-' + (type || 'info');
-    toast.textContent = msg;
+    toast.className = 'toast toast-' + t;
+    toast.innerHTML = icon + '<span>' + escapeHtml(msg) + '</span>';
     el.toastContainer.appendChild(toast);
     setTimeout(function () { toast.remove(); }, 4200);
   }
