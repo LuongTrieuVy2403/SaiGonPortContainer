@@ -19,12 +19,12 @@
   };
 
   var DEPT_META = {
-    GATE_IN: {
-      label: 'Bảo vệ Cổng Vào',
-      panelTitle: 'Quét QR & Kiểm soát Cổng Vào',
-      panelSub: 'Quét mã QR phiếu xe hoặc nhập ID_XE để kiểm tra hạn & cho vào cảng',
-      quickTitle: 'Hồ sơ xe đăng ký gần đây',
-      quickSub: 'Chọn nhanh để kiểm tra vào cảng hoặc in lại mã QR'
+    BAO_VE: {
+      label: 'Bảo vệ',
+      panelTitle: 'Quét QR & Kiểm soát Ra / Vào (Bảo vệ)',
+      panelSub: 'Quét mã QR phiếu xe để xem đủ thông tin, chỉnh sửa hồ sơ, cho xe vào cảng hoặc cho xe ra cổng',
+      quickTitle: 'Điều hành nhanh (Cho ra & Hồ sơ xe)',
+      quickSub: 'Xe đã cân Tally chờ ra cổng và hồ sơ xe đăng ký gần đây'
     },
     TALLY: {
       label: 'Tally Cầu Cảng',
@@ -32,13 +32,6 @@
       panelSub: 'Quét mã QR xe đang trong cảng và nhập trọng lượng hàng đã nhận',
       quickTitle: 'Xe chờ Tally cân hàng (Đang trong cảng)',
       quickSub: 'Bấm chọn xe để nhập trọng lượng hàng đã nhận'
-    },
-    GATE_OUT: {
-      label: 'Bảo vệ Cổng Ra',
-      panelTitle: 'Quét QR & Kiểm soát Cổng Ra',
-      panelSub: 'Quét mã QR để đối chiếu trọng lượng Tally và xác nhận cho xe ra cổng',
-      quickTitle: 'Cho ra nhanh (Đã cân Tally chờ ra)',
-      quickSub: 'Xe đã hoàn tất Tally và sẵn sàng qua cổng ra'
     },
     ADMIN: {
       label: 'Quản trị Cảng'
@@ -71,7 +64,7 @@
   var state = {
     apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL,
     currentUser: loadStoredUser(),
-    adminViewRole: 'GATE_IN',
+    adminViewRole: 'BAO_VE',
     activeTab: 'live',
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
     sidebarCollapsed: localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED) === 'true',
@@ -98,10 +91,23 @@
 
   var el = {};
 
+  function normalizeRole(role) {
+    var r = normalizeCode(role);
+    if (r === 'GATE_IN' || r === 'GATE_OUT' || r === 'SECURITY' || r === 'BAO_VE') {
+      return 'BAO_VE';
+    }
+    return r;
+  }
+
   function loadStoredUser() {
     try {
       var raw = localStorage.getItem(STORAGE_KEYS.USER);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.BoPhan) {
+        parsed.BoPhan = normalizeRole(parsed.BoPhan);
+      }
+      return parsed;
     } catch (e) {
       return null;
     }
@@ -109,8 +115,8 @@
 
   function getEffectiveRole() {
     if (!state.currentUser) return '';
-    if (state.currentUser.BoPhan === 'ADMIN') return state.adminViewRole || 'GATE_IN';
-    return state.currentUser.BoPhan;
+    if (state.currentUser.BoPhan === 'ADMIN') return normalizeRole(state.adminViewRole || 'BAO_VE');
+    return normalizeRole(state.currentUser.BoPhan);
   }
 
   function isAdmin() {
@@ -142,6 +148,7 @@
     el.driverCardInfoGrid = document.getElementById('driverCardInfoGrid');
     el.driverCardExpiryBox = document.getElementById('driverCardExpiryBox');
     el.driverCardExpiry = document.getElementById('driverCardExpiry');
+    el.driverFullProfileGrid = document.getElementById('driverFullProfileGrid');
     el.driverLogsSubtitle = document.getElementById('driverLogsSubtitle');
     el.driverLogsTableBody = document.getElementById('driverLogsTableBody');
     el.driverStatsGrid = document.getElementById('driverStatsGrid');
@@ -183,13 +190,33 @@
     el.opTallyMeta = document.getElementById('opTallyMeta');
     el.opVehicleGrid = document.getElementById('opVehicleGrid');
 
-    el.opGateInControls = document.getElementById('opGateInControls');
+    el.opSecurityControls = document.getElementById('opSecurityControls');
     el.opQuickEditBox = document.getElementById('opQuickEditBox');
     el.qeBienSoDauKeo = document.getElementById('qeBienSoDauKeo');
     el.qeBienSoRomooc = document.getElementById('qeBienSoRomooc');
     el.qeTenTaiXe = document.getElementById('qeTenTaiXe');
+    el.qeSoGPLX = document.getElementById('qeSoGPLX');
+    el.qeTenPhuXe = document.getElementById('qeTenPhuXe');
+    el.qeCCCDPhuXe = document.getElementById('qeCCCDPhuXe');
+    el.qeTenDoanXe = document.getElementById('qeTenDoanXe');
     el.qeLoaiHang = document.getElementById('qeLoaiHang');
+    el.qeNgayVao = document.getElementById('qeNgayVao');
+    el.qeNgayHetHan = document.getElementById('qeNgayHetHan');
+    el.qeTrangThaiHoso = document.getElementById('qeTrangThaiHoso');
+    el.qeNhanVienNhapLieu = document.getElementById('qeNhanVienNhapLieu');
+    el.qeSeri = document.getElementById('qeSeri');
+    el.qeSeriRomooc = document.getElementById('qeSeriRomooc');
+    el.qeKhoiLuongHangHoa = document.getElementById('qeKhoiLuongHangHoa');
+    el.qeKhoiLuongHangHoaRomooc = document.getElementById('qeKhoiLuongHangHoaRomooc');
+    el.qeKhoiLuongBanThan = document.getElementById('qeKhoiLuongBanThan');
+    el.qeKhoiLuongBanThanRomooc = document.getElementById('qeKhoiLuongBanThanRomooc');
+    el.qeKhoiLuongHangHoaDuocPhepChuyenCho = document.getElementById('qeKhoiLuongHangHoaDuocPhepChuyenCho');
+    el.qeKhoiLuongHangHoaXepLenXe = document.getElementById('qeKhoiLuongHangHoaXepLenXe');
+    el.qeGhiChu = document.getElementById('qeGhiChu');
     el.qeSyncProfile = document.getElementById('qeSyncProfile');
+    el.btnOpSaveVehicleEdit = document.getElementById('btnOpSaveVehicleEdit');
+
+    el.opSecurityInSection = document.getElementById('opSecurityInSection');
     el.opGateInForceBox = document.getElementById('opGateInForceBox');
     el.chkForceCheckIn = document.getElementById('chkForceCheckIn');
     el.btnOpGateInConfirm = document.getElementById('btnOpGateInConfirm');
@@ -204,7 +231,7 @@
     el.opTallySuccessBanner = document.getElementById('opTallySuccessBanner');
     el.opTallySuccessDetail = document.getElementById('opTallySuccessDetail');
 
-    el.opGateOutControls = document.getElementById('opGateOutControls');
+    el.opSecurityOutSection = document.getElementById('opSecurityOutSection');
     el.btnOpGateOutConfirm = document.getElementById('btnOpGateOutConfirm');
 
     el.quickListTitle = document.getElementById('quickListTitle');
@@ -245,6 +272,16 @@
     el.regLoaiHang = document.getElementById('regLoaiHang');
     el.regNgayVao = document.getElementById('regNgayVao');
     el.regNgayHetHan = document.getElementById('regNgayHetHan');
+    el.regNhanVienNhapLieu = document.getElementById('regNhanVienNhapLieu');
+    el.regSeri = document.getElementById('regSeri');
+    el.regSeriRomooc = document.getElementById('regSeriRomooc');
+    el.regKhoiLuongHangHoa = document.getElementById('regKhoiLuongHangHoa');
+    el.regKhoiLuongHangHoaRomooc = document.getElementById('regKhoiLuongHangHoaRomooc');
+    el.regKhoiLuongBanThan = document.getElementById('regKhoiLuongBanThan');
+    el.regKhoiLuongBanThanRomooc = document.getElementById('regKhoiLuongBanThanRomooc');
+    el.regKhoiLuongHangHoaDuocPhepChuyenCho = document.getElementById('regKhoiLuongHangHoaDuocPhepChuyenCho');
+    el.regKhoiLuongHangHoaXepLenXe = document.getElementById('regKhoiLuongHangHoaXepLenXe');
+    el.regGhiChu = document.getElementById('regGhiChu');
     el.btnRegisterSubmit = document.getElementById('btnRegisterSubmit');
 
     el.qrResultCard = document.getElementById('qrResultCard');
@@ -255,6 +292,7 @@
     el.qrDisplayDriver = document.getElementById('qrDisplayDriver');
     el.qrDisplayCargo = document.getElementById('qrDisplayCargo');
     el.qrDisplayExpiry = document.getElementById('qrDisplayExpiry');
+    el.qrDisplayExtraMeta = document.getElementById('qrDisplayExtraMeta');
 
     el.scannerModal = document.getElementById('scannerModal');
     el.scannerStatusText = document.getElementById('scannerStatusText');
@@ -385,6 +423,7 @@
     document.getElementById('btnOpQuickEdit').addEventListener('click', function () {
       el.opQuickEditBox.classList.toggle('hidden');
     });
+    el.btnOpSaveVehicleEdit.addEventListener('click', submitSaveVehicleEdit);
     el.chkForceCheckIn.addEventListener('change', updateGateInConfirmState);
     el.btnOpGateInConfirm.addEventListener('click', submitGateInCheckIn);
 
@@ -408,6 +447,9 @@
 
     el.btnOpenRegisterModal.addEventListener('click', function () {
       el.qrResultCard.classList.add('hidden');
+      if (el.regNhanVienNhapLieu && !el.regNhanVienNhapLieu.value.trim() && state.currentUser) {
+        el.regNhanVienNhapLieu.value = state.currentUser.HoTen || state.currentUser.TenDangNhap || '';
+      }
       el.registerModal.classList.remove('hidden');
     });
     document.getElementById('btnCloseRegisterModal').addEventListener('click', function () {
@@ -520,6 +562,7 @@
         if (!res.success || !res.user) {
           throw new Error(res.error || 'Đăng nhập thất bại.');
         }
+        res.user.BoPhan = normalizeRole(res.user.BoPhan);
         state.currentUser = res.user;
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.user));
         el.loginPassword.value = '';
@@ -633,7 +676,7 @@
     }
 
     if (isAdmin()) {
-      el.adminViewSwitch.value = state.adminViewRole;
+      el.adminViewSwitch.value = normalizeRole(state.adminViewRole || 'BAO_VE');
       loadUsersList();
     }
 
@@ -649,13 +692,13 @@
       return;
     }
     var role = getEffectiveRole();
-    var meta = DEPT_META[role] || DEPT_META.GATE_IN;
+    var meta = DEPT_META[role] || DEPT_META.BAO_VE;
 
     el.scanPanelTitle.textContent = meta.panelTitle;
     el.scanPanelSubtitle.textContent = meta.panelSub;
     el.quickListTitle.textContent = meta.quickTitle;
     el.quickListSubtitle.textContent = meta.quickSub;
-    el.btnOpenRegisterModal.classList.toggle('hidden', role !== 'GATE_IN');
+    el.btnOpenRegisterModal.classList.toggle('hidden', role !== 'BAO_VE');
   }
 
   function switchNavTab(tabName) {
@@ -878,15 +921,22 @@
       el.quickSampleChips.innerHTML = chips.map(function (t) {
         return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(t.ID_XE) + '">' + escapeHtml(t.ID_XE) + ' (' + escapeHtml(t.BienSoDauKeo) + ')</button>';
       }).join('') || '<span class="muted">Không có xe chờ Tally</span>';
-    } else if (role === 'GATE_OUT') {
-      chips = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.WEIGHED; }).slice(0, 4);
-      el.quickSampleChips.innerHTML = chips.map(function (t) {
-        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(t.ID_XE) + '">' + escapeHtml(t.ID_XE) + ' (' + escapeHtml(t.TrongLuongHang) + ')</button>';
-      }).join('') || '<span class="muted">Chưa có xe chờ ra</span>';
     } else {
-      chips = vehicles.slice(0, 4);
-      el.quickSampleChips.innerHTML = chips.map(function (v) {
-        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(v.ID_XE) + '">' + escapeHtml(v.ID_XE) + ' (' + escapeHtml(v.BienSoDauKeo) + ')</button>';
+      var readyExitChips = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.WEIGHED; }).slice(0, 2);
+      var seenChip = {};
+      var combined = [];
+      readyExitChips.forEach(function (t) {
+        seenChip[t.ID_XE] = true;
+        combined.push({ id: t.ID_XE, note: 'Ra: ' + (t.TrongLuongHang || t.BienSoDauKeo) });
+      });
+      vehicles.forEach(function (v) {
+        if (combined.length < 4 && !seenChip[v.ID_XE]) {
+          seenChip[v.ID_XE] = true;
+          combined.push({ id: v.ID_XE, note: v.BienSoDauKeo });
+        }
+      });
+      el.quickSampleChips.innerHTML = combined.map(function (item) {
+        return '<button type="button" class="chip-btn" data-pick-id="' + escapeHtml(item.id) + '">' + escapeHtml(item.id) + ' (' + escapeHtml(item.note) + ')</button>';
       }).join('') || '<span class="muted">Chưa có xe đăng ký</span>';
     }
 
@@ -896,33 +946,7 @@
       });
     });
 
-    if (role === 'GATE_OUT') {
-      var readyOut = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.WEIGHED; });
-      if (readyOut.length === 0) {
-        el.quickActionList.innerHTML = '<p class="muted">Hiện chưa có xe nào đã cân Tally chờ ra cổng.</p>';
-        return;
-      }
-      el.quickActionList.innerHTML = readyOut.slice(0, 6).map(function (t) {
-        return (
-          '<div class="quick-row">' +
-          '<div class="quick-row-left">' +
-          '<span class="avatar-circle av-green">RA</span>' +
-          '<div>' +
-          '<div class="quick-row-title">' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.TenTaiXe) + '</div>' +
-          '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Tally: <strong>' + escapeHtml(t.TrongLuongHang) + '</strong></div>' +
-          '</div>' +
-          '</div>' +
-          '<button type="button" class="btn btn-outline btn-sm" data-quick-out="' + escapeHtml(t.ID_XE) + '" data-quick-trip="' + escapeHtml(t.MaChuyen) + '">Cho ra</button>' +
-          '</div>'
-        );
-      }).join('');
-
-      el.quickActionList.querySelectorAll('[data-quick-out]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          quickCheckOutFromList(btn.getAttribute('data-quick-out'), btn.getAttribute('data-quick-trip'));
-        });
-      });
-    } else if (role === 'TALLY') {
+    if (role === 'TALLY') {
       var waitTally = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.IN_PORT; });
       if (waitTally.length === 0) {
         el.quickActionList.innerHTML = '<p class="muted">Hiện không có xe nào đang chờ Tally.</p>';
@@ -949,28 +973,63 @@
         });
       });
     } else {
-      if (vehicles.length === 0) {
+      var readyOut = active.filter(function (t) { return t.TrangThai === STATUS_TRIP.WEIGHED; });
+      var htmlBlocks = [];
+
+      if (readyOut.length > 0) {
+        htmlBlocks.push('<div class="quick-group-title">Đã cân Tally • Sẵn sàng ra cổng (' + readyOut.length + ')</div>');
+        htmlBlocks.push(readyOut.slice(0, 4).map(function (t) {
+          return (
+            '<div class="quick-row">' +
+            '<div class="quick-row-left">' +
+            '<span class="avatar-circle av-green">RA</span>' +
+            '<div>' +
+            '<div class="quick-row-title">' + escapeHtml(t.BienSoDauKeo) + ' • ' + escapeHtml(t.TenTaiXe) + '</div>' +
+            '<div class="quick-row-sub">' + escapeHtml(t.ID_XE) + ' • ' + escapeHtml(t.LoaiHang) + ' • Tally: <strong>' + escapeHtml(t.TrongLuongHang) + '</strong></div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="btn-row">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-pick-id="' + escapeHtml(t.ID_XE) + '">Chi tiết</button>' +
+            '<button type="button" class="btn btn-success btn-sm" data-quick-out="' + escapeHtml(t.ID_XE) + '" data-quick-trip="' + escapeHtml(t.MaChuyen) + '">Cho ra</button>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join(''));
+      }
+
+      if (vehicles.length > 0) {
+        htmlBlocks.push('<div class="quick-group-title">Hồ sơ xe đăng ký gần đây</div>');
+        htmlBlocks.push(vehicles.slice(0, 5).map(function (v) {
+          return (
+            '<div class="quick-row">' +
+            '<div class="quick-row-left">' +
+            '<span class="avatar-circle">XE</span>' +
+            '<div>' +
+            '<div class="quick-row-title">' + escapeHtml(v.BienSoDauKeo) + ' • ' + escapeHtml(v.TenTaiXe) + '</div>' +
+            '<div class="quick-row-sub">' + escapeHtml(v.ID_XE) + ' • ' + escapeHtml(v.LoaiHang) + ' • Hạn ' + escapeHtml(v.NgayHetHan) + '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="btn-row">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-pick-id="' + escapeHtml(v.ID_XE) + '">Kiểm tra</button>' +
+            '<button type="button" class="btn btn-outline-primary btn-sm" data-show-qr="' + escapeHtml(v.ID_XE) + '">QR</button>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join(''));
+      }
+
+      if (htmlBlocks.length === 0) {
         el.quickActionList.innerHTML = '<p class="muted">Chưa có hồ sơ xe nào. Bấm "+ Đăng ký xe & Cấp QR" để tạo.</p>';
         return;
       }
-      el.quickActionList.innerHTML = vehicles.slice(0, 6).map(function (v) {
-        return (
-          '<div class="quick-row">' +
-          '<div class="quick-row-left">' +
-          '<span class="avatar-circle">XE</span>' +
-          '<div>' +
-          '<div class="quick-row-title">' + escapeHtml(v.BienSoDauKeo) + ' • ' + escapeHtml(v.TenTaiXe) + '</div>' +
-          '<div class="quick-row-sub">' + escapeHtml(v.ID_XE) + ' • ' + escapeHtml(v.LoaiHang) + ' • Hạn ' + escapeHtml(v.NgayHetHan) + '</div>' +
-          '</div>' +
-          '</div>' +
-          '<div class="btn-row">' +
-          '<button type="button" class="btn btn-outline btn-sm" data-pick-id="' + escapeHtml(v.ID_XE) + '">Vào cổng</button>' +
-          '<button type="button" class="btn btn-outline-primary btn-sm" data-show-qr="' + escapeHtml(v.ID_XE) + '">QR</button>' +
-          '</div>' +
-          '</div>'
-        );
-      }).join('');
 
+      el.quickActionList.innerHTML = htmlBlocks.join('');
+
+      el.quickActionList.querySelectorAll('[data-quick-out]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          quickCheckOutFromList(btn.getAttribute('data-quick-out'), btn.getAttribute('data-quick-trip'));
+        });
+      });
       el.quickActionList.querySelectorAll('[data-pick-id]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           lookupVehicleForCurrentRole(btn.getAttribute('data-pick-id'));
@@ -1036,7 +1095,9 @@
       var badge = t.TrangThai === STATUS_TRIP.WEIGHED
         ? '<span class="badge badge-success">ĐÃ CÂN CHỜ RA</span>'
         : '<span class="badge badge-warning">ĐANG TRONG CẢNG</span>';
-      var actionLabel = role === 'TALLY' ? 'Cân Tally' : (role === 'GATE_OUT' ? 'Kiểm tra ra' : 'Xem');
+      var actionLabel = role === 'TALLY'
+        ? 'Cân Tally'
+        : (t.TrangThai === STATUS_TRIP.WEIGHED ? 'Cho ra / Xem' : 'Xem / Sửa');
       return (
         '<tr>' +
         '<td><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
@@ -1061,7 +1122,7 @@
 
   function renderVehiclesTable(vehicles) {
     var list = vehicles || [];
-    var canShowQr = (getEffectiveRole() === 'GATE_IN');
+    var isSecurity = (getEffectiveRole() === 'BAO_VE');
     if (list.length === 0) {
       el.vehiclesTableBody.innerHTML = '<tr><td colspan="8" class="muted">Chưa có dữ liệu xe.</td></tr>';
       return;
@@ -1073,17 +1134,20 @@
         : '<span class="badge badge-danger">' + escapeHtml(v.TrangThaiHoso) + '</span>';
       return (
         '<tr>' +
-        '<td><strong>' + escapeHtml(v.ID_XE) + '</strong></td>' +
+        '<td><strong>' + escapeHtml(v.ID_XE) + '</strong>' + (v.Seri ? '<br/><small class="muted">Seri: ' + escapeHtml(v.Seri) + '</small>' : '') + '</td>' +
         '<td>' + escapeHtml(v.BienSoDauKeo) + (v.BienSoRomooc ? ' / ' + escapeHtml(v.BienSoRomooc) : '') + '</td>' +
         '<td>' + escapeHtml(v.TenTaiXe) + '<br/><small class="muted">' + escapeHtml(v.SoGPLX) + '</small></td>' +
-        '<td>' + escapeHtml(v.TenDoanXe || '-') + '</td>' +
-        '<td>' + escapeHtml(v.LoaiHang) + '</td>' +
+        '<td>' + escapeHtml(v.TenDoanXe || '-') + (v.NhanVienNhapLieu ? '<br/><small class="muted">NV: ' + escapeHtml(v.NhanVienNhapLieu) + '</small>' : '') + '</td>' +
+        '<td>' + escapeHtml(v.LoaiHang) + (v.KhoiLuongHangHoaXepLenXe ? '<br/><small class="muted">Xếp: ' + escapeHtml(v.KhoiLuongHangHoaXepLenXe) + '</small>' : '') + '</td>' +
         '<td>' + escapeHtml(v.NgayHetHan) + '</td>' +
         '<td>' + badge + '</td>' +
         '<td>' +
-        (canShowQr
-          ? '<button type="button" class="btn btn-outline-primary btn-sm" data-dir-qr="' + escapeHtml(v.ID_XE) + '">Mã QR</button>'
+        '<div class="btn-row">' +
+        (isSecurity
+          ? '<button type="button" class="btn btn-outline btn-sm" data-dir-edit="' + escapeHtml(v.ID_XE) + '">Xem / Sửa</button>' +
+            '<button type="button" class="btn btn-outline-primary btn-sm" data-dir-qr="' + escapeHtml(v.ID_XE) + '">Mã QR</button>'
           : '<button type="button" class="btn btn-outline btn-sm" data-dir-pick="' + escapeHtml(v.ID_XE) + '">Tra cứu</button>') +
+        '</div>' +
         '</td>' +
         '</tr>'
       );
@@ -1092,6 +1156,12 @@
     el.vehiclesTableBody.querySelectorAll('[data-dir-qr]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         openVehicleQrModal(btn.getAttribute('data-dir-qr'));
+      });
+    });
+    el.vehiclesTableBody.querySelectorAll('[data-dir-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchNavTab('live');
+        lookupVehicleForCurrentRole(btn.getAttribute('data-dir-edit'), false, true);
       });
     });
     el.vehiclesTableBody.querySelectorAll('[data-dir-pick]').forEach(function (btn) {
@@ -1351,13 +1421,13 @@
     if (p.isLocked) {
       el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-danger">⛔ HỒ SƠ XE ĐANG BỊ KHÓA — Vui lòng liên hệ Ban điều hành cảng.</div>';
     } else if (p.isExpired) {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-danger">⛔ THẺ ĐÃ HẾT HẠN VÀO CẢNG (Hạn: ' + escapeHtml(v.NgayHetHan) + ') — Vui lòng gia hạn tại Cổng Vào.</div>';
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-danger">⛔ THẺ ĐÃ HẾT HẠN VÀO CẢNG (Hạn: ' + escapeHtml(v.NgayHetHan) + ') — Vui lòng gia hạn tại quầy Bảo vệ.</div>';
     } else if (trip && trip.TrangThai === STATUS_TRIP.WEIGHED) {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">✅ ĐÃ CÂN TALLY (' + escapeHtml(trip.TrongLuongHang) + ') — Xe có thể xuất trình thẻ QR qua Cổng Ra.</div>';
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">✅ ĐÃ CÂN TALLY (' + escapeHtml(trip.TrongLuongHang) + ') — Xe có thể xuất trình thẻ QR cho Bảo vệ để ra cổng.</div>';
     } else if (trip && trip.TrangThai === STATUS_TRIP.IN_PORT) {
       el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-warning">⚖️ XE ĐANG TRONG CẢNG — Đang chờ cập nhật trọng lượng Tally (Vào lúc ' + escapeHtml(trip.ThoiGianVao) + ').</div>';
     } else {
-      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">🪪 THẺ HỢP LỆ — Xuất trình mã QR bên dưới tại Cổng Vào để nhận chuyến mới.</div>';
+      el.driverLiveStatusBanner.innerHTML = '<div class="alert alert-success">🪪 THẺ HỢP LỆ — Xuất trình mã QR bên dưới cho Bảo vệ để nhận chuyến mới.</div>';
     }
 
     // 2. Thẻ điện tử QR (chỉ vẽ lại QR khi đổi ID_XE để tránh nháy khi polling 1s)
@@ -1392,6 +1462,9 @@
 
     el.driverCardExpiry.textContent = v.NgayHetHan || '-';
     el.driverCardExpiryBox.classList.toggle('expired', Boolean(p.isExpired || p.isLocked));
+    if (el.driverFullProfileGrid) {
+      el.driverFullProfileGrid.innerHTML = buildInfoGrid(getVehicleDetailPairs(v, trip));
+    }
 
     // 3. Nhật ký cá nhân
     el.driverLogsSubtitle.textContent = 'Lịch sử ra vào của xe ' + v.BienSoDauKeo + ' (' + v.ID_XE + ')';
@@ -1442,18 +1515,112 @@
   // ==========================================================================
   // VEHICLE LOOKUP & ROLE WORKFLOWS
   // ==========================================================================
+  function getVehicleDetailPairs(v, trip) {
+    var tractor = (trip && trip.BienSoDauKeo) ? trip.BienSoDauKeo : v.BienSoDauKeo;
+    var trailer = (trip && trip.BienSoRomooc !== undefined && trip.BienSoRomooc !== '') ? trip.BienSoRomooc : v.BienSoRomooc;
+    var driver = (trip && trip.TenTaiXe) ? trip.TenTaiXe : v.TenTaiXe;
+    var cargo = (trip && trip.LoaiHang) ? trip.LoaiHang : v.LoaiHang;
+
+    var pairs = [
+      ['ID_XE', v.ID_XE],
+      ['Trạng thái hồ sơ', v.TrangThaiHoso],
+      ['Ngày vào lần đầu', v.NgayVao],
+      ['Ngày hết hạn vào cảng', v.NgayHetHan],
+      ['Nhân viên nhập liệu', v.NhanVienNhapLieu],
+      ['Biển số đầu kéo', tractor],
+      ['Biển số sơ-mi rơ-moóc', trailer],
+      ['Seri', v.Seri],
+      ['Seri-Rơ mooc', v.SeriRomooc],
+      ['Họ tên tài xế', driver],
+      ['Số GPLX', v.SoGPLX],
+      ['Họ tên phụ xe', v.TenPhuXe],
+      ['CCCD phụ xe', v.CCCDPhuXe],
+      ['Tên đoàn xe / Đơn vị', v.TenDoanXe],
+      ['Loại hàng', cargo],
+      ['Khối lượng hàng hóa', v.KhoiLuongHangHoa],
+      ['Khối lượng hàng hóa-Rơ mooc', v.KhoiLuongHangHoaRomooc],
+      ['Khối lượng bản thân', v.KhoiLuongBanThan],
+      ['Khối lượng bản thân-Rơ mooc', v.KhoiLuongBanThanRomooc],
+      ['KL hàng được phép chuyên chở', v.KhoiLuongHangHoaDuocPhepChuyenCho],
+      ['KL hàng hóa xếp lên xe', v.KhoiLuongHangHoaXepLenXe]
+    ];
+
+    if (trip) {
+      pairs.push(['Mã chuyến hiện tại', trip.MaChuyen]);
+      pairs.push(['Trạng thái chuyến', trip.TrangThai]);
+      pairs.push(['Giờ vào cổng', trip.ThoiGianVao]);
+      if (trip.ThoiGianTally) pairs.push(['Giờ Tally', trip.ThoiGianTally]);
+      if (trip.TrongLuongHang) pairs.push(['Trọng lượng Tally', trip.TrongLuongHang]);
+      if (trip.GhiChuTally) pairs.push(['Ghi chú Tally', trip.GhiChuTally]);
+    }
+
+    pairs.push(['Ghi chú', v.GhiChu, true]);
+    return pairs;
+  }
+
+  function populateQuickEditForm(v) {
+    el.qeBienSoDauKeo.value = v.BienSoDauKeo || '';
+    el.qeBienSoRomooc.value = v.BienSoRomooc || '';
+    el.qeTenTaiXe.value = v.TenTaiXe || '';
+    el.qeSoGPLX.value = v.SoGPLX || '';
+    el.qeTenPhuXe.value = v.TenPhuXe || '';
+    el.qeCCCDPhuXe.value = v.CCCDPhuXe || '';
+    el.qeTenDoanXe.value = v.TenDoanXe || '';
+    el.qeLoaiHang.value = v.LoaiHang || '';
+    el.qeNgayVao.value = v.NgayVao || '';
+    el.qeNgayHetHan.value = v.NgayHetHan || '';
+    el.qeTrangThaiHoso.value = (v.TrangThaiHoso === 'Khóa') ? 'Khóa' : 'Hợp lệ';
+    el.qeNhanVienNhapLieu.value = v.NhanVienNhapLieu || '';
+    el.qeSeri.value = v.Seri || '';
+    el.qeSeriRomooc.value = v.SeriRomooc || '';
+    el.qeKhoiLuongHangHoa.value = v.KhoiLuongHangHoa || '';
+    el.qeKhoiLuongHangHoaRomooc.value = v.KhoiLuongHangHoaRomooc || '';
+    el.qeKhoiLuongBanThan.value = v.KhoiLuongBanThan || '';
+    el.qeKhoiLuongBanThanRomooc.value = v.KhoiLuongBanThanRomooc || '';
+    el.qeKhoiLuongHangHoaDuocPhepChuyenCho.value = v.KhoiLuongHangHoaDuocPhepChuyenCho || '';
+    el.qeKhoiLuongHangHoaXepLenXe.value = v.KhoiLuongHangHoaXepLenXe || '';
+    el.qeGhiChu.value = v.GhiChu || '';
+  }
+
+  function collectQuickEditFormPayload() {
+    return {
+      BienSoDauKeo: el.qeBienSoDauKeo.value.trim().toUpperCase(),
+      BienSoRomooc: el.qeBienSoRomooc.value.trim().toUpperCase(),
+      TenTaiXe: el.qeTenTaiXe.value.trim(),
+      SoGPLX: el.qeSoGPLX.value.trim(),
+      TenPhuXe: el.qeTenPhuXe.value.trim(),
+      CCCDPhuXe: el.qeCCCDPhuXe.value.trim(),
+      TenDoanXe: el.qeTenDoanXe.value.trim(),
+      LoaiHang: el.qeLoaiHang.value.trim(),
+      NgayVao: el.qeNgayVao.value,
+      NgayHetHan: el.qeNgayHetHan.value,
+      TrangThaiHoso: el.qeTrangThaiHoso.value,
+      NhanVienNhapLieu: el.qeNhanVienNhapLieu.value.trim(),
+      Seri: el.qeSeri.value.trim(),
+      SeriRomooc: el.qeSeriRomooc.value.trim(),
+      KhoiLuongHangHoa: el.qeKhoiLuongHangHoa.value.trim(),
+      KhoiLuongHangHoaRomooc: el.qeKhoiLuongHangHoaRomooc.value.trim(),
+      KhoiLuongBanThan: el.qeKhoiLuongBanThan.value.trim(),
+      KhoiLuongBanThanRomooc: el.qeKhoiLuongBanThanRomooc.value.trim(),
+      KhoiLuongHangHoaDuocPhepChuyenCho: el.qeKhoiLuongHangHoaDuocPhepChuyenCho.value.trim(),
+      KhoiLuongHangHoaXepLenXe: el.qeKhoiLuongHangHoaXepLenXe.value.trim(),
+      GhiChu: el.qeGhiChu.value.trim()
+    };
+  }
+
   function clearOperationPanel() {
     state.opContext = null;
     el.operationResultArea.classList.add('hidden');
     el.opTallySuccessBanner.classList.add('hidden');
-    el.opGateInControls.classList.add('hidden');
+    el.opSecurityControls.classList.add('hidden');
+    el.opSecurityInSection.classList.add('hidden');
+    el.opSecurityOutSection.classList.add('hidden');
     el.opTallyControls.classList.add('hidden');
-    el.opGateOutControls.classList.add('hidden');
     el.opTallyHighlight.classList.add('hidden');
     el.opQuickEditBox.classList.add('hidden');
   }
 
-  function lookupVehicleForCurrentRole(rawId, silent) {
+  function lookupVehicleForCurrentRole(rawId, silent, openEditAfter) {
     var idXe = normalizeCode(rawId);
     if (!idXe) {
       if (!silent) showToast('Vui lòng quét QR hoặc nhập mã ID_XE.', 'warning');
@@ -1472,6 +1639,10 @@
         if (silent) clearOperationPanel();
         state.opContext = res;
         renderOperationForRole(res);
+        if (openEditAfter && getEffectiveRole() === 'BAO_VE') {
+          el.opQuickEditBox.classList.remove('hidden');
+          el.opQuickEditBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       })
       .catch(function (err) {
         if (!silent) showToast(err.message, 'error');
@@ -1487,48 +1658,9 @@
     var trip = res.activeTrip;
 
     el.operationResultArea.classList.remove('hidden');
+    el.opVehicleGrid.innerHTML = buildInfoGrid(getVehicleDetailPairs(v, trip));
 
-    if (role === 'GATE_IN') {
-      el.opGateInControls.classList.remove('hidden');
-      el.chkForceCheckIn.checked = false;
-      el.qeSyncProfile.checked = false;
-      el.qeBienSoDauKeo.value = v.BienSoDauKeo || '';
-      el.qeBienSoRomooc.value = v.BienSoRomooc || '';
-      el.qeTenTaiXe.value = v.TenTaiXe || '';
-      el.qeLoaiHang.value = v.LoaiHang || '';
-
-      el.opVehicleGrid.innerHTML = buildInfoGrid([
-        ['ID_XE', v.ID_XE],
-        ['Hồ sơ / Hạn', v.TrangThaiHoso + ' (' + v.NgayHetHan + ')'],
-        ['Đầu kéo / Rơ-moóc', v.BienSoDauKeo + (v.BienSoRomooc ? ' / ' + v.BienSoRomooc : '')],
-        ['Tài xế / GPLX', v.TenTaiXe + ' (' + v.SoGPLX + ')'],
-        ['Đoàn xe', v.TenDoanXe || '-'],
-        ['Loại hàng', v.LoaiHang]
-      ]);
-
-      el.opGateInForceBox.classList.add('hidden');
-      if (res.isLocked) {
-        playBeep('alert');
-        setAlertBox(el.opAlertBox, 'danger', '⛔ HỒ SƠ XE ĐANG BỊ KHÓA! Không cho phép vào cảng.');
-      } else if (res.isExpired) {
-        playBeep('alert');
-        setAlertBox(el.opAlertBox, 'danger', '⛔ HẾT HẠN VÀO CẢNG (Hạn: ' + v.NgayHetHan + ')! Chặn check-in.');
-      } else if (trip) {
-        playBeep('alert');
-        setAlertBox(el.opAlertBox, 'warning', '⚠️ CẢNH BÁO: Xe đang có chuyến CHƯA CHECK-OUT (' + trip.MaChuyen + ' • ' + trip.TrangThai + '). Vui lòng kiểm tra!');
-        el.opGateInForceBox.classList.remove('hidden');
-      } else {
-        setAlertBox(el.opAlertBox, 'success', '✅ HỒ SƠ HỢP LỆ - Sẵn sàng cho xe vào cảng.');
-      }
-      updateGateInConfirmState();
-    } else if (role === 'TALLY') {
-      el.opVehicleGrid.innerHTML = buildInfoGrid([
-        ['ID_XE', v.ID_XE],
-        ['Đầu kéo / Rơ-moóc', (trip ? trip.BienSoDauKeo : v.BienSoDauKeo) + (v.BienSoRomooc ? ' / ' + v.BienSoRomooc : '')],
-        ['Tài xế', trip ? trip.TenTaiXe : v.TenTaiXe],
-        ['Giờ vào cổng', trip ? trip.ThoiGianVao : '-']
-      ]);
-
+    if (role === 'TALLY') {
       if (!trip) {
         setAlertBox(el.opAlertBox, 'danger', '⛔ Xe chưa check-in vào cảng (không có chuyến DANG_TRONG_CANG).');
         return;
@@ -1545,41 +1677,48 @@
       el.opTallyCargoEdit.value = trip.LoaiHang || v.LoaiHang || '';
       el.opTallyNotes.value = '';
       el.opTallyWeightValue.focus();
-    } else if (role === 'GATE_OUT') {
-      el.opGateOutControls.classList.remove('hidden');
-      if (!trip) {
-        setAlertBox(el.opAlertBox, 'warning', '⚠️ Xe ' + v.ID_XE + ' hiện không có chuyến nào đang trong cảng.');
-        el.opVehicleGrid.innerHTML = buildInfoGrid([
-          ['ID_XE', v.ID_XE],
-          ['Biển số đầu kéo', v.BienSoDauKeo],
-          ['Tài xế', v.TenTaiXe],
-          ['Chuyến gần nhất', res.latestTrip ? res.latestTrip.TrangThai : 'Chưa có']
-        ]);
-        el.btnOpGateOutConfirm.disabled = true;
-        return;
+      return;
+    }
+
+    // Vai trò Bảo vệ (gộp Cổng Vào & Cổng Ra + Sửa hồ sơ xe)
+    el.opSecurityControls.classList.remove('hidden');
+    el.chkForceCheckIn.checked = false;
+    el.qeSyncProfile.checked = true;
+    populateQuickEditForm(v);
+    el.opGateInForceBox.classList.add('hidden');
+    el.opSecurityInSection.classList.add('hidden');
+    el.opSecurityOutSection.classList.add('hidden');
+    el.opTallyHighlight.classList.add('hidden');
+
+    if (trip && trip.TrangThai === STATUS_TRIP.WEIGHED) {
+      setAlertBox(el.opAlertBox, 'success', '✅ ĐÃ CÂN TALLY CHỜ RA — Đối chiếu trọng lượng và xác nhận cho xe ra cổng.');
+      el.opTallyHighlight.classList.remove('hidden');
+      el.opWeightDisplay.textContent = trip.TrongLuongHang || '-';
+      el.opTallyMeta.textContent = 'Thời gian Tally: ' + (trip.ThoiGianTally || '-') + (trip.GhiChuTally ? ' • ' + trip.GhiChuTally : '');
+      el.opSecurityOutSection.classList.remove('hidden');
+      el.btnOpGateOutConfirm.disabled = false;
+    } else if (trip && trip.TrangThai === STATUS_TRIP.IN_PORT) {
+      playBeep('alert');
+      setAlertBox(el.opAlertBox, 'danger', '⛔ XE ĐANG TRONG CẢNG (' + trip.MaChuyen + ') — CHƯA XÁC NHẬN TRỌNG LƯỢNG TALLY! Chặn ra cổng cho tới khi Tally cân hàng.');
+      el.opSecurityOutSection.classList.remove('hidden');
+      el.btnOpGateOutConfirm.disabled = true;
+      if (!res.isLocked && !res.isExpired) {
+        el.opSecurityInSection.classList.remove('hidden');
+        el.opGateInForceBox.classList.remove('hidden');
       }
-
-      el.opVehicleGrid.innerHTML = buildInfoGrid([
-        ['Mã chuyến', trip.MaChuyen],
-        ['ID_XE', trip.ID_XE],
-        ['Đầu kéo / Rơ-moóc', trip.BienSoDauKeo + (trip.BienSoRomooc ? ' / ' + trip.BienSoRomooc : '')],
-        ['Tài xế', trip.TenTaiXe],
-        ['Loại hàng', trip.LoaiHang],
-        ['Giờ vào cổng', trip.ThoiGianVao]
-      ]);
-
-      if (trip.TrangThai === STATUS_TRIP.IN_PORT) {
+    } else {
+      el.opSecurityInSection.classList.remove('hidden');
+      if (res.isLocked) {
         playBeep('alert');
-        setAlertBox(el.opAlertBox, 'danger', '⛔ CHƯA XÁC NHẬN TRỌNG LƯỢNG TALLY! Xe chưa được Tally cân hàng, chặn ra cổng.');
-        el.btnOpGateOutConfirm.disabled = true;
-      } else if (trip.TrangThai === STATUS_TRIP.WEIGHED) {
-        setAlertBox(el.opAlertBox, 'success', '✅ ĐÃ CÓ XÁC NHẬN TALLY - Đối chiếu trọng lượng bên dưới và cho xe ra.');
-        el.opTallyHighlight.classList.remove('hidden');
-        el.opWeightDisplay.textContent = trip.TrongLuongHang || '-';
-        el.opTallyMeta.textContent = 'Thời gian Tally: ' + (trip.ThoiGianTally || '-') + (trip.GhiChuTally ? ' • ' + trip.GhiChuTally : '');
-        el.btnOpGateOutConfirm.disabled = false;
+        setAlertBox(el.opAlertBox, 'danger', '⛔ HỒ SƠ XE ĐANG BỊ KHÓA! Không cho phép vào cảng.');
+      } else if (res.isExpired) {
+        playBeep('alert');
+        setAlertBox(el.opAlertBox, 'danger', '⛔ HẾT HẠN VÀO CẢNG (Hạn: ' + v.NgayHetHan + ')! Có thể sửa ngày hết hạn rồi lưu hồ sơ để gia hạn.');
+      } else {
+        setAlertBox(el.opAlertBox, 'success', '✅ HỒ SƠ HỢP LỆ — Xe đang ngoài cảng, sẵn sàng cho vào cảng.');
       }
     }
+    updateGateInConfirmState();
   }
 
   function updateGateInConfirmState() {
@@ -1591,10 +1730,51 @@
     el.btnOpGateInConfirm.disabled = Boolean(ctx.activeTrip && !el.chkForceCheckIn.checked);
   }
 
+  function submitSaveVehicleEdit() {
+    var ctx = state.opContext;
+    if (!ctx || !ctx.vehicle) return;
+
+    var data = collectQuickEditFormPayload();
+    if (!data.BienSoDauKeo || !data.TenTaiXe || !data.SoGPLX || !data.LoaiHang || !data.NgayHetHan) {
+      showToast('Không được để trống: Biển số đầu kéo, Tài xế, Số GPLX, Loại hàng và Ngày hết hạn.', 'warning');
+      return;
+    }
+
+    el.btnOpSaveVehicleEdit.disabled = true;
+    showLoading('Đang lưu chỉnh sửa hồ sơ xe ' + ctx.vehicle.ID_XE + '...');
+
+    apiPost('updateVehicle', {
+      idXe: ctx.vehicle.ID_XE,
+      data: data
+    })
+      .then(function (res) {
+        if (!res.success) throw new Error(res.error || 'Cập nhật hồ sơ xe thất bại.');
+        playBeep('success');
+        showToast('✅ Đã lưu chỉnh sửa hồ sơ xe ' + ctx.vehicle.ID_XE, 'success');
+        el.opQuickEditBox.classList.add('hidden');
+        loadSummary(false);
+        return apiGet('getVehicle', { idXe: ctx.vehicle.ID_XE });
+      })
+      .then(function (fresh) {
+        if (fresh && fresh.success) {
+          state.opContext = fresh;
+          renderOperationForRole(fresh);
+        }
+      })
+      .catch(function (err) {
+        showToast(err.message, 'error');
+      })
+      .finally(function () {
+        el.btnOpSaveVehicleEdit.disabled = false;
+        hideLoading();
+      });
+  }
+
   function submitGateInCheckIn() {
     var ctx = state.opContext;
     if (!ctx || !ctx.vehicle) return;
 
+    var overrides = collectQuickEditFormPayload();
     el.btnOpGateInConfirm.disabled = true;
     showLoading('Đang ghi nhận xe vào cảng...');
 
@@ -1602,12 +1782,7 @@
       idXe: ctx.vehicle.ID_XE,
       forceCheckIn: Boolean(ctx.activeTrip && el.chkForceCheckIn.checked),
       syncProfile: el.qeSyncProfile.checked,
-      overrides: {
-        BienSoDauKeo: el.qeBienSoDauKeo.value.trim().toUpperCase(),
-        BienSoRomooc: el.qeBienSoRomooc.value.trim().toUpperCase(),
-        TenTaiXe: el.qeTenTaiXe.value.trim(),
-        LoaiHang: el.qeLoaiHang.value.trim()
-      }
+      overrides: overrides
     })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-in thất bại.');
@@ -1714,7 +1889,17 @@
       TenDoanXe: el.regTenDoanXe.value.trim(),
       LoaiHang: el.regLoaiHang.value.trim(),
       NgayVao: el.regNgayVao.value,
-      NgayHetHan: el.regNgayHetHan.value
+      NgayHetHan: el.regNgayHetHan.value,
+      NhanVienNhapLieu: el.regNhanVienNhapLieu.value.trim(),
+      Seri: el.regSeri.value.trim(),
+      SeriRomooc: el.regSeriRomooc.value.trim(),
+      KhoiLuongHangHoa: el.regKhoiLuongHangHoa.value.trim(),
+      KhoiLuongHangHoaRomooc: el.regKhoiLuongHangHoaRomooc.value.trim(),
+      KhoiLuongBanThan: el.regKhoiLuongBanThan.value.trim(),
+      KhoiLuongBanThanRomooc: el.regKhoiLuongBanThanRomooc.value.trim(),
+      KhoiLuongHangHoaDuocPhepChuyenCho: el.regKhoiLuongHangHoaDuocPhepChuyenCho.value.trim(),
+      KhoiLuongHangHoaXepLenXe: el.regKhoiLuongHangHoaXepLenXe.value.trim(),
+      GhiChu: el.regGhiChu.value.trim()
     };
 
     if (!payload.BienSoDauKeo || !payload.TenTaiXe || !payload.SoGPLX || !payload.LoaiHang || !payload.NgayHetHan) {
@@ -1731,6 +1916,9 @@
         renderQrTicket(res.vehicle);
         el.registerForm.reset();
         setDefaultRegistrationDates();
+        if (el.regNhanVienNhapLieu && state.currentUser) {
+          el.regNhanVienNhapLieu.value = state.currentUser.HoTen || state.currentUser.TenDangNhap || '';
+        }
         showToast('Đã cấp mã QR: ' + res.vehicle.ID_XE, 'success');
         loadSummary(false);
       })
@@ -1762,6 +1950,21 @@
     el.qrDisplayDriver.textContent = vehicle.TenTaiXe || '-';
     el.qrDisplayCargo.textContent = vehicle.LoaiHang || '-';
     el.qrDisplayExpiry.textContent = vehicle.NgayHetHan || '-';
+
+    if (el.qrDisplayExtraMeta) {
+      var extraFields = [
+        ['NV nhập liệu', vehicle.NhanVienNhapLieu],
+        ['Seri / Rơ-moóc', [vehicle.Seri, vehicle.SeriRomooc].filter(Boolean).join(' / ')],
+        ['KL hàng hóa / Mooc', [vehicle.KhoiLuongHangHoa, vehicle.KhoiLuongHangHoaRomooc].filter(Boolean).join(' / ')],
+        ['KL bản thân / Mooc', [vehicle.KhoiLuongBanThan, vehicle.KhoiLuongBanThanRomooc].filter(Boolean).join(' / ')],
+        ['KL phép chuyên chở', vehicle.KhoiLuongHangHoaDuocPhepChuyenCho],
+        ['KL xếp lên xe', vehicle.KhoiLuongHangHoaXepLenXe],
+        ['Ghi chú', vehicle.GhiChu]
+      ].filter(function (item) { return item[1]; });
+      el.qrDisplayExtraMeta.innerHTML = extraFields.map(function (item) {
+        return '<p><strong>' + escapeHtml(item[0]) + ':</strong> ' + escapeHtml(item[1]) + '</p>';
+      }).join('');
+    }
 
     el.qrCodeBox.innerHTML = '';
     if (typeof QRCode !== 'undefined') {
@@ -1946,7 +2149,8 @@
         if (!res.success) return;
         var users = res.users || [];
         el.usersTableBody.innerHTML = users.map(function (u) {
-          var meta = DEPT_META[u.BoPhan] || { label: u.BoPhan };
+          var normRole = normalizeRole(u.BoPhan);
+          var meta = DEPT_META[normRole] || { label: u.BoPhan };
           return (
             '<tr>' +
             '<td><strong>' + escapeHtml(u.TenDangNhap) + '</strong></td>' +
@@ -2207,7 +2411,8 @@
 
   function buildInfoGrid(pairs) {
     return pairs.map(function (p) {
-      return '<div class="info-item"><span>' + escapeHtml(p[0]) + '</span><strong>' + escapeHtml(p[1] || '-') + '</strong></div>';
+      var wideCls = p[2] ? ' info-item-wide' : '';
+      return '<div class="info-item' + wideCls + '"><span>' + escapeHtml(p[0]) + '</span><strong>' + escapeHtml(p[1] || '-') + '</strong></div>';
     }).join('');
   }
 

@@ -44,8 +44,8 @@
           <div class="hero-step-item">
             <span class="step-num">01</span>
             <div>
-              <strong>Bảo vệ Cổng Vào</strong>
-              <small>Đăng ký hồ sơ, cấp phiếu QR (ID_XE) &amp; check-in lượt xe</small>
+              <strong>Bảo vệ</strong>
+              <small>Đăng ký hồ sơ, cấp phiếu QR, sửa thông tin, kiểm soát xe vào &amp; cho xe xuất cổng</small>
             </div>
           </div>
           <div class="hero-step-item">
@@ -58,8 +58,8 @@
           <div class="hero-step-item">
             <span class="step-num">03</span>
             <div>
-              <strong>Bảo vệ Cổng Ra</strong>
-              <small>Đối chiếu trọng lượng Tally &amp; xác nhận xe xuất cổng</small>
+              <strong>Tài xế &amp; Điều hành</strong>
+              <small>Xuất trình thẻ điện tử, theo dõi nhật ký &amp; thống kê thời gian thực</small>
             </div>
           </div>
         </div>
@@ -151,9 +151,8 @@
           </div>
         </div>
         <select id="adminViewSwitch" class="admin-view-select hidden" title="Chuyển góc nhìn bộ phận (Admin)">
-          <option value="GATE_IN">Góc nhìn: Bảo vệ Cổng Vào</option>
+          <option value="BAO_VE">Góc nhìn: Bảo vệ</option>
           <option value="TALLY">Góc nhìn: Tally Cầu Cảng</option>
-          <option value="GATE_OUT">Góc nhìn: Bảo vệ Cổng Ra</option>
         </select>
       </div>
 
@@ -419,47 +418,131 @@
 
                 <div class="vehicle-summary-grid" id="opVehicleGrid"></div>
 
-                <!-- CỔNG VÀO -->
-                <div id="opGateInControls" class="hidden">
+                <!-- BẢO VỆ (VÀO / RA / CHỈNH SỬA HỒ SƠ XE) -->
+                <div id="opSecurityControls" class="hidden">
                   <button type="button" id="btnOpQuickEdit" class="btn btn-outline btn-sm">
-                    ✏️ Sửa nhanh đầu kéo / moóc / tài xế / loại hàng
+                    ✏️ Chỉnh sửa thông tin xe
                   </button>
                   <div id="opQuickEditBox" class="quick-edit-box hidden">
                     <div class="form-grid-2">
                       <div class="form-field">
-                        <label for="qeBienSoDauKeo">Biển số đầu kéo</label>
+                        <label for="qeBienSoDauKeo">Biển số đầu kéo <span class="req">*</span></label>
                         <input type="text" id="qeBienSoDauKeo" />
                       </div>
                       <div class="form-field">
-                        <label for="qeBienSoRomooc">Biển số rơ-moóc</label>
+                        <label for="qeBienSoRomooc">Biển số sơ-mi rơ-moóc</label>
                         <input type="text" id="qeBienSoRomooc" />
                       </div>
                       <div class="form-field">
-                        <label for="qeTenTaiXe">Họ tên tài xế</label>
+                        <label for="qeTenTaiXe">Họ tên tài xế <span class="req">*</span></label>
                         <input type="text" id="qeTenTaiXe" />
                       </div>
                       <div class="form-field">
-                        <label for="qeLoaiHang">Loại hàng</label>
+                        <label for="qeSoGPLX">Số GPLX <span class="req">*</span></label>
+                        <input type="text" id="qeSoGPLX" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeTenPhuXe">Họ tên phụ xe</label>
+                        <input type="text" id="qeTenPhuXe" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeCCCDPhuXe">CCCD phụ xe</label>
+                        <input type="text" id="qeCCCDPhuXe" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeTenDoanXe">Tên đoàn xe / Đơn vị</label>
+                        <input type="text" id="qeTenDoanXe" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeLoaiHang">Loại hàng <span class="req">*</span></label>
                         <input type="text" id="qeLoaiHang" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeNgayVao">Ngày vào lần đầu</label>
+                        <input type="date" id="qeNgayVao" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeNgayHetHan">Ngày hết hạn vào cảng <span class="req">*</span></label>
+                        <input type="date" id="qeNgayHetHan" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeTrangThaiHoso">Trạng thái hồ sơ</label>
+                        <select id="qeTrangThaiHoso">
+                          <option value="Hợp lệ">Hợp lệ (tự xét theo hạn)</option>
+                          <option value="Khóa">Khóa</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label for="qeNhanVienNhapLieu">Nhân viên nhập liệu</label>
+                        <input type="text" id="qeNhanVienNhapLieu" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeSeri">Seri</label>
+                        <input type="text" id="qeSeri" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeSeriRomooc">Seri-Rơ mooc</label>
+                        <input type="text" id="qeSeriRomooc" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeKhoiLuongHangHoa">Khối lượng hàng hóa</label>
+                        <input type="text" id="qeKhoiLuongHangHoa" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeKhoiLuongHangHoaRomooc">Khối lượng hàng hóa-Rơ mooc</label>
+                        <input type="text" id="qeKhoiLuongHangHoaRomooc" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeKhoiLuongBanThan">Khối lượng bản thân</label>
+                        <input type="text" id="qeKhoiLuongBanThan" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeKhoiLuongBanThanRomooc">Khối lượng bản thân-Rơ mooc</label>
+                        <input type="text" id="qeKhoiLuongBanThanRomooc" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeKhoiLuongHangHoaDuocPhepChuyenCho">Khối lượng hàng hóa được phép chuyên chở</label>
+                        <input type="text" id="qeKhoiLuongHangHoaDuocPhepChuyenCho" />
+                      </div>
+                      <div class="form-field">
+                        <label for="qeKhoiLuongHangHoaXepLenXe">Khối lượng hàng hóa xếp lên xe</label>
+                        <input type="text" id="qeKhoiLuongHangHoaXepLenXe" />
+                      </div>
+                      <div class="form-field form-field-full">
+                        <label for="qeGhiChu">Ghi chú</label>
+                        <textarea id="qeGhiChu" rows="2" placeholder="Nhập ghi chú bổ sung (nếu có)..."></textarea>
                       </div>
                     </div>
                     <label class="checkbox-row">
-                      <input type="checkbox" id="qeSyncProfile" />
-                      <span>Lưu thay đổi này cập nhật vào hồ sơ gốc (DANH_SACH_XE)</span>
+                      <input type="checkbox" id="qeSyncProfile" checked />
+                      <span>Tự động lưu thay đổi vào hồ sơ gốc (DANH_SACH_XE) khi cho xe vào cảng</span>
                     </label>
+                    <button type="button" id="btnOpSaveVehicleEdit" class="btn btn-primary btn-md btn-block"
+                      style="margin-top: 10px;">
+                      💾 Lưu chỉnh sửa hồ sơ xe
+                    </button>
                   </div>
 
-                  <div id="opGateInForceBox" class="force-box hidden">
-                    <label class="checkbox-row">
-                      <input type="checkbox" id="chkForceCheckIn" />
-                      <span>Tôi đã kiểm tra thực tế và xác nhận vẫn cho xe vào lượt mới</span>
-                    </label>
+                  <div id="opSecurityInSection" class="hidden">
+                    <div id="opGateInForceBox" class="force-box hidden">
+                      <label class="checkbox-row">
+                        <input type="checkbox" id="chkForceCheckIn" />
+                        <span>Tôi đã kiểm tra thực tế và xác nhận vẫn cho xe vào lượt mới</span>
+                      </label>
+                    </div>
+
+                    <button type="button" id="btnOpGateInConfirm" class="btn btn-success btn-xl btn-block"
+                      style="margin-top: 12px;">
+                      ✅ Xác nhận cho xe vào cảng
+                    </button>
                   </div>
 
-                  <button type="button" id="btnOpGateInConfirm" class="btn btn-success btn-xl btn-block"
-                    style="margin-top: 12px;">
-                    ✅ Xác nhận cho xe vào cảng
-                  </button>
+                  <div id="opSecurityOutSection" class="hidden">
+                    <button type="button" id="btnOpGateOutConfirm" class="btn btn-success btn-xl btn-block"
+                      style="margin-top: 12px;">
+                      🚧 Xác nhận cho xe ra cổng
+                    </button>
+                  </div>
                 </div>
 
                 <!-- TALLY -->
@@ -491,14 +574,6 @@
                       📤 Gửi trọng lượng Tally
                     </button>
                   </form>
-                </div>
-
-                <!-- CỔNG RA -->
-                <div id="opGateOutControls" class="hidden">
-                  <button type="button" id="btnOpGateOutConfirm" class="btn btn-success btn-xl btn-block"
-                    style="margin-top: 12px;">
-                    🚧 Xác nhận cho xe ra cổng
-                  </button>
                 </div>
               </div>
 
@@ -740,9 +815,8 @@
                   <div class="form-field">
                     <label for="usrBoPhan">Bộ phận *</label>
                     <select id="usrBoPhan">
-                      <option value="GATE_IN">Bảo vệ</option>
+                      <option value="BAO_VE">Bảo vệ</option>
                       <option value="TALLY">Tally Cầu Cảng</option>
-                      <option value="GATE_OUT">Bảo vệ</option>
                       <option value="ADMIN">Quản trị Cảng</option>
                     </select>
                   </div>
@@ -836,6 +910,16 @@
                 <button type="button" id="btnDriverPrintQr" class="btn btn-outline btn-md">🖨️ In thẻ</button>
               </div>
             </div>
+
+            <div class="glass-card" style="margin-top: 16px;">
+              <div class="card-head-row">
+                <div>
+                  <h3>Hồ sơ phương tiện đã đăng ký</h3>
+                  <p>Toàn bộ thông số, seri, khối lượng và ghi chú của xe</p>
+                </div>
+              </div>
+              <div class="vehicle-summary-grid" id="driverFullProfileGrid"></div>
+            </div>
           </section>
 
           <section id="tabDriverLogs" class="tab-view hidden">
@@ -914,6 +998,7 @@
 
       <form id="registerForm" novalidate>
         <div class="form-grid-2">
+          <div class="form-section-heading">Thông tin phương tiện &amp; tài xế</div>
           <div class="form-field">
             <label for="regBienSoDauKeo">Biển số đầu kéo <span class="req">*</span></label>
             <input type="text" id="regBienSoDauKeo" placeholder="VD: 51C-926.47" required />
@@ -954,6 +1039,48 @@
             <label for="regNgayHetHan">Ngày hết hạn vào cảng <span class="req">*</span></label>
             <input type="date" id="regNgayHetHan" required />
           </div>
+
+          <div class="form-section-heading">Thông tin nhập liệu, Seri &amp; Khối lượng</div>
+          <div class="form-field">
+            <label for="regNhanVienNhapLieu">Nhân viên nhập liệu</label>
+            <input type="text" id="regNhanVienNhapLieu" placeholder="VD: Nguyễn Văn A" />
+          </div>
+          <div class="form-field">
+            <label for="regSeri">Seri</label>
+            <input type="text" id="regSeri" placeholder="Nhập số Seri đầu kéo" />
+          </div>
+          <div class="form-field">
+            <label for="regSeriRomooc">Seri-Rơ mooc</label>
+            <input type="text" id="regSeriRomooc" placeholder="Nhập số Seri rơ-moóc" />
+          </div>
+          <div class="form-field">
+            <label for="regKhoiLuongHangHoa">Khối lượng hàng hóa</label>
+            <input type="text" id="regKhoiLuongHangHoa" placeholder="VD: 15.000 kg / 15 tấn" />
+          </div>
+          <div class="form-field">
+            <label for="regKhoiLuongHangHoaRomooc">Khối lượng hàng hóa-Rơ mooc</label>
+            <input type="text" id="regKhoiLuongHangHoaRomooc" placeholder="VD: 28.000 kg / 28 tấn" />
+          </div>
+          <div class="form-field">
+            <label for="regKhoiLuongBanThan">Khối lượng bản thân</label>
+            <input type="text" id="regKhoiLuongBanThan" placeholder="VD: 7.400 kg / 7.4 tấn" />
+          </div>
+          <div class="form-field">
+            <label for="regKhoiLuongBanThanRomooc">Khối lượng bản thân-Rơ mooc</label>
+            <input type="text" id="regKhoiLuongBanThanRomooc" placeholder="VD: 6.200 kg / 6.2 tấn" />
+          </div>
+          <div class="form-field">
+            <label for="regKhoiLuongHangHoaDuocPhepChuyenCho">Khối lượng hàng hóa được phép chuyên chở</label>
+            <input type="text" id="regKhoiLuongHangHoaDuocPhepChuyenCho" placeholder="VD: 32.000 kg / 32 tấn" />
+          </div>
+          <div class="form-field form-field-full">
+            <label for="regKhoiLuongHangHoaXepLenXe">Khối lượng hàng hóa xếp lên xe</label>
+            <input type="text" id="regKhoiLuongHangHoaXepLenXe" placeholder="VD: 30.500 kg / 30.5 tấn" />
+          </div>
+          <div class="form-field form-field-full">
+            <label for="regGhiChu">Ghi chú</label>
+            <textarea id="regGhiChu" rows="2" placeholder="Nhập ghi chú thêm (nếu có)..."></textarea>
+          </div>
         </div>
         <button type="submit" id="btnRegisterSubmit" class="btn btn-primary btn-lg btn-block" style="margin-top: 16px;">
           💾 Lưu hồ sơ &amp; Tạo mã QR
@@ -974,7 +1101,8 @@
             <p><strong>Tài xế:</strong> <span id="qrDisplayDriver">-</span></p>
             <p><strong>Loại hàng:</strong> <span id="qrDisplayCargo">-</span></p>
             <p><strong>Hạn vào cảng:</strong> <span id="qrDisplayExpiry">-</span></p>
-            <p class="qr-note">* Mã QR chỉ chứa ID_XE để quét nhanh tại Tally &amp; Cổng Ra.</p>
+            <div id="qrDisplayExtraMeta"></div>
+            <p class="qr-note">* Mã QR chỉ chứa ID_XE để quét nhanh tại Tally &amp; Bảo vệ.</p>
           </div>
         </div>
         <div class="btn-grid-2">
