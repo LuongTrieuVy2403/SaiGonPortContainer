@@ -232,6 +232,8 @@
     el.opTallySuccessDetail = document.getElementById('opTallySuccessDetail');
 
     el.opSecurityOutSection = document.getElementById('opSecurityOutSection');
+    el.opGateOutForceBox = document.getElementById('opGateOutForceBox');
+    el.chkForceCheckOut = document.getElementById('chkForceCheckOut');
     el.btnOpGateOutConfirm = document.getElementById('btnOpGateOutConfirm');
 
     el.quickListTitle = document.getElementById('quickListTitle');
@@ -425,6 +427,7 @@
     });
     el.btnOpSaveVehicleEdit.addEventListener('click', submitSaveVehicleEdit);
     el.chkForceCheckIn.addEventListener('change', updateGateInConfirmState);
+    el.chkForceCheckOut.addEventListener('change', updateGateOutConfirmState);
     el.btnOpGateInConfirm.addEventListener('click', submitGateInCheckIn);
 
     el.opTallyForm.addEventListener('submit', submitTallyWeight);
@@ -1683,9 +1686,11 @@
     // Vai trò Bảo vệ (gộp Cổng Vào & Cổng Ra + Sửa hồ sơ xe)
     el.opSecurityControls.classList.remove('hidden');
     el.chkForceCheckIn.checked = false;
+    el.chkForceCheckOut.checked = false;
     el.qeSyncProfile.checked = true;
     populateQuickEditForm(v);
     el.opGateInForceBox.classList.add('hidden');
+    el.opGateOutForceBox.classList.add('hidden');
     el.opSecurityInSection.classList.add('hidden');
     el.opSecurityOutSection.classList.add('hidden');
     el.opTallyHighlight.classList.add('hidden');
@@ -1696,12 +1701,11 @@
       el.opWeightDisplay.textContent = trip.TrongLuongHang || '-';
       el.opTallyMeta.textContent = 'Thời gian Tally: ' + (trip.ThoiGianTally || '-') + (trip.GhiChuTally ? ' • ' + trip.GhiChuTally : '');
       el.opSecurityOutSection.classList.remove('hidden');
-      el.btnOpGateOutConfirm.disabled = false;
     } else if (trip && trip.TrangThai === STATUS_TRIP.IN_PORT) {
       playBeep('alert');
-      setAlertBox(el.opAlertBox, 'danger', '⛔ XE ĐANG TRONG CẢNG (' + trip.MaChuyen + ') — CHƯA XÁC NHẬN TRỌNG LƯỢNG TALLY! Chặn ra cổng cho tới khi Tally cân hàng.');
+      setAlertBox(el.opAlertBox, 'warning', '⚠️ XE ĐANG TRONG CẢNG (' + trip.MaChuyen + ') — Chưa cân Tally. Nếu xe không lấy hàng ra về luôn, tích xác nhận bên dưới để cho ra cổng.');
       el.opSecurityOutSection.classList.remove('hidden');
-      el.btnOpGateOutConfirm.disabled = true;
+      el.opGateOutForceBox.classList.remove('hidden');
       if (!res.isLocked && !res.isExpired) {
         el.opSecurityInSection.classList.remove('hidden');
         el.opGateInForceBox.classList.remove('hidden');
@@ -1719,6 +1723,7 @@
       }
     }
     updateGateInConfirmState();
+    updateGateOutConfirmState();
   }
 
   function updateGateInConfirmState() {
@@ -1728,6 +1733,23 @@
       return;
     }
     el.btnOpGateInConfirm.disabled = Boolean(ctx.activeTrip && !el.chkForceCheckIn.checked);
+  }
+
+  function updateGateOutConfirmState() {
+    var ctx = state.opContext;
+    if (!ctx || !ctx.activeTrip) {
+      el.btnOpGateOutConfirm.disabled = true;
+      return;
+    }
+    if (ctx.activeTrip.TrangThai === STATUS_TRIP.WEIGHED) {
+      el.btnOpGateOutConfirm.disabled = false;
+      return;
+    }
+    if (ctx.activeTrip.TrangThai === STATUS_TRIP.IN_PORT) {
+      el.btnOpGateOutConfirm.disabled = !el.chkForceCheckOut.checked;
+      return;
+    }
+    el.btnOpGateOutConfirm.disabled = true;
   }
 
   function submitSaveVehicleEdit() {
@@ -1843,14 +1865,20 @@
   function submitGateOutConfirm() {
     var ctx = state.opContext;
     if (!ctx || !ctx.activeTrip) return;
-    quickCheckOutFromList(ctx.vehicle.ID_XE, ctx.activeTrip.MaChuyen);
+    var forceCheckOut = Boolean(ctx.activeTrip.TrangThai === STATUS_TRIP.IN_PORT && el.chkForceCheckOut.checked);
+    quickCheckOutFromList(ctx.vehicle.ID_XE, ctx.activeTrip.MaChuyen, forceCheckOut);
   }
 
-  function quickCheckOutFromList(idXe, maChuyen) {
+  function quickCheckOutFromList(idXe, maChuyen, forceCheckOut) {
     el.btnOpGateOutConfirm.disabled = true;
     showLoading('Đang xác nhận xe ' + idXe + ' ra cổng...');
 
-    apiPost('checkOutVehicle', { idXe: idXe, maChuyen: maChuyen })
+    apiPost('checkOutVehicle', {
+      idXe: idXe,
+      maChuyen: maChuyen,
+      forceCheckOut: Boolean(forceCheckOut),
+      note: forceCheckOut ? 'Xe không bốc hàng - Bảo vệ xác nhận cho ra cổng' : ''
+    })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-out thất bại.');
         playBeep('success');
@@ -1861,7 +1889,7 @@
       })
       .catch(function (err) {
         showToast(err.message, 'error');
-        el.btnOpGateOutConfirm.disabled = false;
+        updateGateOutConfirmState();
       })
       .finally(hideLoading);
   }
