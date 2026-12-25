@@ -1090,7 +1090,7 @@
     var list = state.summary.activeTrips || [];
     var role = getEffectiveRole();
     if (list.length === 0) {
-      el.activeTableBody.innerHTML = '<tr><td colspan="8" class="muted">Hiện không có xe nào trong cảng.</td></tr>';
+      el.activeTableBody.innerHTML = '<tr><td colspan="8" class="muted td-empty">Hiện không có xe nào trong cảng.</td></tr>';
       return;
     }
 
@@ -1103,14 +1103,14 @@
         : (t.TrangThai === STATUS_TRIP.WEIGHED ? 'Cho ra / Xem' : 'Xem / Sửa');
       return (
         '<tr>' +
-        '<td><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
-        '<td>' + escapeHtml(t.BienSoDauKeo) + (t.BienSoRomooc ? ' / ' + escapeHtml(t.BienSoRomooc) : '') + '</td>' +
-        '<td>' + escapeHtml(t.TenTaiXe) + '</td>' +
-        '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
-        '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
-        '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
-        '<td>' + badge + '</td>' +
-        '<td><button type="button" class="btn btn-outline-primary btn-sm" data-pick-tab-id="' + escapeHtml(t.ID_XE) + '">' + actionLabel + '</button></td>' +
+        '<td data-label="ID_XE"><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
+        '<td data-label="Đầu kéo / Rơ-moóc">' + escapeHtml(t.BienSoDauKeo) + (t.BienSoRomooc ? ' / ' + escapeHtml(t.BienSoRomooc) : '') + '</td>' +
+        '<td data-label="Tài xế">' + escapeHtml(t.TenTaiXe) + '</td>' +
+        '<td data-label="Loại hàng">' + escapeHtml(t.LoaiHang) + '</td>' +
+        '<td data-label="Giờ vào">' + escapeHtml(t.ThoiGianVao) + '</td>' +
+        '<td data-label="Trọng lượng Tally"><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
+        '<td data-label="Trạng thái">' + badge + '</td>' +
+        '<td data-label="Thao tác" class="td-actions"><button type="button" class="btn btn-outline-primary btn-sm" data-pick-tab-id="' + escapeHtml(t.ID_XE) + '">' + actionLabel + '</button></td>' +
         '</tr>'
       );
     }).join('');
@@ -1127,7 +1127,7 @@
     var list = vehicles || [];
     var isSecurity = (getEffectiveRole() === 'BAO_VE');
     if (list.length === 0) {
-      el.vehiclesTableBody.innerHTML = '<tr><td colspan="8" class="muted">Chưa có dữ liệu xe.</td></tr>';
+      el.vehiclesTableBody.innerHTML = '<tr><td colspan="8" class="muted td-empty">Chưa có dữ liệu xe.</td></tr>';
       return;
     }
 
@@ -1137,14 +1137,14 @@
         : '<span class="badge badge-danger">' + escapeHtml(v.TrangThaiHoso) + '</span>';
       return (
         '<tr>' +
-        '<td><strong>' + escapeHtml(v.ID_XE) + '</strong>' + (v.Seri ? '<br/><small class="muted">Seri: ' + escapeHtml(v.Seri) + '</small>' : '') + '</td>' +
-        '<td>' + escapeHtml(v.BienSoDauKeo) + (v.BienSoRomooc ? ' / ' + escapeHtml(v.BienSoRomooc) : '') + '</td>' +
-        '<td>' + escapeHtml(v.TenTaiXe) + '<br/><small class="muted">' + escapeHtml(v.SoGPLX) + '</small></td>' +
-        '<td>' + escapeHtml(v.TenDoanXe || '-') + (v.NhanVienNhapLieu ? '<br/><small class="muted">NV: ' + escapeHtml(v.NhanVienNhapLieu) + '</small>' : '') + '</td>' +
-        '<td>' + escapeHtml(v.LoaiHang) + (v.KhoiLuongHangHoaXepLenXe ? '<br/><small class="muted">Xếp: ' + escapeHtml(v.KhoiLuongHangHoaXepLenXe) + '</small>' : '') + '</td>' +
-        '<td>' + escapeHtml(v.NgayHetHan) + '</td>' +
-        '<td>' + badge + '</td>' +
-        '<td>' +
+        '<td data-label="ID_XE"><strong>' + escapeHtml(v.ID_XE) + '</strong>' + (v.Seri ? '<br/><small class="muted">Seri: ' + escapeHtml(v.Seri) + '</small>' : '') + '</td>' +
+        '<td data-label="Đầu kéo / Rơ-moóc">' + escapeHtml(v.BienSoDauKeo) + (v.BienSoRomooc ? ' / ' + escapeHtml(v.BienSoRomooc) : '') + '</td>' +
+        '<td data-label="Tài xế / GPLX">' + escapeHtml(v.TenTaiXe) + '<br/><small class="muted">' + escapeHtml(v.SoGPLX) + '</small></td>' +
+        '<td data-label="Đoàn xe">' + escapeHtml(v.TenDoanXe || '-') + (v.NhanVienNhapLieu ? '<br/><small class="muted">NV: ' + escapeHtml(v.NhanVienNhapLieu) + '</small>' : '') + '</td>' +
+        '<td data-label="Loại hàng">' + escapeHtml(v.LoaiHang) + (v.KhoiLuongHangHoaXepLenXe ? '<br/><small class="muted">Xếp: ' + escapeHtml(v.KhoiLuongHangHoaXepLenXe) + '</small>' : '') + '</td>' +
+        '<td data-label="Hạn vào cảng">' + escapeHtml(v.NgayHetHan) + '</td>' +
+        '<td data-label="Hồ sơ">' + badge + '</td>' +
+        '<td data-label="Thao tác" class="td-actions">' +
         '<div class="btn-row">' +
         (isSecurity
           ? '<button type="button" class="btn btn-outline btn-sm" data-dir-edit="' + escapeHtml(v.ID_XE) + '">Xem / Sửa</button>' +
@@ -1178,7 +1178,7 @@
   function renderLogsTable() {
     var list = state.summary.recentTrips || [];
     if (list.length === 0) {
-      el.logsTableBody.innerHTML = '<tr><td colspan="10" class="muted">Chưa có nhật ký chuyến nào.</td></tr>';
+      el.logsTableBody.innerHTML = '<tr><td colspan="10" class="muted td-empty">Chưa có nhật ký chuyến nào.</td></tr>';
       return;
     }
 
@@ -1186,16 +1186,16 @@
       var badgeClass = t.TrangThai === STATUS_TRIP.EXITED ? 'badge-info' : (t.TrangThai === STATUS_TRIP.WEIGHED ? 'badge-success' : 'badge-warning');
       return (
         '<tr>' +
-        '<td>' + escapeHtml(t.MaChuyen) + '</td>' +
-        '<td><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
-        '<td>' + escapeHtml(t.BienSoDauKeo) + '</td>' +
-        '<td>' + escapeHtml(t.TenTaiXe) + '</td>' +
-        '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
-        '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
-        '<td>' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
-        '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
-        '<td>' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
-        '<td><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
+        '<td data-label="Mã chuyến">' + escapeHtml(t.MaChuyen) + '</td>' +
+        '<td data-label="ID_XE"><strong>' + escapeHtml(t.ID_XE) + '</strong></td>' +
+        '<td data-label="Biển số">' + escapeHtml(t.BienSoDauKeo) + '</td>' +
+        '<td data-label="Tài xế">' + escapeHtml(t.TenTaiXe) + '</td>' +
+        '<td data-label="Loại hàng">' + escapeHtml(t.LoaiHang) + '</td>' +
+        '<td data-label="Giờ vào">' + escapeHtml(t.ThoiGianVao) + '</td>' +
+        '<td data-label="Giờ Tally">' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
+        '<td data-label="Trọng lượng"><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
+        '<td data-label="Giờ ra">' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
+        '<td data-label="Trạng thái"><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
         '</tr>'
       );
     }).join('');
@@ -1473,19 +1473,19 @@
     el.driverLogsSubtitle.textContent = 'Lịch sử ra vào của xe ' + v.BienSoDauKeo + ' (' + v.ID_XE + ')';
     var trips = p.trips || [];
     if (trips.length === 0) {
-      el.driverLogsTableBody.innerHTML = '<tr><td colspan="7" class="muted">Xe chưa có lượt ra vào nào.</td></tr>';
+      el.driverLogsTableBody.innerHTML = '<tr><td colspan="7" class="muted td-empty">Xe chưa có lượt ra vào nào.</td></tr>';
     } else {
       el.driverLogsTableBody.innerHTML = trips.map(function (t) {
         var badgeClass = t.TrangThai === STATUS_TRIP.EXITED ? 'badge-info' : (t.TrangThai === STATUS_TRIP.WEIGHED ? 'badge-success' : 'badge-warning');
         return (
           '<tr>' +
-            '<td>' + escapeHtml(t.MaChuyen) + '</td>' +
-            '<td>' + escapeHtml(t.LoaiHang) + '</td>' +
-            '<td>' + escapeHtml(t.ThoiGianVao) + '</td>' +
-            '<td>' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
-            '<td><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
-            '<td>' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
-            '<td><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
+            '<td data-label="Mã chuyến">' + escapeHtml(t.MaChuyen) + '</td>' +
+            '<td data-label="Loại hàng">' + escapeHtml(t.LoaiHang) + '</td>' +
+            '<td data-label="Giờ vào">' + escapeHtml(t.ThoiGianVao) + '</td>' +
+            '<td data-label="Giờ Tally">' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
+            '<td data-label="Trọng lượng"><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
+            '<td data-label="Giờ ra">' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
+            '<td data-label="Trạng thái"><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
           '</tr>'
         );
       }).join('');
@@ -2181,11 +2181,11 @@
           var meta = DEPT_META[normRole] || { label: u.BoPhan };
           return (
             '<tr>' +
-            '<td><strong>' + escapeHtml(u.TenDangNhap) + '</strong></td>' +
-            '<td>' + escapeHtml(u.HoTen) + '</td>' +
-            '<td><span class="badge badge-info">' + escapeHtml(meta.label) + '</span></td>' +
-            '<td>' + escapeHtml(u.CongLamViec || '-') + '</td>' +
-            '<td>' + escapeHtml(u.TrangThai) + '</td>' +
+            '<td data-label="Tài khoản"><strong>' + escapeHtml(u.TenDangNhap) + '</strong></td>' +
+            '<td data-label="Họ tên">' + escapeHtml(u.HoTen) + '</td>' +
+            '<td data-label="Bộ phận"><span class="badge badge-info">' + escapeHtml(meta.label) + '</span></td>' +
+            '<td data-label="Vị trí">' + escapeHtml(u.CongLamViec || '-') + '</td>' +
+            '<td data-label="Trạng thái">' + escapeHtml(u.TrangThai) + '</td>' +
             '</tr>'
           );
         }).join('');

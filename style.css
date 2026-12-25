@@ -68,6 +68,8 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
   font-family: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -849,17 +851,116 @@ button, input, select, textarea {
   .sidebar {
     position: static;
     height: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    gap: 10px;
     border-right: none;
     border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+  .sidebar-top-row {
+    display: none;
+  }
+  .operator-card {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .sidebar-footer {
+    flex-shrink: 0;
+  }
+  .logout-side-btn {
+    width: auto;
+    padding: 8px 12px;
+    min-height: 38px;
+    font-size: 0.8rem;
+    border-radius: 10px;
   }
   .sidebar-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
     flex-direction: row;
-    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
   }
-  .command-shell.sidebar-collapsed .sidebar-nav,
+  [data-theme="dark"] .sidebar-nav {
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+  }
+  .side-link {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 3px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .side-label {
+    display: block !important;
+    font-size: 0.65rem;
+    line-height: 1.15;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .side-link.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  [data-theme="dark"] .side-link.active {
+    background: rgba(14, 165, 233, 0.2);
+    color: #7dd3fc;
+  }
+  .side-link.active::before {
+    left: 24%;
+    right: 24%;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+  }
+  .side-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 20px);
+    margin-left: 0;
+    padding: 1px 5px;
+    font-size: 0.62rem;
+    line-height: 1.25;
+  }
+  .command-shell.sidebar-collapsed .operator-info,
+  .command-shell.sidebar-collapsed .side-label,
+  .command-shell.sidebar-collapsed .side-badge,
+  .command-shell.sidebar-collapsed .logout-label {
+    display: block !important;
+  }
   .command-shell.sidebar-collapsed .operator-card,
-  .command-shell.sidebar-collapsed .sidebar-footer {
-    display: none;
+  .command-shell.sidebar-collapsed .logout-side-btn {
+    justify-content: flex-start;
+    padding: 6px 10px;
+  }
+  .command-shell.sidebar-collapsed .logout-side-btn {
+    padding: 8px 12px;
+  }
+  .main-canvas {
+    padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+  }
+  .toast-container {
+    bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
 
@@ -959,10 +1060,6 @@ button, input, select, textarea {
 
 @media (max-width: 900px) {
   .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 480px) {
-  .kpi-strip { grid-template-columns: 1fr; }
 }
 
 .kpi-tile {
@@ -1229,10 +1326,6 @@ button, input, select, textarea {
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 8px;
   margin-bottom: 12px;
-}
-
-@media (max-width: 560px) {
-  .vehicle-summary-grid { grid-template-columns: 1fr; }
 }
 
 .info-item {
@@ -1576,6 +1669,342 @@ input:focus, select:focus, textarea:focus {
 .toast-warning { background: #d97706; }
 .toast-info { background: #0284c7; }
 .muted { color: var(--text-muted); }
+
+/* ============================================================================
+   5. MOBILE-FIRST OPTIMIZATION (<= 720PX & <= 600PX)
+   ============================================================================ */
+@media (max-width: 720px) {
+  /* Responsive Card-Table cho danh sách trên điện thoại */
+  .table-wrap {
+    overflow-x: visible;
+  }
+  .data-table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table td {
+    display: block;
+    width: 100%;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .data-table tr {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-alt);
+  }
+  .data-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    white-space: normal;
+    text-align: right;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.84rem;
+  }
+  .data-table td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+  .data-table td::before {
+    content: attr(data-label);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: left;
+    flex-shrink: 0;
+    max-width: 44%;
+  }
+  .data-table td.td-empty {
+    display: block;
+    text-align: center;
+    padding: 14px 8px;
+    border-bottom: none;
+  }
+  .data-table td.td-empty::before {
+    display: none;
+  }
+  .data-table td.td-actions {
+    align-items: center;
+    padding-top: 8px;
+  }
+  .data-table td.td-actions .btn-row {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Màn hình đăng nhập gọn đẹp trên mobile */
+  .login-hero {
+    padding: 18px 16px;
+  }
+  .login-hero-inner {
+    gap: 14px;
+  }
+  .csg-logo-img {
+    height: 34px;
+  }
+  .brand-logo-card {
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+  .hero-tag {
+    margin-bottom: 6px;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+  }
+  .hero-copy h1 {
+    font-size: 1.18rem;
+    margin-bottom: 4px;
+  }
+  .hero-copy p {
+    font-size: 0.8rem;
+  }
+  .login-panel {
+    padding: 16px 16px 24px;
+  }
+  .login-form-wrap {
+    margin: 14px auto;
+  }
+  .login-heading h2 {
+    font-size: 1.32rem;
+  }
+  .login-heading p {
+    font-size: 0.86rem;
+    margin-bottom: 14px;
+  }
+
+  /* Header gọn 2 hàng sạch sẽ */
+  .utility-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .utility-left {
+    width: 100%;
+    gap: 10px;
+  }
+  .header-logo-wrap {
+    padding: 3px 7px;
+    border-radius: 8px;
+  }
+  .header-logo-img {
+    height: 28px;
+  }
+  .page-heading {
+    font-size: 1rem;
+  }
+  .clock-line {
+    font-size: 0.72rem;
+  }
+  .admin-view-select {
+    width: 100% !important;
+    min-height: 38px !important;
+  }
+  .utility-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #btnOpenRegisterModal {
+    flex: 1;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+  .sync-pill {
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+  .icon-btn {
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  /* KPI Strip 2x2 gọn gàng, đưa khung QR lên ngay đầu màn hình */
+  .main-canvas {
+    padding: 12px 12px calc(84px + env(safe-area-inset-bottom));
+  }
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi-tile {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .kpi-head {
+    font-size: 0.68rem;
+    margin-bottom: 6px;
+  }
+  .kpi-val-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kpi-val-row strong {
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .kpi-val-row small {
+    font-size: 0.72rem;
+  }
+
+  /* Glass Cards & Khung Quét QR */
+  .glass-card {
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .card-head-row {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-head-row h2, .card-head-row h3 {
+    font-size: 1.02rem;
+  }
+  #btnMainScanCam {
+    width: 100%;
+    min-height: 50px;
+    font-size: 0.98rem;
+  }
+  .scan-field-box {
+    min-height: 48px;
+    padding: 0 12px;
+  }
+  .chips-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .chips-list::-webkit-scrollbar {
+    display: none;
+  }
+  .chip-btn {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    padding: 6px 10px;
+  }
+
+  /* Lưới thông số xe 2 cột gọn gàng trên phone (>= 350px) */
+  .vehicle-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .info-item {
+    padding: 8px 10px;
+  }
+  .info-item span {
+    font-size: 0.66rem;
+  }
+  .info-item strong {
+    font-size: 0.85rem;
+  }
+  #btnOpQuickEdit {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* Thanh tìm kiếm & nút điều hành nhanh */
+  .search-inline {
+    width: 100%;
+  }
+  .search-inline input {
+    min-width: 0;
+    flex: 1;
+  }
+  .quick-row {
+    padding: 11px 12px;
+  }
+  .quick-row .btn-row {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .chart-segmented {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .chart-tooltip {
+    max-width: calc(100% - 16px);
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Tránh iOS tự zoom khi chạm vào ô nhập liệu */
+  input[type="text"],
+  input[type="password"],
+  input[type="url"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Modal dạng Bottom-Sheet trên mobile với header cố định */
+  .modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal-content {
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 0 14px calc(18px + env(safe-area-inset-bottom));
+  }
+  .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--surface);
+    padding: 14px 0 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .qr-ticket-preview {
+    justify-content: center;
+    text-align: center;
+  }
+  .qr-ticket-meta {
+    width: 100%;
+    text-align: left;
+  }
+
+  /* Gate pass & thẻ tài xế trên mobile */
+  .print-pass-header {
+    padding: 12px 14px;
+  }
+  .print-logo-img {
+    height: 24px;
+  }
+  .print-header-text h1,
+  .print-header-text h2 {
+    font-size: 11.5px;
+  }
+  .print-steps-bar {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+}
+
+@media (max-width: 350px) {
+  .vehicle-summary-grid,
+  .kpi-strip {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* PRINT (MODERN SAIGON PORT GATE PASS) */
 .print-only { display: none; }
