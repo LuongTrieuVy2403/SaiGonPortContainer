@@ -1665,6 +1665,7 @@ input:focus, select:focus, textarea:focus {
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -1683,6 +1684,25 @@ input:focus, select:focus, textarea:focus {
 .btn-outline-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
 
 .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.settings-sheet-actions {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-strong);
+}
+.settings-section-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+@media (max-width: 440px) {
+  .settings-sheet-actions .btn-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
 .btn-row { display: flex; gap: 8px; }
 .link-btn { background: transparent; border: none; color: var(--primary); font-weight: 700; cursor: pointer; }
 

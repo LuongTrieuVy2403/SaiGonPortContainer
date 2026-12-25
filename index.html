@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 
@@ -964,7 +965,7 @@
                   </button>
                 </div>
                 <div style="margin-top: 12px;">
-                  <button type="button" id="btnSaveSettings" class="btn btn-primary btn-md">
+                  <button type="button" id="btnSaveSettings" class="btn btn-primary btn-md btn-block">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
@@ -973,6 +974,32 @@
                     </svg>
                     <span>Lưu URL kết nối</span>
                   </button>
+                </div>
+
+                <div class="settings-sheet-actions">
+                  <span class="settings-section-label">Truy cập &amp; Xuất dữ liệu Google Sheets</span>
+                  <div class="btn-grid-2">
+                    <a id="btnOpenGoogleSheet"
+                      href="https://docs.google.com/spreadsheets/d/1svr5xFT7X3Nv6Fjsq4z0Hir9GRSgppXApdeJZBM4HtM/edit?gid=2060539425#gid=2060539425"
+                      target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-md">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                      <span>Mở Google Sheet</span>
+                    </a>
+                    <button type="button" id="btnDownloadExcel" class="btn btn-success btn-md">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      <span>Tải file Excel (.xlsx)</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 

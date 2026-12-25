@@ -471,6 +471,7 @@
     });
     document.getElementById('btnInitSheets').addEventListener('click', initializeSheetsApi);
     document.getElementById('btnSaveSettings').addEventListener('click', saveMainSettings);
+    document.getElementById('btnDownloadExcel').addEventListener('click', downloadExcelWorkbook);
     el.userForm.addEventListener('submit', submitSaveUser);
 
     document.getElementById('btnCloseScanner').addEventListener('click', closeQrScanner);
@@ -2270,6 +2271,61 @@
         showToast(err.message, 'error');
       })
       .finally(hideLoading);
+  }
+
+  function downloadExcelWorkbook() {
+    var btn = document.getElementById('btnDownloadExcel');
+    if (btn) btn.disabled = true;
+    showLoading('Đang trích xuất dữ liệu ra file Excel (.xlsx)...');
+
+    apiGet('exportExcelData')
+      .then(function (res) {
+        if (!res.success || !Array.isArray(res.sheets)) {
+          throw new Error(res.error || 'Không xuất được dữ liệu từ Google Sheets.');
+        }
+
+        if (typeof XLSX === 'undefined') {
+          throw new Error('Thư viện tạo file Excel chưa sẵn sàng. Vui lòng tải lại trang.');
+        }
+
+        var wb = XLSX.utils.book_new();
+        res.sheets.forEach(function (sheetInfo) {
+          var rows = sheetInfo.rows || [];
+          var ws = XLSX.utils.aoa_to_sheet(rows);
+          if (rows.length > 0 && Array.isArray(rows[0])) {
+            ws['!cols'] = rows[0].map(function (_, colIdx) {
+              var maxLen = 12;
+              for (var r = 0; r < Math.min(rows.length, 200); r++) {
+                var cellVal = rows[r] && rows[r][colIdx] != null ? String(rows[r][colIdx]) : '';
+                if (cellVal.length + 3 > maxLen) maxLen = Math.min(42, cellVal.length + 3);
+              }
+              return { wch: maxLen };
+            });
+          }
+          var safeName = String(sheetInfo.name || 'Sheet').slice(0, 31);
+          XLSX.utils.book_append_sheet(wb, ws, safeName);
+        });
+
+        var fileName = res.fileName || ('CangSaiGon_DuLieu_' + getLocalDateIso() + '.xlsx');
+        XLSX.writeFile(wb, fileName);
+        showToast('Đã tải xuống file Excel: ' + fileName, 'success');
+      })
+      .catch(function (err) {
+        if (err && err.message && err.message.indexOf('exportExcelData') !== -1) {
+          // Dự phòng khi Code.gs chưa được triển khai phiên bản mới
+          window.open(
+            'https://docs.google.com/spreadsheets/d/1svr5xFT7X3Nv6Fjsq4z0Hir9GRSgppXApdeJZBM4HtM/export?format=xlsx',
+            '_blank'
+          );
+          showToast('Đã chuyển tải trực tiếp từ Google Sheets (hãy cập nhật Code.gs để tải không cần đăng nhập Google).', 'info');
+          return;
+        }
+        showToast(err.message || 'Lỗi tải file Excel.', 'error');
+      })
+      .finally(function () {
+        if (btn) btn.disabled = false;
+        hideLoading();
+      });
   }
 
   // ==========================================================================
