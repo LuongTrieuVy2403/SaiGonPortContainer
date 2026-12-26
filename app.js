@@ -305,9 +305,6 @@
     el.scannerCameraSelectRow = document.getElementById('scannerCameraSelectRow');
     el.cameraSelect = document.getElementById('cameraSelect');
 
-    el.quickSettingsModal = document.getElementById('quickSettingsModal');
-    el.quickInputApiUrl = document.getElementById('quickInputApiUrl');
-
     el.loadingOverlay = document.getElementById('loadingOverlay');
     el.loadingMessage = document.getElementById('loadingMessage');
     el.toastContainer = document.getElementById('toastContainer');
@@ -486,29 +483,6 @@
     document.getElementById('btnDownloadExcel').addEventListener('click', downloadExcelWorkbook);
     el.userForm.addEventListener('submit', submitSaveUser);
 
-    document.getElementById('btnLoginOpenSettings').addEventListener('click', function () {
-      el.quickInputApiUrl.value = state.apiUrl || DEFAULT_API_URL;
-      el.quickSettingsModal.classList.remove('hidden');
-    });
-    document.getElementById('btnCloseQuickSettings').addEventListener('click', function () {
-      el.quickSettingsModal.classList.add('hidden');
-    });
-    document.getElementById('quickSettingsBackdrop').addEventListener('click', function () {
-      el.quickSettingsModal.classList.add('hidden');
-    });
-    document.getElementById('btnQuickTestConn').addEventListener('click', function () {
-      testConnectionUrl(el.quickInputApiUrl.value.trim());
-    });
-    document.getElementById('btnQuickSaveConn').addEventListener('click', function () {
-      var url = el.quickInputApiUrl.value.trim() || DEFAULT_API_URL;
-      state.apiUrl = url;
-      localStorage.setItem(STORAGE_KEYS.API_URL, url);
-      el.inputApiUrl.value = url;
-      updateSyncStatusUI();
-      el.quickSettingsModal.classList.add('hidden');
-      showToast('Đã lưu URL kết nối Google Sheets.', 'success');
-    });
-
     document.getElementById('btnCloseScanner').addEventListener('click', closeQrScanner);
     document.getElementById('scannerBackdrop').addEventListener('click', closeQrScanner);
     el.cameraSelect.addEventListener('change', function () {
@@ -521,8 +495,6 @@
         closeQrScanner();
       } else if (!el.registerModal.classList.contains('hidden')) {
         el.registerModal.classList.add('hidden');
-      } else if (el.quickSettingsModal && !el.quickSettingsModal.classList.contains('hidden')) {
-        el.quickSettingsModal.classList.add('hidden');
       }
     });
 
