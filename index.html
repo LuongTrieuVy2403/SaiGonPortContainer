@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#081427" />
   <title>Cảng Sài Gòn • Kiểm soát Container</title>
   <link rel="icon" type="image/jpeg" href="favicon.jpg?v=1" />
@@ -615,7 +616,8 @@
                         <input type="text" id="qeKhoiLuongBanThanRomooc" />
                       </div>
                       <div class="form-field">
-                        <label for="qeKhoiLuongHangHoaDuocPhepChuyenCho">Khối lượng hàng hóa được phép chuyên chở</label>
+                        <label for="qeKhoiLuongHangHoaDuocPhepChuyenCho">Khối lượng hàng hóa được phép chuyên
+                          chở</label>
                         <input type="text" id="qeKhoiLuongHangHoaDuocPhepChuyenCho" />
                       </div>
                       <div class="form-field">
@@ -679,8 +681,8 @@
 
                     <button type="button" id="btnOpGateInConfirm" class="btn btn-success btn-xl btn-block"
                       style="margin-top: 12px;">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                       <span>Xác nhận cho xe vào cảng</span>
@@ -1043,8 +1045,8 @@
                   </div>
                   <div style="grid-column: 1 / -1;">
                     <button type="submit" class="btn btn-primary btn-md">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                         <polyline points="17 21 17 13 7 13 7 21" />
                         <polyline points="7 3 7 8 15 8" />
@@ -1220,7 +1222,8 @@
 
           <footer class="credit-footer">
             <span>CODE BY</span>
-            <a href="https://guns.lol/imkayyyy" target="_blank" rel="noopener noreferrer" class="credit-kay-link">KAY</a>
+            <a href="https://guns.lol/imkayyyy" target="_blank" rel="noopener noreferrer"
+              class="credit-kay-link">KAY</a>
           </footer>
         </main>
       </div>
@@ -1349,12 +1352,13 @@
 
       <div id="qrResultCard" class="qr-result-box hidden">
         <div class="alert alert-success">
-          <svg class="ui-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="ui-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
-          <span>Đã lưu vào <strong>DANH_SACH_XE</strong> và ghi nhận lượt vào cảng đầu tiên (<strong>DANG_TRONG_CANG</strong>).</span>
+          <span>Đã lưu vào <strong>DANH_SACH_XE</strong> và ghi nhận lượt vào cảng đầu tiên
+            (<strong>DANG_TRONG_CANG</strong>).</span>
         </div>
         <div class="qr-ticket-preview">
           <div id="qrCodeBox" class="qr-canvas-box"></div>
@@ -1525,77 +1529,6 @@
       </div>
     </div>
   </section>
-
-  <!-- TRỢ LÝ AI SAIGONPORT -->
-  <div id="aiAssistantRoot" class="ai-assistant-root no-print">
-    <div id="aiAssistantPanel" class="ai-panel hidden" role="dialog" aria-label="Trợ lý AI SaigonPort">
-      <div class="ai-panel-header">
-        <div class="ai-header-left">
-          <div class="ai-avatar-badge" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-          </div>
-          <div>
-            <div class="ai-title-row">
-              <strong>Trợ lý AI SaigonPort</strong>
-              <span class="ai-role-tag" id="aiRoleTag">Hệ thống</span>
-            </div>
-            <div class="ai-subtitle">
-              <span class="dot dot-green dot-pulse"></span>
-              <span>Giải đáp nghiệp vụ &amp; tra cứu trực tiếp</span>
-            </div>
-          </div>
-        </div>
-        <div class="ai-header-actions">
-          <button type="button" id="btnAiReset" class="ai-header-btn" title="Làm mới cuộc trò chuyện"
-            aria-label="Làm mới cuộc trò chuyện">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="23 4 23 10 17 10" />
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-            </svg>
-          </button>
-          <button type="button" id="btnAiClose" class="ai-header-btn" title="Thu gọn trợ lý AI"
-            aria-label="Thu gọn trợ lý AI">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div id="aiMessages" class="ai-messages" aria-live="polite"></div>
-
-      <div id="aiSuggestions" class="ai-suggestions" aria-label="Câu hỏi gợi ý"></div>
-
-      <form id="aiChatForm" class="ai-composer" autocomplete="off">
-        <input type="text" id="aiChatInput" placeholder="Hỏi quy trình, biển số xe, mã QR, thống kê..."
-          aria-label="Nhập câu hỏi cho trợ lý AI" />
-        <button type="submit" id="btnAiSend" class="ai-send-btn" title="Gửi câu hỏi" aria-label="Gửi câu hỏi">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="22" y1="2" x2="11" y2="13" />
-            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-          </svg>
-        </button>
-      </form>
-    </div>
-
-    <button type="button" id="btnAiAssistantToggle" class="ai-fab" title="Trợ lý AI SaigonPort"
-      aria-label="Mở trợ lý AI SaigonPort" aria-expanded="false">
-      <span id="aiFabIcon" class="ai-fab-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-      </span>
-      <span id="aiFabBadge" class="ai-fab-badge" aria-hidden="true"></span>
-    </button>
-  </div>
 
   <!-- LOADING & TOAST -->
   <div id="loadingOverlay" class="loading-overlay hidden no-print" aria-live="polite">
