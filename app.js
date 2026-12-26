@@ -1941,11 +1941,16 @@
 
     var nvNhapLieu = (el.inNhanVienNhapLieu ? el.inNhanVienNhapLieu.value.trim() : '')
       || el.qeNhanVienNhapLieu.value.trim();
-    var overrides = collectQuickEditFormPayload();
-    if (nvNhapLieu) {
+    var fullOverrides = collectQuickEditFormPayload();
+    var overrides = {};
+    Object.keys(fullOverrides).forEach(function (k) {
+      if (k === 'NhanVienNhapLieu') return;
+      if (String(fullOverrides[k] || '') !== String(ctx.vehicle[k] || '')) {
+        overrides[k] = fullOverrides[k];
+      }
+    });
+    if (nvNhapLieu && nvNhapLieu !== String(ctx.vehicle.NhanVienNhapLieu || '')) {
       overrides.NhanVienNhapLieu = nvNhapLieu;
-    } else {
-      delete overrides.NhanVienNhapLieu;
     }
 
     el.btnOpGateInConfirm.disabled = true;
@@ -2627,19 +2632,81 @@
   // ==========================================================================
   // HTTP & HELPERS
   // ==========================================================================
+  function isNetworkFetchError(err) {
+    if (!err) return false;
+    var msg = String(err.message || '');
+    return err.name === 'TypeError' ||
+      /failed to fetch|load failed|networkerror|network request failed/i.test(msg);
+  }
+
+  function formatFriendlyFetchError(err) {
+    if (isNetworkFetchError(err)) {
+      return new Error('Không thể kết nối máy chủ Google Sheets (mất mạng hoặc trình duyệt chặn chuyển hướng Apps Script). Vui lòng kiểm tra Wi-Fi/4G và bấm thử lại.');
+    }
+    return err;
+  }
+
+  function waitMs(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
   function apiGet(action, params) {
     var base = state.apiUrl || DEFAULT_API_URL;
     var query = new URLSearchParams(Object.assign({ action: action }, params || {}));
-    return fetchWithTimeout(base + (base.indexOf('?') === -1 ? '?' : '&') + query.toString(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
+    var url = base + (base.indexOf('?') === -1 ? '?' : '&') + query.toString();
+    var reqOpts = { method: 'GET', redirect: 'follow', cache: 'no-store' };
+    return fetchWithTimeout(url, reqOpts).catch(function (err) {
+      if (action !== 'getSummary' && action !== 'getDriverPortal' && isNetworkFetchError(err)) {
+        return waitMs(350).then(function () {
+          return fetchWithTimeout(url, reqOpts);
+        });
+      }
+      throw err;
+    }).catch(function (err) {
+      throw formatFriendlyFetchError(err);
+    });
   }
 
   function apiPost(action, bodyObj) {
     var base = state.apiUrl || DEFAULT_API_URL;
-    return fetchWithTimeout(base, {
+    var requestId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    var jsonBody = JSON.stringify(Object.assign({ action: action, requestId: requestId }, bodyObj || {}));
+    var postOpts = {
       method: 'POST',
       redirect: 'follow',
+      cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action: action }, bodyObj || {}))
+      body: jsonBody
+    };
+
+    return fetchWithTimeout(base, postOpts).catch(function (err) {
+      if (!isNetworkFetchError(err)) {
+        throw err;
+      }
+      // Thử lại POST 1 lần để vượt lỗi rớt socket/HTTP2 tạm thời của Apps Script
+      return waitMs(450).then(function () {
+        return fetchWithTimeout(base, postOpts);
+      }).catch(function (retryErr) {
+        if (!isNetworkFetchError(retryErr)) {
+          throw retryErr;
+        }
+        // Fallback qua GET rpc (nếu backend v15 hỗ trợ và payload đủ gọn cho URL)
+        var encoded = encodeURIComponent(jsonBody);
+        if (encoded.length <= 1800) {
+          var sep = base.indexOf('?') === -1 ? '?' : '&';
+          var rpcUrl = base + sep + 'action=rpc&p=' + encoded;
+          return fetchWithTimeout(rpcUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+            .then(function (rpcRes) {
+              if (rpcRes && rpcRes.success === false && String(rpcRes.error || '').indexOf('Action GET không hợp lệ') !== -1) {
+                throw formatFriendlyFetchError(retryErr);
+              }
+              return rpcRes;
+            }, function () {
+              throw formatFriendlyFetchError(retryErr);
+            });
+        }
+        throw formatFriendlyFetchError(retryErr);
+      });
     });
   }
 
@@ -2652,7 +2719,7 @@
         return res.json();
       })
       .catch(function (err) {
-        if (err.name === 'AbortError') throw new Error('Mạng quá chậm (timeout 25s). Vui lòng thử lại.');
+        if (err && err.name === 'AbortError') throw new Error('Mạng quá chậm (timeout 25s). Vui lòng thử lại.');
         throw err;
       })
       .finally(function () { clearTimeout(timer); });
