@@ -307,6 +307,18 @@
     el.logoutConfirmModal = document.getElementById('logoutConfirmModal');
     el.btnCancelLogout = document.getElementById('btnCancelLogout');
 
+    el.aiAssistantPanel = document.getElementById('aiAssistantPanel');
+    el.aiRoleTag = document.getElementById('aiRoleTag');
+    el.aiMessages = document.getElementById('aiMessages');
+    el.aiSuggestions = document.getElementById('aiSuggestions');
+    el.aiChatForm = document.getElementById('aiChatForm');
+    el.aiChatInput = document.getElementById('aiChatInput');
+    el.btnAiAssistantToggle = document.getElementById('btnAiAssistantToggle');
+    el.aiFabIcon = document.getElementById('aiFabIcon');
+    el.aiFabBadge = document.getElementById('aiFabBadge');
+    el.btnAiReset = document.getElementById('btnAiReset');
+    el.btnAiClose = document.getElementById('btnAiClose');
+
     el.loadingOverlay = document.getElementById('loadingOverlay');
     el.loadingMessage = document.getElementById('loadingMessage');
     el.toastContainer = document.getElementById('toastContainer');
@@ -334,6 +346,7 @@
     } else {
       showLoginScreen();
     }
+    initAiAssistant();
   });
 
   function bindEvents() {
@@ -408,6 +421,7 @@
       clearOperationPanel();
       applyDepartmentUI();
       renderDashboardLists();
+      refreshAiAssistantContext();
     });
 
     document.querySelectorAll('[data-nav]').forEach(function (btn) {
@@ -503,10 +517,14 @@
         closeQrScanner();
       } else if (el.logoutConfirmModal && !el.logoutConfirmModal.classList.contains('hidden')) {
         closeLogoutConfirmModal();
+      } else if (el.aiAssistantPanel && !el.aiAssistantPanel.classList.contains('hidden')) {
+        closeAiAssistant();
       } else if (!el.registerModal.classList.contains('hidden')) {
         el.registerModal.classList.add('hidden');
       }
     });
+
+    bindAiAssistantEvents();
 
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && state.currentUser) {
@@ -587,6 +605,7 @@
     el.appShell.classList.add('hidden');
     el.loginScreen.classList.remove('hidden');
     el.loginErrorBox.classList.add('hidden');
+    refreshAiAssistantContext();
   }
 
   function submitLogin(e) {
@@ -736,6 +755,7 @@
         renderDriverPortalViews();
       }
       loadSummary(false);
+      refreshAiAssistantContext();
       return;
     }
 
@@ -748,6 +768,7 @@
     switchNavTab('live');
     hydrateSummaryFromCache();
     loadSummary(false);
+    refreshAiAssistantContext();
   }
 
   function applyDepartmentUI() {
@@ -1920,11 +1941,16 @@
 
     var nvNhapLieu = (el.inNhanVienNhapLieu ? el.inNhanVienNhapLieu.value.trim() : '')
       || el.qeNhanVienNhapLieu.value.trim();
-    var overrides = collectQuickEditFormPayload();
-    if (nvNhapLieu) {
+    var fullOverrides = collectQuickEditFormPayload();
+    var overrides = {};
+    Object.keys(fullOverrides).forEach(function (k) {
+      if (k === 'NhanVienNhapLieu') return;
+      if (String(fullOverrides[k] || '') !== String(ctx.vehicle[k] || '')) {
+        overrides[k] = fullOverrides[k];
+      }
+    });
+    if (nvNhapLieu && nvNhapLieu !== String(ctx.vehicle.NhanVienNhapLieu || '')) {
       overrides.NhanVienNhapLieu = nvNhapLieu;
-    } else {
-      delete overrides.NhanVienNhapLieu;
     }
 
     el.btnOpGateInConfirm.disabled = true;
@@ -2606,19 +2632,84 @@
   // ==========================================================================
   // HTTP & HELPERS
   // ==========================================================================
+  function isNetworkFetchError(err) {
+    if (!err) return false;
+    var msg = String(err.message || '');
+    return err.name === 'TypeError' ||
+      /failed to fetch|load failed|networkerror|network request failed/i.test(msg);
+  }
+
+  function formatFriendlyFetchError(err) {
+    if (isNetworkFetchError(err)) {
+      return new Error('Không thể kết nối máy chủ Google Sheets (mất mạng hoặc trình duyệt chặn chuyển hướng Apps Script). Vui lòng kiểm tra Wi-Fi/4G và bấm thử lại.');
+    }
+    return err;
+  }
+
+  function waitMs(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
   function apiGet(action, params) {
     var base = state.apiUrl || DEFAULT_API_URL;
     var query = new URLSearchParams(Object.assign({ action: action }, params || {}));
-    return fetchWithTimeout(base + (base.indexOf('?') === -1 ? '?' : '&') + query.toString(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
+    var url = base + (base.indexOf('?') === -1 ? '?' : '&') + query.toString();
+    var reqOpts = { method: 'GET', redirect: 'follow', cache: 'no-store' };
+    return fetchWithTimeout(url, reqOpts).catch(function (err) {
+      if (action !== 'getSummary' && action !== 'getDriverPortal' && isNetworkFetchError(err)) {
+        return waitMs(350).then(function () {
+          return fetchWithTimeout(url, reqOpts);
+        });
+      }
+      throw err;
+    }).catch(function (err) {
+      throw formatFriendlyFetchError(err);
+    });
   }
 
   function apiPost(action, bodyObj) {
     var base = state.apiUrl || DEFAULT_API_URL;
-    return fetchWithTimeout(base, {
+    var requestId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    var jsonBody = JSON.stringify(Object.assign({ action: action, requestId: requestId }, bodyObj || {}));
+    var postOpts = {
       method: 'POST',
       redirect: 'follow',
+      cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action: action }, bodyObj || {}))
+      body: jsonBody
+    };
+
+    return fetchWithTimeout(base, postOpts).catch(function (err) {
+      if (!isNetworkFetchError(err)) {
+        throw err;
+      }
+      // Fallback sang GET rpc (vượt lỗi chặn POST -> 302 redirect của Apps Script trên Chrome)
+      var encoded = encodeURIComponent(jsonBody);
+      if (encoded.length <= 6000) {
+        var sep = base.indexOf('?') === -1 ? '?' : '&';
+        var rpcUrl = base + sep + 'action=rpc&p=' + encoded;
+        var getOpts = { method: 'GET', redirect: 'follow', cache: 'no-store' };
+        return fetchWithTimeout(rpcUrl, getOpts).catch(function (rpcErr) {
+          if (!isNetworkFetchError(rpcErr)) throw rpcErr;
+          return waitMs(350).then(function () {
+            return fetchWithTimeout(rpcUrl, getOpts);
+          });
+        }).then(function (rpcRes) {
+          if (rpcRes && rpcRes.success === false && String(rpcRes.error || '').indexOf('Action GET không hợp lệ') !== -1) {
+            return waitMs(450).then(function () {
+              return fetchWithTimeout(base, postOpts);
+            });
+          }
+          return rpcRes;
+        }).catch(function (finalErr) {
+          throw formatFriendlyFetchError(finalErr);
+        });
+      }
+      return waitMs(450).then(function () {
+        return fetchWithTimeout(base, postOpts);
+      }).catch(function (retryErr) {
+        throw formatFriendlyFetchError(retryErr);
+      });
     });
   }
 
@@ -2631,7 +2722,7 @@
         return res.json();
       })
       .catch(function (err) {
-        if (err.name === 'AbortError') throw new Error('Mạng quá chậm (timeout 25s). Vui lòng thử lại.');
+        if (err && err.name === 'AbortError') throw new Error('Mạng quá chậm (timeout 25s). Vui lòng thử lại.');
         throw err;
       })
       .finally(function () { clearTimeout(timer); });
@@ -2694,5 +2785,695 @@
   function getLocalDateIso() { return formatDateIso(new Date()); }
   function formatDateIso(d) {
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  // ==========================================================================
+  // TRỢ LÝ AI SAIGONPORT (HỖ TRỢ NGHIỆP VỤ & TRA CỨU TRỰC TIẾP)
+  // ==========================================================================
+  var aiState = {
+    isOpen: false,
+    initialized: false,
+    hasUserInteracted: false,
+    lastRoleKey: ''
+  };
+
+  var AI_FAB_SVG_CHAT = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var AI_FAB_SVG_CLOSE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+  function normalizeViText(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s\-\/]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function getAiRoleContextKey() {
+    if (!state.currentUser) return 'GUEST';
+    if (isDriver()) return 'DRIVER';
+    if (isAdmin()) return 'ADMIN:' + getEffectiveRole();
+    return getEffectiveRole() || 'BAO_VE';
+  }
+
+  function getAiRoleTagLabel() {
+    if (!state.currentUser) return 'Khách';
+    if (isDriver()) return 'Tài xế';
+    if (isAdmin()) return 'Quản trị';
+    if (getEffectiveRole() === 'TALLY') return 'Tally';
+    return 'Bảo vệ';
+  }
+
+  function getAiSuggestionsForRole() {
+    if (!state.currentUser) {
+      return [
+        'Cách đăng nhập tài xế?',
+        'Quy trình ra vào cổng QR',
+        'Các bộ phận trong hệ thống',
+        'Lỗi không đăng nhập được'
+      ];
+    }
+    if (isDriver()) {
+      return [
+        'Trạng thái xe hiện tại của tôi',
+        'Lịch sử chuyến hàng gần đây',
+        'In & xuất trình thẻ QR ở đâu?',
+        'Kiểm tra hạn vào cảng'
+      ];
+    }
+    if (isAdmin()) {
+      return [
+        'Thống kê vận hành hôm nay',
+        'Xe nào đang trong cảng?',
+        'Cách tải Excel / mở Google Sheet',
+        'Cấu hình Auto-Fill app công ty',
+        'Tạo tài khoản nhân viên mới'
+      ];
+    }
+    if (getEffectiveRole() === 'TALLY') {
+      return [
+        'Xe nào đang chờ cân Tally?',
+        'Cách cập nhật trọng lượng hàng',
+        'Đổi loại hàng & ghi chú Tally',
+        'Thống kê hôm nay'
+      ];
+    }
+    return [
+      'Xe nào đang chờ ra cổng?',
+      'Thống kê xe trong cảng hôm nay',
+      'Xe chưa bốc hàng muốn ra cổng?',
+      'Cách đăng ký xe & cấp mã QR',
+      'Lưu ý ô Nhân viên nhập liệu'
+    ];
+  }
+
+  function initAiAssistant() {
+    if (!el.aiAssistantPanel) return;
+    refreshAiAssistantContext();
+    aiState.initialized = true;
+  }
+
+  function bindAiAssistantEvents() {
+    if (!el.btnAiAssistantToggle) return;
+    el.btnAiAssistantToggle.addEventListener('click', toggleAiAssistant);
+    if (el.btnAiClose) el.btnAiClose.addEventListener('click', closeAiAssistant);
+    if (el.btnAiReset) {
+      el.btnAiReset.addEventListener('click', function () {
+        aiState.hasUserInteracted = false;
+        seedAiWelcomeMessage(true);
+      });
+    }
+    if (el.aiChatForm) {
+      el.aiChatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = el.aiChatInput.value.trim();
+        if (!text) return;
+        el.aiChatInput.value = '';
+        handleAiUserMessage(text);
+      });
+    }
+    if (el.aiSuggestions) {
+      el.aiSuggestions.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-ai-prompt]');
+        if (!chip) return;
+        handleAiUserMessage(chip.getAttribute('data-ai-prompt'));
+      });
+    }
+    if (el.aiMessages) {
+      el.aiMessages.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-ai-nav], [data-ai-lookup], [data-ai-open], [data-ai-ask]');
+        if (!btn) return;
+        if (btn.hasAttribute('data-ai-nav')) {
+          var tab = btn.getAttribute('data-ai-nav');
+          switchNavTab(tab);
+          if (window.innerWidth <= 640) closeAiAssistant();
+        } else if (btn.hasAttribute('data-ai-lookup')) {
+          var code = btn.getAttribute('data-ai-lookup');
+          if (state.currentUser && !isDriver()) {
+            switchNavTab('live');
+            lookupVehicleForCurrentRole(code);
+            if (window.innerWidth <= 640) closeAiAssistant();
+          }
+        } else if (btn.hasAttribute('data-ai-open')) {
+          var targetModal = btn.getAttribute('data-ai-open');
+          if (targetModal === 'register' && el.btnOpenRegisterModal && !el.btnOpenRegisterModal.classList.contains('hidden')) {
+            el.btnOpenRegisterModal.click();
+            if (window.innerWidth <= 640) closeAiAssistant();
+          }
+        } else if (btn.hasAttribute('data-ai-ask')) {
+          handleAiUserMessage(btn.getAttribute('data-ai-ask'));
+        }
+      });
+    }
+  }
+
+  function refreshAiAssistantContext() {
+    if (!el.aiRoleTag) return;
+    el.aiRoleTag.textContent = getAiRoleTagLabel();
+    renderAiSuggestions();
+    var roleKey = getAiRoleContextKey();
+    if (!aiState.initialized || (roleKey !== aiState.lastRoleKey && !aiState.hasUserInteracted)) {
+      aiState.lastRoleKey = roleKey;
+      seedAiWelcomeMessage(true);
+    } else {
+      aiState.lastRoleKey = roleKey;
+    }
+  }
+
+  function renderAiSuggestions() {
+    if (!el.aiSuggestions) return;
+    var items = getAiSuggestionsForRole();
+    el.aiSuggestions.innerHTML = items.map(function (q) {
+      return '<button type="button" class="ai-chip" data-ai-prompt="' + escapeHtml(q) + '">' + escapeHtml(q) + '</button>';
+    }).join('');
+  }
+
+  function toggleAiAssistant() {
+    if (aiState.isOpen) closeAiAssistant();
+    else openAiAssistant();
+  }
+
+  function openAiAssistant() {
+    if (!el.aiAssistantPanel) return;
+    aiState.isOpen = true;
+    el.aiAssistantPanel.classList.remove('hidden');
+    el.btnAiAssistantToggle.setAttribute('aria-expanded', 'true');
+    if (el.aiFabIcon) el.aiFabIcon.innerHTML = AI_FAB_SVG_CLOSE;
+    if (el.aiFabBadge) el.aiFabBadge.classList.add('hidden');
+    if (!el.aiMessages.children.length) {
+      seedAiWelcomeMessage(true);
+    }
+    scrollAiToBottom();
+    if (window.innerWidth > 640 && el.aiChatInput) {
+      setTimeout(function () { el.aiChatInput.focus(); }, 60);
+    }
+  }
+
+  function closeAiAssistant() {
+    if (!el.aiAssistantPanel) return;
+    aiState.isOpen = false;
+    el.aiAssistantPanel.classList.add('hidden');
+    el.btnAiAssistantToggle.setAttribute('aria-expanded', 'false');
+    if (el.aiFabIcon) el.aiFabIcon.innerHTML = AI_FAB_SVG_CHAT;
+  }
+
+  function seedAiWelcomeMessage(clearOld) {
+    if (!el.aiMessages) return;
+    if (clearOld) el.aiMessages.innerHTML = '';
+    var greeting = '';
+    if (!state.currentUser) {
+      greeting = '<p>Xin chào! Tôi là <strong>Trợ lý AI SaigonPort</strong>.</p>' +
+        '<p>Tôi có thể hướng dẫn bạn đăng nhập (Nhân viên hoặc Tài xế bằng biển số xe), giải thích quy trình QR ra vào cảng và cách xử lý sự cố.</p>';
+    } else if (isDriver()) {
+      var plate = (state.currentUser && state.currentUser.TenDangNhap) || '';
+      greeting = '<p>Xin chào tài xế xe <strong>' + escapeHtml(plate) + '</strong>!</p>' +
+        '<p>Bạn có thể hỏi tôi về <strong>trạng thái xe hiện tại</strong>, <strong>lịch sử chuyến hàng</strong>, cách <strong>in/xuất trình thẻ QR</strong> hoặc hạn vào cảng.</p>';
+    } else {
+      var roleLabel = getAiRoleTagLabel();
+      greeting = '<p>Xin chào <strong>' + escapeHtml(state.currentUser.HoTen || state.currentUser.TenDangNhap) + '</strong> (' + escapeHtml(roleLabel) + ')!</p>' +
+        '<p>Hãy hỏi tôi bất kỳ thắc mắc nào về nghiệp vụ, hoặc nhập thẳng <strong>biển số xe / mã CSG-...</strong> để tra cứu dữ liệu trực tiếp.</p>';
+    }
+    appendAiMessage('bot', greeting);
+  }
+
+  function appendAiMessage(sender, htmlContent) {
+    if (!el.aiMessages) return null;
+    var row = document.createElement('div');
+    row.className = 'ai-msg-row ' + sender;
+    var bubble = document.createElement('div');
+    bubble.className = 'ai-msg-bubble';
+    if (sender === 'user') {
+      bubble.textContent = htmlContent;
+    } else {
+      bubble.innerHTML = htmlContent;
+    }
+    var time = document.createElement('div');
+    time.className = 'ai-msg-time';
+    var now = new Date();
+    time.textContent = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+
+    row.appendChild(bubble);
+    row.appendChild(time);
+    el.aiMessages.appendChild(row);
+    scrollAiToBottom();
+    return row;
+  }
+
+  function appendAiTypingIndicator() {
+    if (!el.aiMessages) return null;
+    var row = document.createElement('div');
+    row.className = 'ai-msg-row bot';
+    row.innerHTML = '<div class="ai-msg-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>';
+    el.aiMessages.appendChild(row);
+    scrollAiToBottom();
+    return row;
+  }
+
+  function scrollAiToBottom() {
+    if (!el.aiMessages) return;
+    el.aiMessages.scrollTop = el.aiMessages.scrollHeight;
+  }
+
+  function handleAiUserMessage(rawText) {
+    var question = String(rawText || '').trim();
+    if (!question) return;
+    aiState.hasUserInteracted = true;
+    appendAiMessage('user', question);
+
+    var typingEl = appendAiTypingIndicator();
+    setTimeout(function () {
+      resolveAiResponse(question)
+        .then(function (html) {
+          if (typingEl && typingEl.parentNode) typingEl.remove();
+          appendAiMessage('bot', html);
+        })
+        .catch(function () {
+          if (typingEl && typingEl.parentNode) typingEl.remove();
+          appendAiMessage('bot', '<p>Xin lỗi, đã có sự cố nhỏ khi xử lý câu hỏi. Bạn vui lòng thử lại nhé.</p>');
+        });
+    }, 200);
+  }
+
+  function formatAiVehicleCard(v, trip, isExpired, isLocked) {
+    var expiryLine = isLocked
+      ? '<strong style="color:#dc2626">HỒ SƠ ĐANG KHÓA</strong>'
+      : (isExpired ? '<strong style="color:#dc2626">HẾT HẠN (' + escapeHtml(v.NgayHetHan || '-') + ')</strong>' : escapeHtml(v.NgayHetHan || 'Còn hạn'));
+    var tripText = 'Đang ở ngoài cảng (sẵn sàng check-in mới)';
+    if (trip) {
+      if (trip.TrangThai === STATUS_TRIP.IN_PORT) {
+        tripText = 'ĐANG TRONG CẢNG (Chờ Tally) • Vào lúc ' + escapeHtml(trip.ThoiGianVao || '-');
+      } else if (trip.TrangThai === STATUS_TRIP.WEIGHED) {
+        tripText = 'ĐÃ CÂN CHỜ RA • KL Tally: <strong>' + escapeHtml(trip.TrongLuongHang || '-') + '</strong>';
+      } else {
+        tripText = escapeHtml(trip.TrangThai);
+      }
+    }
+    var html =
+      '<div class="ai-inline-card">' +
+      '<div><strong>Mã ID_XE:</strong> <code>' + escapeHtml(v.ID_XE) + '</code></div>' +
+      '<div><strong>Đầu kéo / Rơ-moóc:</strong> ' + escapeHtml(v.BienSoDauKeo) + ' / ' + escapeHtml(v.BienSoRomooc || '-') + '</div>' +
+      '<div><strong>Tài xế:</strong> ' + escapeHtml(v.TenTaiXe || '-') + ' • <strong>Hàng:</strong> ' + escapeHtml(v.LoaiHang || '-') + '</div>' +
+      '<div><strong>Hạn vào cảng:</strong> ' + expiryLine + '</div>' +
+      '<div><strong>Trạng thái hiện tại:</strong> ' + tripText + '</div>' +
+      '</div>';
+    if (state.currentUser && !isDriver()) {
+      html += '<div class="ai-inline-actions">' +
+        '<button type="button" class="ai-action-btn" data-ai-lookup="' + escapeHtml(v.ID_XE) + '">Mở xe này ở Trực cổng</button>' +
+        '</div>';
+    }
+    return html;
+  }
+
+  function extractVehicleLookupToken(rawText) {
+    var upper = String(rawText || '').toUpperCase();
+    var idMatch = upper.match(/\b(?:CSG|XE)-[A-Z0-9-]{4,}\b/);
+    if (idMatch) return idMatch[0];
+    var plateMatch = upper.match(/\b\d{2}[A-Z]{1,2}[-\s.]?(?:\d{4,5}|\d{3}\.\d{2})\b/);
+    if (plateMatch) return plateMatch[0].replace(/\s+/g, '');
+    return '';
+  }
+
+  function findVehicleLocally(token) {
+    var norm = normalizeCode(token).replace(/[\s.]/g, '');
+    var vehicles = (state.summary && state.summary.recentVehicles) || [];
+    var trips = (state.summary && state.summary.activeTrips) || [];
+    var foundV = vehicles.find(function (v) {
+      return normalizeCode(v.ID_XE) === norm ||
+        normalizeCode(v.BienSoDauKeo).replace(/[\s.]/g, '') === norm ||
+        normalizeCode(v.BienSoRomooc).replace(/[\s.]/g, '') === norm;
+    });
+    var foundT = trips.find(function (t) {
+      return normalizeCode(t.ID_XE) === norm ||
+        normalizeCode(t.BienSoDauKeo).replace(/[\s.]/g, '') === norm;
+    });
+    return { vehicle: foundV || null, trip: foundT || null };
+  }
+
+  function resolveAiResponse(rawText) {
+    var norm = normalizeViText(rawText);
+    var lookupToken = extractVehicleLookupToken(rawText);
+
+    if (lookupToken) {
+      if (!state.currentUser) {
+        return Promise.resolve(
+          '<p>Để tra cứu thông tin xe <strong>' + escapeHtml(lookupToken) + '</strong>, bạn vui lòng đăng nhập vào hệ thống trước.</p>' +
+          '<p>Nếu bạn là <strong>Tài xế</strong>, hãy chọn tab <strong>Tài xế (Biển số xe)</strong> ngay trên màn hình đăng nhập và nhập biển số để xem thẻ QR &amp; nhật ký (không cần mật khẩu).</p>'
+        );
+      }
+      if (isDriver()) {
+        var dv = state.driverPortal && state.driverPortal.vehicle;
+        if (dv && (normalizeCode(dv.ID_XE) === normalizeCode(lookupToken) || normalizeCode(dv.BienSoDauKeo).replace(/[\s.]/g, '') === normalizeCode(lookupToken).replace(/[\s.]/g, ''))) {
+          return Promise.resolve(
+            '<p>Thông tin trực tiếp cho xe của bạn:</p>' +
+            formatAiVehicleCard(dv, state.driverPortal.activeTrip, state.driverPortal.isExpired, state.driverPortal.isLocked)
+          );
+        }
+        return Promise.resolve(
+          '<p>Ở chế độ <strong>Cổng Tài xế</strong>, hệ thống chỉ hiển thị dữ liệu của riêng xe đang đăng nhập (<strong>' + escapeHtml(dv ? dv.BienSoDauKeo : '') + '</strong>) để bảo mật thông tin.</p>'
+        );
+      }
+
+      var localMatch = findVehicleLocally(lookupToken);
+      if (localMatch.vehicle) {
+        var today = getLocalDateIso();
+        var isExp = Boolean(localMatch.vehicle.NgayHetHan && localMatch.vehicle.NgayHetHan < today);
+        var isLck = String(localMatch.vehicle.TrangThaiHoso || '').toLowerCase().indexOf('khóa') !== -1 ||
+          String(localMatch.vehicle.TrangThaiHoso || '').toLowerCase().indexOf('khoa') !== -1;
+        return Promise.resolve(
+          '<p>Đã tìm thấy hồ sơ cho <strong>' + escapeHtml(lookupToken) + '</strong>:</p>' +
+          formatAiVehicleCard(localMatch.vehicle, localMatch.trip, isExp, isLck)
+        );
+      }
+
+      return apiGet('lookup', { code: lookupToken })
+        .then(function (res) {
+          if (res && res.success && res.vehicle) {
+            return '<p>Đã tra cứu trực tiếp trên Google Sheets cho <strong>' + escapeHtml(lookupToken) + '</strong>:</p>' +
+              formatAiVehicleCard(res.vehicle, res.activeTrip, res.isExpired, res.isLocked);
+          }
+          return '<p>Không tìm thấy xe nào khớp với mã/biển số <strong>' + escapeHtml(lookupToken) + '</strong> trên hệ thống.</p>' +
+            '<p>Bạn hãy kiểm tra lại định dạng (ví dụ <code>51C-92647</code> hoặc <code>CSG-...</code>) hoặc đăng ký hồ sơ mới nếu xe vào lần đầu.</p>';
+        })
+        .catch(function () {
+          return '<p>Không tra cứu được mã <strong>' + escapeHtml(lookupToken) + '</strong> do kết nối Google Sheets tạm gián đoạn. Bạn thử bấm tra cứu trực tiếp ở tab <strong>Danh bạ xe</strong> nhé.</p>';
+        });
+    }
+
+    if (isDriver()) {
+      var dp = state.driverPortal;
+      if (dp && dp.vehicle && (
+        norm.indexOf('trang thai') !== -1 ||
+        norm.indexOf('hien tai') !== -1 ||
+        norm.indexOf('xe cua toi') !== -1 ||
+        norm.indexOf('het han') !== -1 ||
+        norm.indexOf('han vao cang') !== -1 ||
+        norm.indexOf('lich su') !== -1 ||
+        norm.indexOf('nhat ky') !== -1 ||
+        norm.indexOf('chuyen') !== -1 ||
+        norm.indexOf('thong ke') !== -1
+      )) {
+        if (norm.indexOf('lich su') !== -1 || norm.indexOf('nhat ky') !== -1 || norm.indexOf('thong ke') !== -1 || norm.indexOf('chuyen') !== -1) {
+          var trips = dp.trips || [];
+          var st = dp.stats || {};
+          var recentList = trips.slice(0, 3).map(function (t) {
+            return '<li><strong>' + escapeHtml(t.ThoiGianVao || '-') + '</strong>: ' +
+              escapeHtml(t.LoaiHang || '-') + ' • KL: <strong>' + escapeHtml(t.TrongLuongHang || '-') +
+              '</strong> (' + escapeHtml(t.TrangThai) + ')</li>';
+          }).join('');
+          return Promise.resolve(
+            '<p><strong>Thống kê chuyến hàng xe ' + escapeHtml(dp.vehicle.BienSoDauKeo) + ':</strong></p>' +
+            '<ul>' +
+            '<li>Tổng số chuyến: <strong>' + (st.totalTrips || trips.length || 0) + '</strong></li>' +
+            '<li>Sản lượng đã ghi nhận: <strong>' + escapeHtml(st.totalTonnage || 0) + ' Tấn</strong></li>' +
+            '</ul>' +
+            (recentList ? '<p><strong>Chuyến gần đây:</strong></p><ul>' + recentList + '</ul>' : '<p>Xe chưa có lượt ra vào nào.</p>') +
+            '<div class="ai-inline-actions">' +
+            '<button type="button" class="ai-action-btn" data-ai-nav="driverLogs">Xem Nhật ký chuyến</button>' +
+            '<button type="button" class="ai-action-btn" data-ai-nav="driverStats">Xem Thống kê</button>' +
+            '</div>'
+          );
+        }
+        return Promise.resolve(
+          '<p>Tình trạng trực tiếp hồ sơ xe <strong>' + escapeHtml(dp.vehicle.BienSoDauKeo) + '</strong>:</p>' +
+          formatAiVehicleCard(dp.vehicle, dp.activeTrip, dp.isExpired, dp.isLocked) +
+          '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-nav="driverCard">Mở Thẻ điện tử QR</button></div>'
+        );
+      }
+    }
+
+    if (state.currentUser && !isDriver()) {
+      var stats = (state.summary && state.summary.stats) || {};
+      var activeTrips = (state.summary && state.summary.activeTrips) || [];
+      var wantsLiveWaitTally = (norm.indexOf('cho tally') !== -1 || norm.indexOf('chua can') !== -1 || norm.indexOf('cho can') !== -1) &&
+        (norm.indexOf('xe nao') !== -1 || norm.indexOf('xe cho') !== -1 || norm.indexOf('bao nhieu') !== -1 || norm.indexOf('danh sach') !== -1 || norm.indexOf('co xe') !== -1);
+      var wantsLiveWaitExit = (norm.indexOf('cho ra') !== -1 || norm.indexOf('da can') !== -1) &&
+        (norm.indexOf('xe nao') !== -1 || norm.indexOf('xe cho') !== -1 || norm.indexOf('bao nhieu') !== -1 || norm.indexOf('danh sach') !== -1 || norm.indexOf('co xe') !== -1);
+      var wantsLiveInside = (norm.indexOf('dang trong cang') !== -1 || norm.indexOf('xe trong cang') !== -1 || norm.indexOf('co may xe') !== -1 || norm.indexOf('bao nhieu xe') !== -1) &&
+        norm.indexOf('khong boc') === -1 && norm.indexOf('khong lay') === -1;
+      var wantsLiveStats = norm.indexOf('thong ke') !== -1 || norm.indexOf('san luong') !== -1 ||
+        norm.indexOf('bao nhieu tan') !== -1 || (norm.indexOf('hom nay') !== -1 && (norm.indexOf('luot') !== -1 || norm.indexOf('xe') !== -1 || norm.indexOf('bao nhieu') !== -1));
+
+      if (wantsLiveWaitTally) {
+        var waitTally = activeTrips.filter(function (t) { return t.TrangThai === STATUS_TRIP.IN_PORT; });
+        if (!waitTally.length) {
+          return Promise.resolve('<p>Hiện tại <strong>không có xe nào</strong> đang chờ cân Tally.</p>');
+        }
+        var itemsHtml = waitTally.slice(0, 5).map(function (t) {
+          return '<li><strong>' + escapeHtml(t.BienSoDauKeo) + '</strong> (' + escapeHtml(t.TenTaiXe) + ') — ' +
+            escapeHtml(t.LoaiHang) + ' • Vào ' + escapeHtml(shortTime(t.ThoiGianVao)) +
+            ' <button type="button" class="ai-action-btn" style="padding:2px 7px;margin-left:4px" data-ai-lookup="' + escapeHtml(t.ID_XE) + '">Chọn</button></li>';
+        }).join('');
+        return Promise.resolve(
+          '<p>Hiện có <strong>' + waitTally.length + ' xe</strong> đang ở trạng thái <code>DANG_TRONG_CANG</code> chờ Tally:</p>' +
+          '<ul>' + itemsHtml + '</ul>' +
+          '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-nav="active">Mở danh sách Xe trong cảng</button></div>'
+        );
+      }
+
+      if (wantsLiveWaitExit) {
+        var waitExit = activeTrips.filter(function (t) { return t.TrangThai === STATUS_TRIP.WEIGHED; });
+        if (!waitExit.length) {
+          return Promise.resolve('<p>Hiện tại <strong>không có xe nào</strong> ở trạng thái đã cân Tally chờ ra cổng.</p>');
+        }
+        var exitHtml = waitExit.slice(0, 5).map(function (t) {
+          return '<li><strong>' + escapeHtml(t.BienSoDauKeo) + '</strong> — KL: <strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong>' +
+            ' <button type="button" class="ai-action-btn" style="padding:2px 7px;margin-left:4px" data-ai-lookup="' + escapeHtml(t.ID_XE) + '">Mở</button></li>';
+        }).join('');
+        return Promise.resolve(
+          '<p>Hiện có <strong>' + waitExit.length + ' xe</strong> ở trạng thái <code>DA_CAN_CHO_RA</code> sẵn sàng ra cổng:</p>' +
+          '<ul>' + exitHtml + '</ul>' +
+          '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-nav="active">Mở tab Xe trong cảng</button></div>'
+        );
+      }
+
+      if (wantsLiveInside) {
+        var insideCount = (Number(stats.inPort) || 0) + (Number(stats.waitingExit) || 0);
+        var listHtml = activeTrips.slice(0, 5).map(function (t) {
+          return '<li><strong>' + escapeHtml(t.BienSoDauKeo) + '</strong> (' + escapeHtml(t.TrangThai) + ') — ' + escapeHtml(t.LoaiHang) + '</li>';
+        }).join('');
+        return Promise.resolve(
+          '<p>Hiện đang có <strong>' + insideCount + ' xe</strong> trong cảng:</p>' +
+          '<ul>' +
+          '<li>Chờ cân Tally (<code>DANG_TRONG_CANG</code>): <strong>' + (stats.inPort || 0) + '</strong></li>' +
+          '<li>Đã cân chờ ra (<code>DA_CAN_CHO_RA</code>): <strong>' + (stats.waitingExit || 0) + '</strong></li>' +
+          '</ul>' +
+          (listHtml ? '<p><strong>Một số xe đang có mặt:</strong></p><ul>' + listHtml + '</ul>' : '') +
+          '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-nav="active">Xem tất cả Xe trong cảng</button></div>'
+        );
+      }
+
+      if (wantsLiveStats) {
+        var insideNow = (Number(stats.inPort) || 0) + (Number(stats.waitingExit) || 0);
+        return Promise.resolve(
+          '<p><strong>Số liệu vận hành trực tiếp hôm nay:</strong></p>' +
+          '<ul>' +
+          '<li>Tổng hồ sơ xe đã đăng ký: <strong>' + (stats.totalVehicles || 0) + '</strong></li>' +
+          '<li>Xe đang trong cảng: <strong>' + insideNow + '</strong> (' + (stats.inPort || 0) + ' chờ Tally, ' + (stats.waitingExit || 0) + ' chờ ra)</li>' +
+          '<li>Lượt vào / Lượt ra hôm nay: <strong>' + (stats.enteredToday || 0) + '</strong> / <strong>' + (stats.exitedToday || 0) + '</strong></li>' +
+          '<li>Sản lượng Tally hôm nay: <strong>' + (stats.tonnageToday || 0) + ' Tấn</strong> (7 ngày: <strong>' + (stats.tonnage7d || 0) + ' Tấn</strong>)</li>' +
+          '</ul>' +
+          '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-nav="stats">Mở biểu đồ Thống kê</button></div>'
+        );
+      }
+    }
+
+    var reply = matchAiKnowledgeTopic(norm);
+    return Promise.resolve(reply);
+  }
+
+  var AI_KNOWLEDGE_BASE = [
+    {
+      id: 'greeting',
+      keywords: ['xin chao', 'hello', 'hi ', 'chao ban', 'ban la ai', 'lam duoc gi', 'giup gi'],
+      answer: function () {
+        return '<p>Xin chào! Tôi là <strong>Trợ lý AI SaigonPort</strong>.</p>' +
+          '<p>Tôi có thể giúp bạn:</p>' +
+          '<ul>' +
+          '<li>Hướng dẫn chi tiết quy trình <strong>Đăng ký QR → Cổng vào → Tally → Cổng ra</strong>.</li>' +
+          '<li>Tra cứu nhanh trạng thái theo <strong>biển số xe</strong> (vd: <code>51C-92647</code>) hoặc mã <code>CSG-...</code>.</li>' +
+          '<li>Kiểm tra số xe đang trong cảng, xe chờ Tally, xe chờ ra và sản lượng hôm nay.</li>' +
+          '<li>Giải đáp cách xuất Excel, dùng Auto-Fill và xử lý lỗi camera/mạng.</li>' +
+          '</ul>';
+      }
+    },
+    {
+      id: 'driver_login_portal',
+      keywords: ['tai xe', 'dang nhap bang bien so', 'khong can mat khau', 'the dien tu', 'cong tai xe', 'in the', 'xuat trinh'],
+      answer: function () {
+        var html = '<p><strong>Hướng dẫn Cổng Tài xế (không cần mật khẩu):</strong></p>' +
+          '<ul>' +
+          '<li>Tại màn hình đăng nhập, chọn tab <strong>Tài xế (Biển số xe)</strong>.</li>' +
+          '<li>Nhập chính xác <strong>Biển số đầu kéo</strong> đã đăng ký (vd: <code>51C-92647</code>) rồi bấm Đăng nhập.</li>' +
+          '<li>Tài xế có thể xem <strong>Thẻ điện tử QR</strong> (mẫu giống phiếu in), trạng thái lượt hiện tại, tải ảnh PNG / In phiếu, <strong>Nhật ký chuyến</strong> và <strong>Thống kê cá nhân</strong>.</li>' +
+          '</ul>';
+        if (isDriver()) {
+          html += '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-nav="driverCard">Mở Thẻ điện tử QR</button></div>';
+        }
+        return html;
+      }
+    },
+    {
+      id: 'register_qr',
+      keywords: ['dang ky xe', 'cap ma qr', 'them xe', 'ho so moi', 'tai anh qr', 'in phieu', 'seri', 'khoi luong ban than', 'dpcc', 'xep len xe'],
+      answer: function () {
+        var html = '<p><strong>Đăng ký xe mới &amp; Cấp mã QR (Bảo vệ):</strong></p>' +
+          '<ul>' +
+          '<li>Bấm nút <strong>+ Đăng ký xe mới &amp; cấp QR</strong> ở màn hình Trực cổng.</li>' +
+          '<li>Nhập đầy đủ hồ sơ gồm: Biển số đầu kéo, Rơ-moóc, Seri / Seri Rơ-moóc, Tài xế, GPLX, Phụ xe, CCCD, Đoàn xe, Loại hàng, <strong>Nhân viên nhập liệu</strong>, các thông số khối lượng (<code>KLBT</code>, <code>KLHH</code>, <code>KL ĐPCC</code>, <code>KL xếp lên xe</code>), Ghi chú và Hạn vào cảng.</li>' +
+          '<li>Sau khi lưu, hệ thống sinh mã định danh <code>ID_XE</code> (chỉ chứa mã xe để quét QR nhanh) và tự tạo lượt vào đầu tiên (<code>DANG_TRONG_CANG</code>). Bạn có thể bấm <strong>Tải ảnh QR (PNG)</strong> hoặc <strong>In phiếu QR</strong>.</li>' +
+          '</ul>';
+        if (state.currentUser && !isDriver() && getEffectiveRole() === 'BAO_VE') {
+          html += '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-open="register">Mở form Đăng ký xe mới</button></div>';
+        }
+        return html;
+      }
+    },
+    {
+      id: 'nvnl_reset',
+      keywords: ['nhan vien nhap lieu', 'nvnl', 'bi trong', 'tu xoa', 'de trong', 'nhap lai ten'],
+      answer: function () {
+        return '<p><strong>Cơ chế ô Nhân viên nhập liệu:</strong></p>' +
+          '<ul>' +
+          '<li>Mỗi khi Bảo vệ quét mã QR để cho xe vào lượt mới, ô <strong>Nhân viên nhập liệu</strong> cố ý <strong>để trống</strong> (không lấy lại tên nhân viên của lượt cũ).</li>' +
+          '<li>Bảo vệ ca hiện tại nhập tên mình trước khi bấm <strong>Xác nhận vào cảng</strong>.</li>' +
+          '<li>Thông tin này được ghi riêng cho từng chuyến thực tế trong sheet <code>NHAT_KY_RA_VAO</code> để đối soát chính xác theo ca trực.</li>' +
+          '</ul>';
+      }
+    },
+    {
+      id: 'gate_out_no_cargo',
+      keywords: ['khong boc hang', 'khong lay hang', 've luon', 'chua tally', 'chua xac nhan trong luong', 'cho xe ra khong can'],
+      answer: function () {
+        return '<p><strong>Xử lý xe vào cảng nhưng không bốc hàng &amp; muốn ra cổng luôn:</strong></p>' +
+          '<ul>' +
+          '<li>Khi quét QR xe đang ở trạng thái <code>DANG_TRONG_CANG</code> (chưa qua Tally), phần <strong>Cho xe ra cổng</strong> sẽ hiện cảnh báo đỏ.</li>' +
+          '<li>Ngay bên dưới cảnh báo có ô tick xác nhận: <strong>"Xe vào nhưng không lấy/bốc hàng (cho ra cổng không cần Tally)"</strong>.</li>' +
+          '<li>Bảo vệ kiểm tra thực tế thùng xe, tick chọn ô này rồi bấm <strong>Xác nhận cho ra cổng</strong> — hệ thống sẽ ghi giờ ra và đổi trạng thái thành <code>DA_RA_CONG</code>.</li>' +
+          '</ul>';
+      }
+    },
+    {
+      id: 'gate_in_out',
+      keywords: ['cho xe vao', 'cho xe ra', 'bao ve', 'sua nhanh', 'cuong che', 'het han vao cang', 'chua check out', 'quy trinh'],
+      answer: function () {
+        return '<p><strong>Quy trình 3 bước điều hành cổng SaigonPort:</strong></p>' +
+          '<ul>' +
+          '<li><strong>Bước 1 — Bảo vệ (Vào cảng):</strong> Quét QR xe, hệ thống tự kiểm tra hạn vào cảng &amp; chuyến chưa ra. Bảo vệ có thể bấm <strong>Sửa nhanh</strong> để cập nhật đầu kéo/rơ-moóc/loại hàng/tải trọng, nhập <em>NV nhập liệu</em> rồi bấm <strong>Xác nhận vào cảng</strong> (<code>DANG_TRONG_CANG</code>).</li>' +
+          '<li><strong>Bước 2 — Tally Cầu Cảng:</strong> Quét QR xe đang trong cảng, nhập <strong>Trọng lượng hàng đã nhận</strong> (kg/tấn) và ghi chú (nếu có) để chuyển sang <code>DA_CAN_CHO_RA</code>.</li>' +
+          '<li><strong>Bước 3 — Bảo vệ (Ra cổng):</strong> Quét QR đối chiếu trọng lượng Tally và bấm <strong>Xác nhận cho ra cổng</strong> (<code>DA_RA_CONG</code>). Nếu xe không bốc hàng, tick tùy chọn cho ra không cần Tally.</li>' +
+          '</ul>';
+      }
+    },
+    {
+      id: 'tally_flow',
+      keywords: ['tally', 'cau cang', 'trong luong', 'can hang', 'da can', 'nhap ky', 'nhap tan', 'gui trung'],
+      answer: function () {
+        return '<p><strong>Nghiệp vụ Tally Cầu Cảng:</strong></p>' +
+          '<ul>' +
+          '<li>Đăng nhập tài khoản bộ phận <strong>Tally</strong> (hoặc mở camera quét QR / bấm chọn xe trong mục <em>Xe chờ Tally cân hàng</em>).</li>' +
+          '<li>Nhập <strong>Trọng lượng hàng đã nhận</strong>, chọn đơn vị <strong>Tấn</strong> hoặc <strong>kg</strong>, chỉnh sửa loại hàng/ghi chú nếu cần rồi bấm <strong>Lưu trọng lượng Tally</strong>.</li>' +
+          '<li>Nút gửi sẽ tự khóa khi đang lưu và hiện banner xác nhận thành công rõ ràng để tránh gửi trùng khi mạng 4G chập chờn.</li>' +
+          '</ul>';
+      }
+    },
+    {
+      id: 'admin_settings_excel',
+      keywords: ['admin', 'quan tri', 'cai dat', 'excel', 'xls', 'tai file', 'google sheet', 'link sheet', 'tai khoan nhan vien', 'che do xem'],
+      answer: function () {
+        var html = '<p><strong>Chức năng dành riêng cho Quản trị viên (ADMIN):</strong></p>' +
+          '<ul>' +
+          '<li><strong>Chuyển chế độ xem:</strong> Ở sidebar có bộ chọn xem giao diện theo vai trò <em>Bảo vệ</em> hoặc <em>Tally</em>.</li>' +
+          '<li><strong>Cài đặt hệ thống (tab Cài đặt):</strong> Cập nhật Google Apps Script URL, kiểm tra kết nối, khởi tạo lại bảng Sheet, tạo/khóa tài khoản nhân viên.</li>' +
+          '<li><strong>Google Sheet &amp; Excel:</strong> Có 2 nút đặt cạnh nhau giúp <strong>Mở Google Sheet</strong> trực tiếp hoặc <strong>Tải file Excel (.xls)</strong> toàn bộ dữ liệu về máy ngay lập tức.</li>' +
+          '</ul>';
+        if (isAdmin()) {
+          html += '<div class="ai-inline-actions"><button type="button" class="ai-action-btn" data-ai-nav="settings">Mở tab Cài đặt</button></div>';
+        }
+        return html;
+      }
+    },
+    {
+      id: 'autofill_tool',
+      keywords: ['auto fill', 'autofill', 'cong ty me', 'xe vao cang', 'nhap lieu nhanh', 'powershell', 'script', 'field map', 'quet o nhap'],
+      answer: function () {
+        return '<p><strong>Công cụ hỗ trợ nhập liệu Auto-Fill (<code>auto-fill/AutoNhapCang.ps1</code>):</strong></p>' +
+          '<ul>' +
+          '<li>Giúp tự động lấy dữ liệu hồ sơ xe theo mã <code>ID_XE</code> hoặc biển số từ hệ thống để điền sang phần mềm <strong>"Xe Vao Cang"</strong> của công ty mẹ chỉ bằng 1 click.</li>' +
+          '<li>Nếu chưa nhận đủ ô nhập trên máy trạm mới, bấm nút <strong>Quét ô nhập của sổ đích</strong> trên tool một lần để tự động map tọa độ/ControlId vào <code>field_map.json</code>.</li>' +
+          '<li>Ngoài ra có sẵn chế độ giả lập form test và mẫu Excel để kiểm thử trước khi chạy thật.</li>' +
+          '</ul>';
+      }
+    },
+    {
+      id: 'login_troubleshoot',
+      keywords: ['khong dang nhap duoc', 'quen mat khau', 'sai mat khau', 'khong tim thay tai khoan', 'bo phan', 'vai tro'],
+      answer: function () {
+        return '<p><strong>Xử lý khi không đăng nhập được:</strong></p>' +
+          '<ul>' +
+          '<li><strong>Nhân viên cảng:</strong> Kiểm tra lại <em>Tên đăng nhập</em> và <em>Mật khẩu</em> được cấp trong sheet <code>TAI_KHOAN</code> (cột trạng thái phải là Đang hoạt động). Có thể bấm biểu tượng con mắt để kiểm tra mật khẩu gõ đúng chưa.</li>' +
+          '<li><strong>Tài xế:</strong> Chọn đúng tab <strong>Tài xế (Biển số xe)</strong>, nhập biển số đầu kéo khớp với hồ sơ đã đăng ký (không cần mật khẩu).</li>' +
+          '<li>Nếu báo mất kết nối hoặc URL chưa đúng, liên hệ <strong>Quản trị viên (ADMIN)</strong> để kiểm tra cấu hình Apps Script.</li>' +
+          '</ul>';
+      }
+    },
+    {
+      id: 'tech_troubleshoot',
+      keywords: ['camera', 'khong mo camera', 'loi khoa', 'thoi gian cho khoa', 'cham', 'dong bo', 'am thanh', 'tieng bip', 'sang toi', 'thu gon', 'dang xuat'],
+      answer: function () {
+        return '<p><strong>Mẹo &amp; Xử lý sự cố kỹ thuật:</strong></p>' +
+          '<ul>' +
+          '<li><strong>Camera không lên:</strong> Trình duyệt yêu cầu chạy trên <code>HTTPS</code> (hoặc <code>localhost</code>) và bạn phải bấm <strong>Cho phép (Allow)</strong> quyền truy cập Camera.</li>' +
+          '<li><strong>Đồng bộ &amp; Âm thanh:</strong> Hệ thống tự đồng bộ mỗi <strong>1 giây</strong> khi ở trạng thái <em>Trực tuyến</em>. Có thể bật/tắt tiếng bíp khi quét QR ở nút loa trên thanh header.</li>' +
+          '<li><strong>Giao diện &amp; Đăng xuất:</strong> Dùng nút mặt trăng/mặt trời để đổi Sáng/Tối, nút mũi tên ở sidebar để thu gọn thanh bên; khi bấm Đăng xuất hệ thống sẽ hiện popup hỏi xác nhận để tránh bấm nhầm.</li>' +
+          '</ul>';
+      }
+    }
+  ];
+
+  function matchAiKnowledgeTopic(normQuery) {
+    var bestTopic = null;
+    var bestScore = 0;
+
+    AI_KNOWLEDGE_BASE.forEach(function (topic) {
+      var score = 0;
+      topic.keywords.forEach(function (kw) {
+        if (normQuery.indexOf(kw) !== -1) {
+          score += kw.length >= 8 ? 3 : 2;
+        } else {
+          var tokens = kw.split(' ');
+          var matched = 0;
+          tokens.forEach(function (tk) {
+            if (tk.length >= 3 && normQuery.indexOf(tk) !== -1) matched++;
+          });
+          if (tokens.length >= 2 && matched === tokens.length) {
+            score += 2;
+          } else if (tokens.length >= 3 && matched >= tokens.length - 1) {
+            score += 1;
+          }
+        }
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        bestTopic = topic;
+      }
+    });
+
+    if (bestTopic && bestScore >= 2) {
+      return bestTopic.answer();
+    }
+
+    var fallbackBtns = getAiSuggestionsForRole().slice(0, 3).map(function (s) {
+      return '<button type="button" class="ai-action-btn" data-ai-ask="' + escapeHtml(s) + '">' + escapeHtml(s) + '</button>';
+    }).join('');
+
+    return '<p>Tôi chưa hiểu rõ câu hỏi của bạn, nhưng bạn có thể hỏi tôi theo các cách sau:</p>' +
+      '<ul>' +
+      '<li>Nhập thẳng <strong>biển số xe</strong> (vd: <code>51C-92647</code>) hoặc mã <code>CSG-...</code> để tra cứu trạng thái thực tế.</li>' +
+      '<li>Hỏi về: <em>đăng ký QR, xe vào/ra, xe không bốc hàng, cân Tally, nhân viên nhập liệu, xuất Excel, Auto-Fill, tài xế</em>.</li>' +
+      '</ul>' +
+      '<div class="ai-inline-actions">' + fallbackBtns + '</div>';
   }
 })();

@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=15" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=15" defer></script>
 </head>
 
 <body>
@@ -1529,6 +1529,78 @@
       </div>
     </div>
   </section>
+
+  <!-- LOADING & TOAST -->
+  <!-- TRỢ LÝ AI SAIGONPORT -->
+  <div id="aiAssistantRoot" class="ai-assistant-root no-print">
+    <div id="aiAssistantPanel" class="ai-panel hidden" role="dialog" aria-label="Trợ lý AI SaigonPort">
+      <div class="ai-panel-header">
+        <div class="ai-header-left">
+          <div class="ai-avatar-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="ai-title-row">
+              <strong>Trợ lý AI SaigonPort</strong>
+              <span class="ai-role-tag" id="aiRoleTag">Hệ thống</span>
+            </div>
+            <div class="ai-subtitle">
+              <span class="dot dot-green dot-pulse"></span>
+              <span>Giải đáp nghiệp vụ &amp; tra cứu trực tiếp</span>
+            </div>
+          </div>
+        </div>
+        <div class="ai-header-actions">
+          <button type="button" id="btnAiReset" class="ai-header-btn" title="Làm mới cuộc trò chuyện"
+            aria-label="Làm mới cuộc trò chuyện">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+          </button>
+          <button type="button" id="btnAiClose" class="ai-header-btn" title="Thu gọn trợ lý AI"
+            aria-label="Thu gọn trợ lý AI">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="aiMessages" class="ai-messages" aria-live="polite"></div>
+
+      <div id="aiSuggestions" class="ai-suggestions" aria-label="Câu hỏi gợi ý"></div>
+
+      <form id="aiChatForm" class="ai-composer" autocomplete="off">
+        <input type="text" id="aiChatInput" placeholder="Hỏi quy trình, biển số xe, mã QR, thống kê..."
+          aria-label="Nhập câu hỏi cho trợ lý AI" />
+        <button type="submit" id="btnAiSend" class="ai-send-btn" title="Gửi câu hỏi" aria-label="Gửi câu hỏi">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <button type="button" id="btnAiAssistantToggle" class="ai-fab" title="Trợ lý AI SaigonPort"
+      aria-label="Mở trợ lý AI SaigonPort" aria-expanded="false">
+      <span id="aiFabIcon" class="ai-fab-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      </span>
+      <span id="aiFabBadge" class="ai-fab-badge" aria-hidden="true"></span>
+    </button>
+  </div>
 
   <!-- LOADING & TOAST -->
   <div id="loadingOverlay" class="loading-overlay hidden no-print" aria-live="polite">
