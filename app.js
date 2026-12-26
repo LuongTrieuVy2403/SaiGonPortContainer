@@ -71,8 +71,11 @@
     soundEnabled: localStorage.getItem(STORAGE_KEYS.SOUND_ENABLED) !== 'false',
     audioCtx: null,
     isSyncing: false,
+    isMutating: false,
     autoSyncTimer: null,
     lastSummaryHash: '',
+    dirtyTabs: {},
+    vehicleFilterTimer: null,
     trafficChartMode: 'entered',
     summary: {
       stats: { totalVehicles: 0, inPort: 0, waitingExit: 0, enteredToday: 0, exitedToday: 0 },
@@ -302,6 +305,9 @@
     el.scannerCameraSelectRow = document.getElementById('scannerCameraSelectRow');
     el.cameraSelect = document.getElementById('cameraSelect');
 
+    el.quickSettingsModal = document.getElementById('quickSettingsModal');
+    el.quickInputApiUrl = document.getElementById('quickInputApiUrl');
+
     el.loadingOverlay = document.getElementById('loadingOverlay');
     el.loadingMessage = document.getElementById('loadingMessage');
     el.toastContainer = document.getElementById('toastContainer');
@@ -443,9 +449,14 @@
 
     document.getElementById('btnRefreshActiveTab').addEventListener('click', function () { loadSummary(true); });
     document.getElementById('btnSearchVehicles').addEventListener('click', searchVehiclesDirectory);
+    el.vehicleSearchInput.addEventListener('input', function () {
+      clearTimeout(state.vehicleFilterTimer);
+      state.vehicleFilterTimer = setTimeout(filterLocalVehiclesDirectory, 160);
+    });
     el.vehicleSearchInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
+        clearTimeout(state.vehicleFilterTimer);
         searchVehiclesDirectory();
       }
     });
@@ -475,10 +486,44 @@
     document.getElementById('btnDownloadExcel').addEventListener('click', downloadExcelWorkbook);
     el.userForm.addEventListener('submit', submitSaveUser);
 
+    document.getElementById('btnLoginOpenSettings').addEventListener('click', function () {
+      el.quickInputApiUrl.value = state.apiUrl || DEFAULT_API_URL;
+      el.quickSettingsModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseQuickSettings').addEventListener('click', function () {
+      el.quickSettingsModal.classList.add('hidden');
+    });
+    document.getElementById('quickSettingsBackdrop').addEventListener('click', function () {
+      el.quickSettingsModal.classList.add('hidden');
+    });
+    document.getElementById('btnQuickTestConn').addEventListener('click', function () {
+      testConnectionUrl(el.quickInputApiUrl.value.trim());
+    });
+    document.getElementById('btnQuickSaveConn').addEventListener('click', function () {
+      var url = el.quickInputApiUrl.value.trim() || DEFAULT_API_URL;
+      state.apiUrl = url;
+      localStorage.setItem(STORAGE_KEYS.API_URL, url);
+      el.inputApiUrl.value = url;
+      updateSyncStatusUI();
+      el.quickSettingsModal.classList.add('hidden');
+      showToast('Đã lưu URL kết nối Google Sheets.', 'success');
+    });
+
     document.getElementById('btnCloseScanner').addEventListener('click', closeQrScanner);
     document.getElementById('scannerBackdrop').addEventListener('click', closeQrScanner);
     el.cameraSelect.addEventListener('change', function () {
       restartScannerWithCamera(el.cameraSelect.value);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (!el.scannerModal.classList.contains('hidden')) {
+        closeQrScanner();
+      } else if (!el.registerModal.classList.contains('hidden')) {
+        el.registerModal.classList.add('hidden');
+      } else if (el.quickSettingsModal && !el.quickSettingsModal.classList.contains('hidden')) {
+        el.quickSettingsModal.classList.add('hidden');
+      }
     });
 
     document.addEventListener('visibilitychange', function () {
@@ -757,8 +802,19 @@
       if (section) section.classList.toggle('hidden', key !== tabName);
     });
 
+    if (state.dirtyTabs[tabName]) {
+      renderTabContent(tabName);
+    }
+
     if (tabName === 'settings' && isAdmin()) {
       loadUsersList();
+    }
+
+    var workspace = document.querySelector('.workspace-area');
+    if (workspace && workspace.scrollTop > 0) {
+      workspace.scrollTop = 0;
+    } else if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
@@ -770,7 +826,7 @@
     if (!state.currentUser) return;
     state.autoSyncTimer = setTimeout(function () {
       if (!state.currentUser) return;
-      if (document.hidden || navigator.onLine === false) {
+      if (document.hidden || navigator.onLine === false || state.isMutating) {
         scheduleNextSync();
         return;
       }
@@ -817,7 +873,7 @@
 
   function loadSummary(showSpinner) {
     if (!state.currentUser) return;
-    if (!showSpinner && state.isSyncing) return;
+    if (!showSpinner && (state.isSyncing || state.isMutating)) return;
 
     state.isSyncing = true;
     if (showSpinner) {
@@ -899,10 +955,55 @@
     if (prevStatus !== nextStatus || prevWeight !== nextWeight) {
       var isEditingQuick = !el.opQuickEditBox.classList.contains('hidden');
       var isTypingTally = document.activeElement === el.opTallyWeightValue;
-      if (!isEditingQuick && !isTypingTally) {
+      var isTypingCheckIn = el.inNhanVienNhapLieu && (
+        document.activeElement === el.inNhanVienNhapLieu ||
+        el.inNhanVienNhapLieu.value.trim() !== ''
+      );
+      var hasForceTick = el.chkForceCheckIn.checked || el.chkForceCheckOut.checked;
+      if (!isEditingQuick && !isTypingTally && !isTypingCheckIn && !hasForceTick) {
         lookupVehicleForCurrentRole(openId, true);
       }
     }
+  }
+
+  function renderTabContent(tabName) {
+    if (tabName === 'live') {
+      renderDashboardLists();
+      renderLiveLogFeed();
+      state.dirtyTabs.live = false;
+    } else if (tabName === 'active') {
+      renderActiveTable();
+      state.dirtyTabs.active = false;
+    } else if (tabName === 'vehicles') {
+      filterLocalVehiclesDirectory();
+      state.dirtyTabs.vehicles = false;
+    } else if (tabName === 'logs') {
+      renderLogsTable();
+      state.dirtyTabs.logs = false;
+    } else if (tabName === 'stats') {
+      renderStatsDetail();
+      state.dirtyTabs.stats = false;
+    }
+  }
+
+  function filterLocalVehiclesDirectory() {
+    var kw = el.vehicleSearchInput.value.trim().toUpperCase();
+    var recent = state.summary.recentVehicles || [];
+    if (!kw) {
+      renderVehiclesTable(recent);
+      return;
+    }
+    var filtered = recent.filter(function (v) {
+      return String(v.ID_XE || '').toUpperCase().indexOf(kw) !== -1 ||
+        String(v.BienSoDauKeo || '').toUpperCase().indexOf(kw) !== -1 ||
+        String(v.BienSoRomooc || '').toUpperCase().indexOf(kw) !== -1 ||
+        String(v.TenTaiXe || '').toUpperCase().indexOf(kw) !== -1 ||
+        String(v.Seri || '').toUpperCase().indexOf(kw) !== -1 ||
+        String(v.SeriRomooc || '').toUpperCase().indexOf(kw) !== -1 ||
+        String(v.TenDoanXe || '').toUpperCase().indexOf(kw) !== -1 ||
+        String(v.NhanVienNhapLieu || '').toUpperCase().indexOf(kw) !== -1;
+    });
+    renderVehiclesTable(filtered);
   }
 
   function renderAllDashboardViews() {
@@ -916,17 +1017,13 @@
     el.kpiEnteredToday.textContent = s.enteredToday || 0;
     el.navActiveCount.textContent = state.summary.activeTrips.length;
 
-    renderDashboardLists();
-    renderLiveLogFeed();
-    renderActiveTable();
-    if (!el.vehicleSearchInput.value.trim()) {
-      renderVehiclesTable(state.summary.recentVehicles);
-    }
-    renderLogsTable();
-    renderStatsDetail();
-    if (isAdmin() && state.activeTab === 'settings') {
-      loadUsersList();
-    }
+    state.dirtyTabs.live = true;
+    state.dirtyTabs.active = true;
+    state.dirtyTabs.vehicles = true;
+    state.dirtyTabs.logs = true;
+    state.dirtyTabs.stats = true;
+
+    renderTabContent(state.activeTab);
   }
 
   function renderDashboardLists() {
@@ -1786,6 +1883,7 @@
     }
 
     el.btnOpSaveVehicleEdit.disabled = true;
+    state.isMutating = true;
     showLoading('Đang lưu chỉnh sửa hồ sơ xe ' + ctx.vehicle.ID_XE + '...');
 
     apiPost('updateVehicle', {
@@ -1810,6 +1908,7 @@
         showToast(err.message, 'error');
       })
       .finally(function () {
+        state.isMutating = false;
         el.btnOpSaveVehicleEdit.disabled = false;
         hideLoading();
       });
@@ -1829,6 +1928,7 @@
     }
 
     el.btnOpGateInConfirm.disabled = true;
+    state.isMutating = true;
     showLoading('Đang ghi nhận xe vào cảng...');
 
     apiPost('checkInVehicle', {
@@ -1850,7 +1950,10 @@
         showToast(err.message, 'error');
         updateGateInConfirmState();
       })
-      .finally(hideLoading);
+      .finally(function () {
+        state.isMutating = false;
+        hideLoading();
+      });
   }
 
   function submitTallyWeight(e) {
@@ -1867,6 +1970,7 @@
 
     var formattedWeight = rawWeight + ' ' + el.opTallyWeightUnit.value;
     el.btnOpTallySubmit.disabled = true;
+    state.isMutating = true;
     showLoading('Đang gửi trọng lượng Tally...');
 
     apiPost('updateTally', {
@@ -1891,7 +1995,10 @@
         showToast(err.message, 'error');
         el.btnOpTallySubmit.disabled = false;
       })
-      .finally(hideLoading);
+      .finally(function () {
+        state.isMutating = false;
+        hideLoading();
+      });
   }
 
   function submitGateOutConfirm() {
@@ -1903,6 +2010,7 @@
 
   function quickCheckOutFromList(idXe, maChuyen, forceCheckOut) {
     el.btnOpGateOutConfirm.disabled = true;
+    state.isMutating = true;
     showLoading('Đang xác nhận xe ' + idXe + ' ra cổng...');
 
     apiPost('checkOutVehicle', {
@@ -1923,7 +2031,10 @@
         showToast(err.message, 'error');
         updateGateOutConfirmState();
       })
-      .finally(hideLoading);
+      .finally(function () {
+        state.isMutating = false;
+        hideLoading();
+      });
   }
 
   // ==========================================================================
@@ -1968,6 +2079,7 @@
     }
 
     el.btnRegisterSubmit.disabled = true;
+    state.isMutating = true;
     showLoading('Đang lưu hồ sơ xe và tạo mã QR...');
 
     apiPost('registerVehicle', { data: payload })
@@ -1986,6 +2098,7 @@
         showToast(err.message, 'error');
       })
       .finally(function () {
+        state.isMutating = false;
         el.btnRegisterSubmit.disabled = false;
         hideLoading();
       });
