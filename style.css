@@ -1776,6 +1776,22 @@ input:focus, select:focus, textarea:focus {
 .modal-backdrop { position: absolute; inset: 0; background: rgba(8, 20, 39, 0.7); backdrop-filter: blur(4px); }
 .modal-content { position: relative; z-index: 1; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
 .modal-wide { max-width: 780px; }
+.modal-confirm { max-width: 400px; text-align: center; padding: 24px 22px 20px; }
+.confirm-icon-wrap {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+.confirm-title { margin: 0 0 6px; font-size: 1.12rem; font-weight: 800; color: var(--text); }
+.confirm-message { margin: 0 0 20px; font-size: 0.92rem; line-height: 1.5; color: var(--text-muted); }
+.confirm-actions { gap: 10px; }
 .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .modal-header h3 { margin: 0; font-size: 1.08rem; font-weight: 800; }
 .modal-title-row { display: inline-flex; align-items: center; gap: 8px; }

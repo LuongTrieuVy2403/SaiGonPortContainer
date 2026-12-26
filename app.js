@@ -304,6 +304,8 @@
     el.scannerStatusText = document.getElementById('scannerStatusText');
     el.scannerCameraSelectRow = document.getElementById('scannerCameraSelectRow');
     el.cameraSelect = document.getElementById('cameraSelect');
+    el.logoutConfirmModal = document.getElementById('logoutConfirmModal');
+    el.btnCancelLogout = document.getElementById('btnCancelLogout');
 
     el.loadingOverlay = document.getElementById('loadingOverlay');
     el.loadingMessage = document.getElementById('loadingMessage');
@@ -391,7 +393,13 @@
       }
     });
 
-    document.getElementById('btnLogout').addEventListener('click', logoutUser);
+    document.getElementById('btnLogout').addEventListener('click', openLogoutConfirmModal);
+    document.getElementById('btnCancelLogout').addEventListener('click', closeLogoutConfirmModal);
+    document.getElementById('logoutConfirmBackdrop').addEventListener('click', closeLogoutConfirmModal);
+    document.getElementById('btnConfirmLogout').addEventListener('click', function () {
+      closeLogoutConfirmModal();
+      logoutUser();
+    });
     document.getElementById('btnToggleSidebar').addEventListener('click', function () {
       applySidebarCollapsed(!state.sidebarCollapsed);
     });
@@ -493,6 +501,8 @@
       if (e.key !== 'Escape') return;
       if (!el.scannerModal.classList.contains('hidden')) {
         closeQrScanner();
+      } else if (el.logoutConfirmModal && !el.logoutConfirmModal.classList.contains('hidden')) {
+        closeLogoutConfirmModal();
       } else if (!el.registerModal.classList.contains('hidden')) {
         el.registerModal.classList.add('hidden');
       }
@@ -655,7 +665,25 @@
       });
   }
 
+  function openLogoutConfirmModal() {
+    if (!el.logoutConfirmModal) {
+      logoutUser();
+      return;
+    }
+    el.logoutConfirmModal.classList.remove('hidden');
+    if (el.btnCancelLogout) {
+      el.btnCancelLogout.focus();
+    }
+  }
+
+  function closeLogoutConfirmModal() {
+    if (el.logoutConfirmModal) {
+      el.logoutConfirmModal.classList.add('hidden');
+    }
+  }
+
   function logoutUser() {
+    closeLogoutConfirmModal();
     stopAutoSync();
     state.currentUser = null;
     state.driverPortal = null;
