@@ -131,6 +131,11 @@
     return Boolean(state.currentUser && state.currentUser.BoPhan === 'DRIVER');
   }
 
+  function getCurrentOperatorName() {
+    if (!state.currentUser || isDriver()) return '';
+    return String(state.currentUser.HoTen || state.currentUser.TenDangNhap || '').trim();
+  }
+
   function cacheElements() {
     el.loginScreen = document.getElementById('loginScreen');
     el.appShell = document.getElementById('appShell');
@@ -484,7 +489,7 @@
     el.btnOpenRegisterModal.addEventListener('click', function () {
       el.qrResultCard.classList.add('hidden');
       if (el.regNhanVienNhapLieu) {
-        el.regNhanVienNhapLieu.value = '';
+        el.regNhanVienNhapLieu.value = getCurrentOperatorName();
       }
       el.registerModal.classList.remove('hidden');
     });
@@ -979,9 +984,10 @@
     if (prevStatus !== nextStatus || prevWeight !== nextWeight) {
       var isEditingQuick = !el.opQuickEditBox.classList.contains('hidden');
       var isTypingTally = document.activeElement === el.opTallyWeightValue;
+      var defaultOpName = getCurrentOperatorName();
       var isTypingCheckIn = el.inNhanVienNhapLieu && (
         document.activeElement === el.inNhanVienNhapLieu ||
-        el.inNhanVienNhapLieu.value.trim() !== ''
+        (el.inNhanVienNhapLieu.value.trim() !== '' && el.inNhanVienNhapLieu.value.trim() !== defaultOpName)
       );
       var hasForceTick = el.chkForceCheckIn.checked || el.chkForceCheckOut.checked;
       if (!isEditingQuick && !isTypingTally && !isTypingCheckIn && !hasForceTick) {
@@ -1824,15 +1830,16 @@
     }
 
     // Vai trò Bảo vệ (gộp Cổng Vào & Cổng Ra + Sửa hồ sơ xe)
+    var operatorName = getCurrentOperatorName();
     el.opSecurityControls.classList.remove('hidden');
     el.chkForceCheckIn.checked = false;
     el.chkForceCheckOut.checked = false;
     if (el.inNhanVienNhapLieu) {
-      el.inNhanVienNhapLieu.value = '';
+      el.inNhanVienNhapLieu.value = operatorName;
     }
     el.qeSyncProfile.checked = true;
     populateQuickEditForm(v);
-    el.qeNhanVienNhapLieu.value = '';
+    el.qeNhanVienNhapLieu.value = operatorName || v.NhanVienNhapLieu || '';
     el.opGateInForceBox.classList.add('hidden');
     el.opGateOutForceBox.classList.add('hidden');
     el.opSecurityInSection.classList.add('hidden');
@@ -2134,7 +2141,7 @@
         el.registerForm.reset();
         setDefaultRegistrationDates();
         if (el.regNhanVienNhapLieu) {
-          el.regNhanVienNhapLieu.value = '';
+          el.regNhanVienNhapLieu.value = getCurrentOperatorName();
         }
         showToast('Đã cấp mã QR: ' + res.vehicle.ID_XE, 'success');
         loadSummary(false, true);
