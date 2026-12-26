@@ -72,6 +72,7 @@
     audioCtx: null,
     isSyncing: false,
     isMutating: false,
+    summarySeq: 0,
     autoSyncTimer: null,
     lastSummaryHash: '',
     dirtyTabs: {},
@@ -892,10 +893,11 @@
     }
   }
 
-  function loadSummary(showSpinner) {
+  function loadSummary(showSpinner, forceFresh) {
     if (!state.currentUser) return;
-    if (!showSpinner && (state.isSyncing || state.isMutating)) return;
+    if (!showSpinner && !forceFresh && (state.isSyncing || state.isMutating)) return;
 
+    var reqSeq = ++state.summarySeq;
     state.isSyncing = true;
     if (showSpinner) {
       showLoading('Đang đồng bộ dữ liệu...');
@@ -910,7 +912,7 @@
           state.driverPortal = res.portal;
           state.lastDriverHash = hash;
           updateSyncStatusUI('ok');
-          if (hasChanged || showSpinner) {
+          if (hasChanged || showSpinner || forceFresh) {
             renderDriverPortalViews();
           }
         })
@@ -926,8 +928,9 @@
       return;
     }
 
-    apiGet('getSummary')
+    apiGet('getSummary', forceFresh ? { nocache: '1' } : {})
       .then(function (res) {
+        if (reqSeq < state.summarySeq) return;
         if (!res.success) throw new Error(res.error || 'Không tải được dữ liệu.');
         var nextSummary = {
           stats: res.stats || {},
@@ -946,7 +949,7 @@
 
         updateSyncStatusUI('ok');
 
-        if (hasChanged || showSpinner) {
+        if (hasChanged || showSpinner || forceFresh) {
           renderAllDashboardViews();
           syncOpenOperationContextIfChanged();
         }
@@ -1913,10 +1916,11 @@
     })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Cập nhật hồ sơ xe thất bại.');
+        state.isMutating = false;
         playBeep('success');
         showToast('Đã lưu chỉnh sửa hồ sơ xe ' + ctx.vehicle.ID_XE, 'success');
         el.opQuickEditBox.classList.add('hidden');
-        loadSummary(false);
+        loadSummary(false, true);
         return apiGet('getVehicle', { idXe: ctx.vehicle.ID_XE });
       })
       .then(function (fresh) {
@@ -1966,11 +1970,23 @@
     })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-in thất bại.');
+        state.isMutating = false;
+        if (res.trip) {
+          state.summary.activeTrips = [res.trip].concat((state.summary.activeTrips || []).filter(function (t) {
+            return t.MaChuyen !== res.trip.MaChuyen;
+          }));
+          state.summary.recentTrips = [res.trip].concat((state.summary.recentTrips || []).filter(function (t) {
+            return t.MaChuyen !== res.trip.MaChuyen;
+          }));
+          state.summary.stats.inPort = (Number(state.summary.stats.inPort) || 0) + 1;
+          state.summary.stats.enteredToday = (Number(state.summary.stats.enteredToday) || 0) + 1;
+          renderAllDashboardViews();
+        }
         playBeep('success');
         showToast('Đã cho xe ' + ctx.vehicle.ID_XE + ' vào cảng!', 'success');
         clearOperationPanel();
         el.mainCodeInput.value = '';
-        loadSummary(false);
+        loadSummary(false, true);
       })
       .catch(function (err) {
         showToast(err.message, 'error');
@@ -2008,6 +2024,7 @@
     })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Lưu Tally thất bại.');
+        state.isMutating = false;
         playBeep('success');
         clearOperationPanel();
         el.opTallySuccessBanner.classList.remove('hidden');
@@ -2015,7 +2032,7 @@
           'Xe ' + res.trip.ID_XE + ' (' + res.trip.BienSoDauKeo + ') • Trọng lượng: ' + res.trip.TrongLuongHang + ' • Lúc ' + res.trip.ThoiGianTally;
         el.mainCodeInput.value = '';
         showToast('Đã lưu Tally thành công!', 'success');
-        loadSummary(false);
+        loadSummary(false, true);
       })
       .catch(function (err) {
         showToast(err.message, 'error');
@@ -2047,11 +2064,12 @@
     })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Check-out thất bại.');
+        state.isMutating = false;
         playBeep('success');
         showToast('Xe ' + res.trip.ID_XE + ' đã ra cổng lúc ' + res.trip.ThoiGianRa, 'success');
         clearOperationPanel();
         el.mainCodeInput.value = '';
-        loadSummary(false);
+        loadSummary(false, true);
       })
       .catch(function (err) {
         showToast(err.message, 'error');
@@ -2111,6 +2129,7 @@
     apiPost('registerVehicle', { data: payload })
       .then(function (res) {
         if (!res.success) throw new Error(res.error || 'Đăng ký thất bại.');
+        state.isMutating = false;
         renderQrTicket(res.vehicle);
         el.registerForm.reset();
         setDefaultRegistrationDates();
@@ -2118,7 +2137,7 @@
           el.regNhanVienNhapLieu.value = '';
         }
         showToast('Đã cấp mã QR: ' + res.vehicle.ID_XE, 'success');
-        loadSummary(false);
+        loadSummary(false, true);
       })
       .catch(function (err) {
         showToast(err.message, 'error');
