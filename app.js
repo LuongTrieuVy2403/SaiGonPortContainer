@@ -217,6 +217,7 @@
     el.btnOpSaveVehicleEdit = document.getElementById('btnOpSaveVehicleEdit');
 
     el.opSecurityInSection = document.getElementById('opSecurityInSection');
+    el.inNhanVienNhapLieu = document.getElementById('inNhanVienNhapLieu');
     el.opGateInForceBox = document.getElementById('opGateInForceBox');
     el.chkForceCheckIn = document.getElementById('chkForceCheckIn');
     el.btnOpGateInConfirm = document.getElementById('btnOpGateInConfirm');
@@ -451,8 +452,8 @@
 
     el.btnOpenRegisterModal.addEventListener('click', function () {
       el.qrResultCard.classList.add('hidden');
-      if (el.regNhanVienNhapLieu && !el.regNhanVienNhapLieu.value.trim() && state.currentUser) {
-        el.regNhanVienNhapLieu.value = state.currentUser.HoTen || state.currentUser.TenDangNhap || '';
+      if (el.regNhanVienNhapLieu) {
+        el.regNhanVienNhapLieu.value = '';
       }
       el.registerModal.classList.remove('hidden');
     });
@@ -1105,7 +1106,7 @@
     var list = state.summary.activeTrips || [];
     var role = getEffectiveRole();
     if (list.length === 0) {
-      el.activeTableBody.innerHTML = '<tr><td colspan="8" class="muted td-empty">Hiện không có xe nào trong cảng.</td></tr>';
+      el.activeTableBody.innerHTML = '<tr><td colspan="9" class="muted td-empty">Hiện không có xe nào trong cảng.</td></tr>';
       return;
     }
 
@@ -1124,6 +1125,7 @@
         '<td data-label="Loại hàng">' + escapeHtml(t.LoaiHang) + '</td>' +
         '<td data-label="Giờ vào">' + escapeHtml(t.ThoiGianVao) + '</td>' +
         '<td data-label="Trọng lượng Tally"><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
+        '<td data-label="NV nhập liệu">' + escapeHtml(t.NhanVienNhapLieu || '-') + '</td>' +
         '<td data-label="Trạng thái">' + badge + '</td>' +
         '<td data-label="Thao tác" class="td-actions"><button type="button" class="btn btn-outline-primary btn-sm" data-pick-tab-id="' + escapeHtml(t.ID_XE) + '">' + actionLabel + '</button></td>' +
         '</tr>'
@@ -1193,7 +1195,7 @@
   function renderLogsTable() {
     var list = state.summary.recentTrips || [];
     if (list.length === 0) {
-      el.logsTableBody.innerHTML = '<tr><td colspan="10" class="muted td-empty">Chưa có nhật ký chuyến nào.</td></tr>';
+      el.logsTableBody.innerHTML = '<tr><td colspan="11" class="muted td-empty">Chưa có nhật ký chuyến nào.</td></tr>';
       return;
     }
 
@@ -1210,6 +1212,7 @@
         '<td data-label="Giờ Tally">' + escapeHtml(t.ThoiGianTally || '-') + '</td>' +
         '<td data-label="Trọng lượng"><strong>' + escapeHtml(t.TrongLuongHang || '-') + '</strong></td>' +
         '<td data-label="Giờ ra">' + escapeHtml(t.ThoiGianRa || '-') + '</td>' +
+        '<td data-label="NV nhập liệu">' + escapeHtml(t.NhanVienNhapLieu || '-') + '</td>' +
         '<td data-label="Trạng thái"><span class="badge ' + badgeClass + '">' + escapeHtml(t.TrangThai) + '</span></td>' +
         '</tr>'
       );
@@ -1567,6 +1570,7 @@
       pairs.push(['Mã chuyến hiện tại', trip.MaChuyen]);
       pairs.push(['Trạng thái chuyến', trip.TrangThai]);
       pairs.push(['Giờ vào cổng', trip.ThoiGianVao]);
+      if (trip.NhanVienNhapLieu) pairs.push(['NV nhập liệu (chuyến này)', trip.NhanVienNhapLieu]);
       if (trip.ThoiGianTally) pairs.push(['Giờ Tally', trip.ThoiGianTally]);
       if (trip.TrongLuongHang) pairs.push(['Trọng lượng Tally', trip.TrongLuongHang]);
       if (trip.GhiChuTally) pairs.push(['Ghi chú Tally', trip.GhiChuTally]);
@@ -1702,8 +1706,12 @@
     el.opSecurityControls.classList.remove('hidden');
     el.chkForceCheckIn.checked = false;
     el.chkForceCheckOut.checked = false;
+    if (el.inNhanVienNhapLieu) {
+      el.inNhanVienNhapLieu.value = '';
+    }
     el.qeSyncProfile.checked = true;
     populateQuickEditForm(v);
+    el.qeNhanVienNhapLieu.value = '';
     el.opGateInForceBox.classList.add('hidden');
     el.opGateOutForceBox.classList.add('hidden');
     el.opSecurityInSection.classList.add('hidden');
@@ -1811,12 +1819,21 @@
     var ctx = state.opContext;
     if (!ctx || !ctx.vehicle) return;
 
+    var nvNhapLieu = (el.inNhanVienNhapLieu ? el.inNhanVienNhapLieu.value.trim() : '')
+      || el.qeNhanVienNhapLieu.value.trim();
     var overrides = collectQuickEditFormPayload();
+    if (nvNhapLieu) {
+      overrides.NhanVienNhapLieu = nvNhapLieu;
+    } else {
+      delete overrides.NhanVienNhapLieu;
+    }
+
     el.btnOpGateInConfirm.disabled = true;
     showLoading('Đang ghi nhận xe vào cảng...');
 
     apiPost('checkInVehicle', {
       idXe: ctx.vehicle.ID_XE,
+      nhanVienNhapLieu: nvNhapLieu,
       forceCheckIn: Boolean(ctx.activeTrip && el.chkForceCheckIn.checked),
       syncProfile: el.qeSyncProfile.checked,
       overrides: overrides
@@ -1959,8 +1976,8 @@
         renderQrTicket(res.vehicle);
         el.registerForm.reset();
         setDefaultRegistrationDates();
-        if (el.regNhanVienNhapLieu && state.currentUser) {
-          el.regNhanVienNhapLieu.value = state.currentUser.HoTen || state.currentUser.TenDangNhap || '';
+        if (el.regNhanVienNhapLieu) {
+          el.regNhanVienNhapLieu.value = '';
         }
         showToast('Đã cấp mã QR: ' + res.vehicle.ID_XE, 'success');
         loadSummary(false);
